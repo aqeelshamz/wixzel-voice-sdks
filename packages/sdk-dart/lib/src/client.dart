@@ -14,9 +14,13 @@ import 'resources/webhooks.dart';
 import 'resources/realtime.dart';
 import 'resources/knowledge_bases.dart';
 import 'resources/leads.dart';
+import 'resources/mcp_servers.dart';
+import 'resources/tools.dart';
 import 'resources/phone_numbers.dart';
 import 'resources/sip_trunks.dart';
 import 'resources/usage.dart';
+import 'resources/voices.dart';
+import 'resources/mascots.dart';
 import 'response.dart';
 import 'transport.dart';
 
@@ -72,6 +76,10 @@ class WixzelVoice {
         apiKeys = ApiKeys(_transport),
         engines = Engines(_transport),
         webhooks = Webhooks(_transport),
+        mcpServers = McpServers(_transport),
+        tools = Tools(_transport),
+        voices = Voices(_transport),
+        mascots = Mascots(_transport),
         realtime = Realtime(_transport);
 
   final Transport _transport;
@@ -90,6 +98,18 @@ class WixzelVoice {
 
   /// Facts and FAQs an agent draws on.
   final KnowledgeBases knowledgeBases;
+
+  /// Other apps' MCP servers, whose tools agents use during calls.
+  final McpServers mcpServers;
+
+  /// Your own tools.
+  final Tools tools;
+
+  /// Cloned voices, for an agent's `TtsConfig.voice`.
+  final Voices voices;
+
+  /// Animated characters for agents, designed on the server.
+  final Mascots mascots;
 
   /// Numbers you own at your carrier.
   final PhoneNumbers phoneNumbers;

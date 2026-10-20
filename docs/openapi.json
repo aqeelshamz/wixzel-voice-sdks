@@ -3,7 +3,7 @@
   "info": {
     "title": "Wixzel Voice API",
     "version": "2026-09-01",
-    "description": "APIs for AI voice agents. One key, one balance, every voice engine.\n\n## Authentication\nSend your key as `Authorization: Bearer wv_live_...`. Keys are scoped — grant only what an integration needs. There is no admin scope.\n\n## Versioning\nThe `/v1` prefix covers additive changes. Behavioural changes ship behind a dated `Wixzel-Version` header, and existing keys keep the behaviour they were created with.\n\n## Money\nAmounts are integer **micro-USD** (1,000,000 = $1.00). Voice usage is billed per second, per token and per character, so a float dollar figure cannot represent it without disagreeing with the ledger.\n\n## Errors\nEvery error carries a stable `code` and a `request_id`. Match on `code`; the `message` is for humans and may change.",
+    "description": "APIs for agentic telephony. One API key, one balance, every voice engine.\n\n## Authentication\nSend your key as `Authorization: Bearer wv_live_...`. Keys are scoped: grant only what an integration needs. There is no admin scope.\n\n## Versioning\nThe `/v1` prefix covers additive changes. Behavioural changes ship behind a dated `Wixzel-Version` header, and existing keys keep the behaviour they were created with.\n\n## Money\nAmounts are integer **micro-USD** (1,000,000 = $1.00). Voice usage is billed per second, per token and per character, so a float dollar figure cannot represent it without disagreeing with the ledger.\n\n## Errors\nEvery error carries a stable `code` and a `request_id`. Match on `code`; the `message` is for humans and may change.",
     "contact": {
       "name": "Wixzel Voice",
       "url": "https://voice.wixzel.com"
@@ -69,8 +69,24 @@
       "description": "What the platform can serve, and what it costs."
     },
     {
+      "name": "Voices",
+      "description": "Cloned voices, made from your own recordings, for your agents to speak in."
+    },
+    {
+      "name": "Mascots",
+      "description": "Animated characters for your agents, drawn live from a small spec."
+    },
+    {
       "name": "Webhooks",
       "description": "Where events are sent, and what happened when they got there."
+    },
+    {
+      "name": "MCP servers",
+      "description": "Other apps’ tools, for agents to use while they are on a call."
+    },
+    {
+      "name": "Tools",
+      "description": "Your own tools, for agents to use while they are on a call: a webhook to your server, or an action in the caller’s app."
     }
   ],
   "components": {
@@ -136,7 +152,7 @@
           "model": {
             "type": "string",
             "pattern": "^[a-z0-9_-]+\\/[a-zA-Z0-9._-]+(?:\\/[a-zA-Z0-9._-]+)*$",
-            "example": "elevenlabs/eleven_turbo_v2_5"
+            "example": "elevenlabs/eleven_flash_v2_5"
           },
           "voice": {
             "type": "string",
@@ -389,6 +405,24 @@
           "human_transfer": {
             "$ref": "#/components/schemas/HumanTransfer"
           },
+          "mcp_server_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "description": "MCP servers whose enabled tools this agent can use during a call."
+          },
+          "tool_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "description": "Your own tools (webhook and client) this agent can use during a call."
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -408,6 +442,8 @@
           "outbound_phone_number_id",
           "appointment_booking_enabled",
           "human_transfer",
+          "mcp_server_ids",
+          "tool_ids",
           "created_at"
         ]
       },
@@ -555,6 +591,26 @@
                 "description": "Omit to leave transfer off. Sending it replaces the whole configuration."
               }
             ]
+          },
+          "mcp_server_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "maxItems": 5,
+            "description": "MCP servers this agent may use during a call (at most 5). Only each server’s enabled tools are offered, and only while the server is `ready`. Replaced as a whole when sent; send [] to remove all."
+          },
+          "tool_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "maxItems": 20,
+            "description": "Your own tools this agent may use (at most 20). Client tools are only offered on web and app sessions. Replaced as a whole when sent; send [] to remove all."
           }
         },
         "required": [
@@ -599,8 +655,12 @@
             "default": "en-US"
           },
           "knowledge_base_id": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "pattern": "^[0-9a-f]{24}$",
+            "description": "Send null to stop the agent using a knowledge base.",
             "example": "6a96a3ead6e886d42462dd3e"
           },
           "outbound_phone_number_id": {
@@ -621,6 +681,26 @@
                 "description": "Omit to leave transfer off. Sending it replaces the whole configuration."
               }
             ]
+          },
+          "mcp_server_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "maxItems": 5,
+            "description": "MCP servers this agent may use during a call (at most 5). Only each server’s enabled tools are offered, and only while the server is `ready`. Replaced as a whole when sent; send [] to remove all."
+          },
+          "tool_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "maxItems": 20,
+            "description": "Your own tools this agent may use (at most 20). Client tools are only offered on web and app sessions. Replaced as a whole when sent; send [] to remove all."
           }
         }
       },
@@ -1284,7 +1364,20 @@
               "null"
             ]
           },
+          "source_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The website it was imported from, or null when written by hand."
+          },
           "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          },
+          "updated_at": {
             "type": "string",
             "format": "date-time",
             "description": "ISO 8601, always UTC.",
@@ -1299,7 +1392,9 @@
           "basic_info",
           "faqs",
           "other_info",
-          "created_at"
+          "source_url",
+          "created_at",
+          "updated_at"
         ]
       },
       "KnowledgeBaseList": {
@@ -1378,6 +1473,12 @@
           "other_info": {
             "type": "string",
             "maxLength": 20000
+          },
+          "source_url": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri",
+            "description": "Where the content came from, when it was imported. Shown in the console; never fetched again on its own."
           }
         },
         "required": [
@@ -1426,8 +1527,280 @@
           "other_info": {
             "type": "string",
             "maxLength": 20000
+          },
+          "source_url": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri",
+            "description": "Where the content came from, when it was imported. Shown in the console; never fetched again on its own."
           }
         }
+      },
+      "KnowledgeBaseDraft": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "enum": [
+              "knowledge_base_draft"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "basic_info": {
+            "type": "string"
+          },
+          "faqs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "question": {
+                  "type": "string"
+                },
+                "answer": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "question",
+                "answer"
+              ]
+            }
+          },
+          "other_info": {
+            "type": "string"
+          },
+          "source_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "object",
+          "name",
+          "description",
+          "basic_info",
+          "faqs",
+          "other_info",
+          "source_url"
+        ]
+      },
+      "ImportKnowledgeBase": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri",
+            "description": "The website to read: its home page and up to three linked pages.",
+            "example": "https://example.com"
+          }
+        },
+        "required": [
+          "url"
+        ],
+        "description": "Reads a website and returns a knowledge base draft. Nothing is saved: review it, then create it with POST /v1/knowledge-bases."
+      },
+      "ImportKnowledgeFileMultipart": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "type": "string",
+            "description": "One document, up to 10 MB.",
+            "format": "binary"
+          }
+        },
+        "required": [
+          "file"
+        ]
+      },
+      "ImportKnowledgeFile": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri",
+            "description": "A public address to fetch the document from. PDF, DOCX, TXT, MD, CSV or HTML, up to 10 MB.",
+            "example": "https://example.com/menu.pdf"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "KnowledgeFile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "object": {
+            "type": "string",
+            "enum": [
+              "knowledge_file"
+            ]
+          },
+          "knowledge_base_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "pdf",
+              "docx",
+              "txt",
+              "md",
+              "csv",
+              "html"
+            ]
+          },
+          "bytes": {
+            "type": "integer"
+          },
+          "pages": {
+            "type": [
+              "integer",
+              "null"
+            ]
+          },
+          "chars": {
+            "type": "integer",
+            "description": "Characters of text read from it."
+          },
+          "chunks": {
+            "type": "integer",
+            "description": "Passages the agent can search."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "processing",
+              "ready",
+              "failed"
+            ],
+            "description": "`processing` while it is read (usually seconds); `ready` once agents can search it; `failed` with `error` saying why."
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why it failed, or a note on a ready file (such as only part of it being kept)."
+          },
+          "source_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "knowledge_base_id",
+          "name",
+          "kind",
+          "bytes",
+          "pages",
+          "chars",
+          "chunks",
+          "status",
+          "error",
+          "source_url",
+          "created_at"
+        ],
+        "description": "A document in a knowledge base. Its text is read and split into passages; an agent using the knowledge base searches them during a call with the built-in `search_knowledge` tool. The original file is not kept."
+      },
+      "KnowledgeFileList": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "enum": [
+              "list"
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/KnowledgeFile"
+            }
+          },
+          "has_more": {
+            "type": "boolean",
+            "description": "True when more records exist after this page."
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as starting_after to fetch the next page."
+          }
+        },
+        "required": [
+          "object",
+          "data",
+          "has_more",
+          "next_cursor"
+        ]
+      },
+      "AddKnowledgeFileMultipart": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "binary"
+            },
+            "minItems": 1,
+            "maxItems": 5,
+            "description": "Up to 5 documents per request: PDF, DOCX, TXT, MD, CSV or HTML, up to 10 MB each. At most 20 files per knowledge base."
+          }
+        },
+        "required": [
+          "files"
+        ]
+      },
+      "AddKnowledgeFile": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri",
+            "description": "A public address to fetch the document from. PDF, DOCX, TXT, MD, CSV or HTML, up to 10 MB.",
+            "example": "https://example.com/menu.pdf"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 200,
+            "description": "What to call it. Defaults to the file name in the URL."
+          }
+        },
+        "required": [
+          "url"
+        ]
       },
       "PhoneNumber": {
         "type": "object",
@@ -1623,7 +1996,7 @@
               "null"
             ],
             "description": "The address calls are placed from. Allowlist it with your carrier: most authorise outbound calls by source IP, and without it the trunk looks configured while no call completes. Read from the deployment rather than written down, so it cannot go stale. Null if this install has not set it.",
-            "example": "95.216.218.102"
+            "example": "187.126.120.231"
           },
           "origination_uri": {
             "type": [
@@ -1631,13 +2004,25 @@
               "null"
             ],
             "description": "Where your carrier must send INBOUND calls. Paste it into the field your provider calls the Origination URI (Twilio Elastic SIP Trunking), or the termination point / destination SIP URI — the names differ, the string does not. `platform_ip` is the outbound half: it tells the carrier to accept calls FROM us. This is the inbound half, and it is separate configuration in a different part of their console. Without it a number is bought, pointed at an agent, and simply never rings, because the carrier has nowhere to deliver the call to. Null if this install has not published a SIP address.",
-            "example": "sip:95.216.218.102:5090"
+            "example": "sip:187.126.120.231:5090"
           },
           "provider_name": {
             "type": [
               "string",
               "null"
             ]
+          },
+          "carrier": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The carrier account this trunk was connected through, like `twilio`, or null for a trunk added by hand.",
+            "example": "twilio"
+          },
+          "can_buy_numbers": {
+            "type": "boolean",
+            "description": "Whether numbers can be searched for and bought on this trunk’s carrier account through Wixzel Voice."
           },
           "status": {
             "type": "string"
@@ -1661,6 +2046,8 @@
           "platform_ip",
           "origination_uri",
           "provider_name",
+          "carrier",
+          "can_buy_numbers",
           "status",
           "created_at"
         ]
@@ -1877,7 +2264,7 @@
               "null"
             ],
             "description": "Where the carrier must send inbound calls. Repeated here because a number that never rings is half of \"why is this not working\", and unlike everything else in this response it is not a state we can measure — if it is missing from the carrier's Origination URI field the call never reaches us and nothing on this side is aware of it.",
-            "example": "sip:95.216.218.102:5090"
+            "example": "sip:187.126.120.231:5090"
           },
           "asterisk": {
             "type": "object",
@@ -2090,6 +2477,2246 @@
           "data",
           "last_id"
         ]
+      },
+      "CarrierNumber": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The carrier's own id for the number."
+          },
+          "phone_number": {
+            "type": "string"
+          },
+          "attached": {
+            "type": "boolean",
+            "description": "Whether the carrier already sends calls on this number to this trunk."
+          },
+          "phone_number_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "The registered phone number, or null if it is not registered with Wixzel Voice.",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "inbound_agent_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          }
+        },
+        "required": [
+          "id",
+          "phone_number",
+          "attached",
+          "phone_number_id",
+          "inbound_agent_id"
+        ]
+      },
+      "CarrierNumberList": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "enum": [
+              "list"
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CarrierNumber"
+            }
+          }
+        },
+        "required": [
+          "object",
+          "data"
+        ]
+      },
+      "NumberType": {
+        "type": "string",
+        "enum": [
+          "local",
+          "mobile",
+          "toll_free"
+        ]
+      },
+      "AvailablePhoneNumber": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "enum": [
+              "available_phone_number"
+            ]
+          },
+          "phone_number": {
+            "type": "string",
+            "example": "+919800000001"
+          },
+          "type": {
+            "$ref": "#/components/schemas/NumberType"
+          },
+          "locality": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "region": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "monthly_cost": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The carrier's monthly price, as a decimal string in `currency`. Null when the carrier does not say.",
+            "example": "1.15"
+          },
+          "upfront_cost": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The carrier's one-off price to buy it, as a decimal string in `currency`."
+          },
+          "currency": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "USD"
+          }
+        },
+        "required": [
+          "object",
+          "phone_number",
+          "type",
+          "locality",
+          "region",
+          "monthly_cost",
+          "upfront_cost",
+          "currency"
+        ]
+      },
+      "AvailablePhoneNumberList": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "enum": [
+              "list"
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AvailablePhoneNumber"
+            }
+          }
+        },
+        "required": [
+          "object",
+          "data"
+        ]
+      },
+      "PurchasedPhoneNumber": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/PhoneNumber"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "purchase_status": {
+                "type": "string",
+                "enum": [
+                  "complete",
+                  "pending"
+                ],
+                "description": "`pending` when the carrier took the order and is still processing it, which can take a few minutes for numbers that need regulatory review. The number is registered either way."
+              }
+            },
+            "required": [
+              "purchase_status"
+            ]
+          }
+        ]
+      },
+      "PurchasePhoneNumber": {
+        "type": "object",
+        "properties": {
+          "sip_trunk_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "A trunk made by connecting a carrier account. The number is bought on that account.",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "phone_number": {
+            "type": "string",
+            "pattern": "^\\+[1-9]\\d{6,14}$",
+            "example": "+14155550100"
+          },
+          "country": {
+            "type": "string",
+            "pattern": "^[A-Z]{2}$",
+            "description": "The country you searched in.",
+            "example": "IN"
+          },
+          "type": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/NumberType"
+              },
+              {
+                "description": "The type you searched for. Used to find the approved regulatory documents it needs."
+              }
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "inbound_agent_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "Answers inbound calls to the number. It also becomes the agent’s caller id if the agent has none.",
+            "example": "6a96a3ead6e886d42462dd3e"
+          }
+        },
+        "required": [
+          "sip_trunk_id",
+          "phone_number",
+          "country",
+          "type"
+        ]
+      },
+      "McpServerTool": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "title": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "input_schema": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {},
+            "description": "The JSON Schema of the tool’s arguments, as the server published it."
+          },
+          "read_only": {
+            "type": "boolean",
+            "description": "The server says this tool does not change anything (readOnlyHint)."
+          },
+          "destructive": {
+            "type": "boolean",
+            "description": "The server says this tool may delete or overwrite data (destructiveHint)."
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether agents may call it. Only enabled tools are ever offered to a call."
+          }
+        },
+        "required": [
+          "name",
+          "title",
+          "description",
+          "input_schema",
+          "read_only",
+          "destructive",
+          "enabled"
+        ]
+      },
+      "McpServer": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "object": {
+            "type": "string",
+            "enum": [
+              "mcp_server"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "transport": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "streamable_http",
+              "sse"
+            ]
+          },
+          "auth": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "headers",
+                  "oauth"
+                ]
+              },
+              "header_names": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The names of the stored headers. Their values are never returned."
+              },
+              "oauth": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "client_id": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "scope": {
+                    "type": [
+                      "string",
+                      "null"
+                    ]
+                  },
+                  "connected": {
+                    "type": "boolean"
+                  },
+                  "connected_at": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "format": "date-time",
+                    "description": "ISO 8601, always UTC.",
+                    "example": "2026-09-01T12:00:00.000Z"
+                  }
+                },
+                "required": [
+                  "client_id",
+                  "scope",
+                  "connected",
+                  "connected_at"
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "header_names",
+              "oauth"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "ready",
+              "needs_auth",
+              "error"
+            ],
+            "description": "`ready` once its tools have been read. `needs_auth` until an OAuth server is connected, or after its sign-in expires. `error` when it could not be reached; `last_error` says why. Agents only use servers that are `ready`."
+          },
+          "last_error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "server_info": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "version": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "version"
+            ]
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/McpServerTool"
+            }
+          },
+          "tools_refreshed_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "name",
+          "url",
+          "transport",
+          "auth",
+          "status",
+          "last_error",
+          "server_info",
+          "tools",
+          "tools_refreshed_at",
+          "created_at"
+        ]
+      },
+      "McpServerList": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "enum": [
+              "list"
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/McpServer"
+            }
+          },
+          "has_more": {
+            "type": "boolean",
+            "description": "True when more records exist after this page."
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as starting_after to fetch the next page."
+          }
+        },
+        "required": [
+          "object",
+          "data",
+          "has_more",
+          "next_cursor"
+        ]
+      },
+      "McpServerHeader": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,63}$",
+            "example": "Authorization"
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "description": "Write-only, encrypted at rest, never returned. Required on create. On update, omit it to keep the value already stored under this name.",
+            "example": "Bearer sk_live_…"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "McpServerAuth": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "none",
+              "headers",
+              "oauth"
+            ],
+            "default": "none",
+            "description": "`none` for a public server; `headers` to send fixed headers such as an API key; `oauth` for a server that signs in (most hosted MCP servers). After creating an `oauth` server, call POST /v1/mcp-servers/{id}/oauth/start and open the URL it returns."
+          },
+          "headers": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/McpServerHeader"
+            },
+            "maxItems": 20,
+            "description": "Used when `type` is `headers`. Replaced as a whole when sent."
+          },
+          "oauth": {
+            "type": "object",
+            "properties": {
+              "client_id": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256,
+                "description": "Only for servers that do not allow dynamic client registration. Register an app with the provider, using the redirect URI from oauth/start, and paste its id here."
+              },
+              "client_secret": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512,
+                "description": "Write-only. Only with `client_id`, and only if the provider issued one."
+              },
+              "scope": {
+                "type": "string",
+                "maxLength": 1000,
+                "description": "Space-separated scopes to ask for. Omit to let the server choose."
+              }
+            }
+          }
+        }
+      },
+      "CreateMcpServer": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "What the agent is told the app is called, so make it the name a caller would recognise.",
+            "example": "HubSpot"
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri",
+            "description": "The server’s remote MCP endpoint (Streamable HTTP or SSE). Must be public https or http on port 443 or 80.",
+            "example": "https://mcp.example.com/mcp"
+          },
+          "transport": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "streamable_http",
+              "sse"
+            ],
+            "default": "auto",
+            "description": "`auto` tries Streamable HTTP, then falls back to SSE."
+          },
+          "auth": {
+            "$ref": "#/components/schemas/McpServerAuth"
+          },
+          "enabled_tools": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "maxItems": 100,
+            "description": "Names of the tools agents may call. Replaced as a whole when sent. When never set, the first discovery enables only the tools the server marks read-only; anything that writes has to be switched on deliberately."
+          }
+        },
+        "required": [
+          "name",
+          "url"
+        ]
+      },
+      "UpdateMcpServer": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "What the agent is told the app is called, so make it the name a caller would recognise.",
+            "example": "HubSpot"
+          },
+          "url": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri",
+            "description": "The server’s remote MCP endpoint (Streamable HTTP or SSE). Must be public https or http on port 443 or 80.",
+            "example": "https://mcp.example.com/mcp"
+          },
+          "transport": {
+            "type": "string",
+            "enum": [
+              "auto",
+              "streamable_http",
+              "sse"
+            ],
+            "default": "auto",
+            "description": "`auto` tries Streamable HTTP, then falls back to SSE."
+          },
+          "auth": {
+            "$ref": "#/components/schemas/McpServerAuth"
+          },
+          "enabled_tools": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "maxItems": 100,
+            "description": "Names of the tools agents may call. Replaced as a whole when sent. When never set, the first discovery enables only the tools the server marks read-only; anything that writes has to be switched on deliberately."
+          }
+        }
+      },
+      "McpServerOAuthStart": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "enum": [
+              "mcp_server_oauth"
+            ]
+          },
+          "authorization_url": {
+            "type": "string",
+            "description": "Open this in a browser and sign in. The server is connected when the browser comes back."
+          },
+          "redirect_uri": {
+            "type": "string",
+            "description": "Where the provider sends the browser back to. Register this if you supply your own client_id."
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "object",
+          "authorization_url",
+          "redirect_uri",
+          "expires_at"
+        ]
+      },
+      "Tool": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "object": {
+            "type": "string",
+            "enum": [
+              "tool"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "webhook",
+              "client"
+            ]
+          },
+          "parameters": {
+            "type": "object",
+            "additionalProperties": {}
+          },
+          "webhook": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "url": {
+                "type": "string"
+              },
+              "method": {
+                "type": "string",
+                "enum": [
+                  "GET",
+                  "POST",
+                  "PUT",
+                  "PATCH",
+                  "DELETE"
+                ]
+              },
+              "header_names": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "The names of the stored headers. Their values are never returned."
+              },
+              "timeout_ms": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "url",
+              "method",
+              "header_names",
+              "timeout_ms"
+            ]
+          },
+          "client": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "wait_for_result": {
+                "type": "boolean"
+              },
+              "timeout_ms": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "wait_for_result",
+              "timeout_ms"
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "name",
+          "description",
+          "type",
+          "parameters",
+          "webhook",
+          "client",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "ToolList": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "enum": [
+              "list"
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Tool"
+            }
+          },
+          "has_more": {
+            "type": "boolean",
+            "description": "True when more records exist after this page."
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as starting_after to fetch the next page."
+          }
+        },
+        "required": [
+          "object",
+          "data",
+          "has_more",
+          "next_cursor"
+        ]
+      },
+      "ToolParameters": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "object"
+            ]
+          },
+          "properties": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "string",
+                    "number",
+                    "integer",
+                    "boolean",
+                    "array",
+                    "object"
+                  ]
+                },
+                "description": {
+                  "type": "string",
+                  "maxLength": 500
+                },
+                "enum": {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "maxLength": 200
+                      },
+                      {
+                        "type": "number"
+                      }
+                    ]
+                  },
+                  "maxItems": 50
+                },
+                "items": {
+                  "type": "object",
+                  "additionalProperties": {},
+                  "description": "For `array`: the schema of each item."
+                },
+                "properties": {
+                  "type": "object",
+                  "additionalProperties": {},
+                  "description": "For `object`: its own properties, at most three levels deep in all."
+                },
+                "required": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "type"
+              ]
+            },
+            "default": {}
+          },
+          "required": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 30
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "description": "What the agent passes when it calls the tool, as a JSON Schema object. Describe every property: the agent reads the descriptions to decide what to fill in. At most 30 properties, three levels deep.",
+        "example": {
+          "type": "object",
+          "properties": {
+            "order_id": {
+              "type": "string",
+              "description": "The order number the caller reads out"
+            }
+          },
+          "required": [
+            "order_id"
+          ]
+        }
+      },
+      "ToolHeader": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9][A-Za-z0-9-]{0,63}$",
+            "example": "Authorization"
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "description": "Write-only, encrypted at rest, never returned. Required on create. On update, omit it to keep the value stored under this name.",
+            "example": "Bearer sk_live_…"
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "CreateTool": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-zA-Z_][a-zA-Z0-9_]{0,63}$",
+                "description": "What the agent calls it. Unique in the account.",
+                "example": "check_order_status"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000,
+                "description": "Tells the agent what the tool does and when to use it.",
+                "example": "Look up where an order is. Use it when the caller asks about a delivery."
+              },
+              "parameters": {
+                "$ref": "#/components/schemas/ToolParameters"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "webhook"
+                ]
+              },
+              "webhook": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "type": "string",
+                    "maxLength": 2048,
+                    "format": "uri",
+                    "description": "Public https (or http) on port 443 or 80.",
+                    "example": "https://api.example.com/orders/status"
+                  },
+                  "method": {
+                    "type": "string",
+                    "enum": [
+                      "GET",
+                      "POST",
+                      "PUT",
+                      "PATCH",
+                      "DELETE"
+                    ],
+                    "default": "POST",
+                    "description": "The arguments are the JSON body, or query parameters for GET and DELETE."
+                  },
+                  "headers": {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/ToolHeader"
+                    },
+                    "maxItems": 20,
+                    "description": "Sent with every request, such as an API key. Replaced as a whole when sent."
+                  },
+                  "timeout_ms": {
+                    "type": "integer",
+                    "minimum": 1000,
+                    "maximum": 30000,
+                    "default": 10000,
+                    "description": "How long the agent waits for the answer. The caller hears silence meanwhile, so keep it short."
+                  }
+                },
+                "required": [
+                  "url"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "description",
+              "type",
+              "webhook"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "pattern": "^[a-zA-Z_][a-zA-Z0-9_]{0,63}$",
+                "description": "What the agent calls it. Unique in the account.",
+                "example": "check_order_status"
+              },
+              "description": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 1000,
+                "description": "Tells the agent what the tool does and when to use it.",
+                "example": "Look up where an order is. Use it when the caller asks about a delivery."
+              },
+              "parameters": {
+                "$ref": "#/components/schemas/ToolParameters"
+              },
+              "type": {
+                "type": "string",
+                "enum": [
+                  "client"
+                ]
+              },
+              "client": {
+                "type": "object",
+                "properties": {
+                  "wait_for_result": {
+                    "type": "boolean",
+                    "default": true,
+                    "description": "Wait for the app to answer (it can return data to the agent), or tell the agent it is done at once, for actions such as opening a page."
+                  },
+                  "timeout_ms": {
+                    "type": "integer",
+                    "minimum": 1000,
+                    "maximum": 30000,
+                    "default": 10000
+                  }
+                }
+              }
+            },
+            "required": [
+              "name",
+              "description",
+              "type"
+            ]
+          }
+        ],
+        "description": "`webhook` calls your endpoint and works on every call. `client` asks the caller's app or website to do something, over the realtime session; it is never offered on phone calls."
+      },
+      "UpdateTool": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "pattern": "^[a-zA-Z_][a-zA-Z0-9_]{0,63}$",
+            "description": "What the agent calls it. Unique in the account.",
+            "example": "check_order_status"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "Tells the agent what the tool does and when to use it.",
+            "example": "Look up where an order is. Use it when the caller asks about a delivery."
+          },
+          "parameters": {
+            "$ref": "#/components/schemas/ToolParameters"
+          },
+          "webhook": {
+            "type": "object",
+            "properties": {
+              "url": {
+                "type": "string",
+                "maxLength": 2048,
+                "format": "uri",
+                "description": "Public https (or http) on port 443 or 80.",
+                "example": "https://api.example.com/orders/status"
+              },
+              "method": {
+                "type": "string",
+                "enum": [
+                  "GET",
+                  "POST",
+                  "PUT",
+                  "PATCH",
+                  "DELETE"
+                ],
+                "default": "POST",
+                "description": "The arguments are the JSON body, or query parameters for GET and DELETE."
+              },
+              "headers": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/ToolHeader"
+                },
+                "maxItems": 20,
+                "description": "Sent with every request, such as an API key. Replaced as a whole when sent."
+              },
+              "timeout_ms": {
+                "type": "integer",
+                "minimum": 1000,
+                "maximum": 30000,
+                "default": 10000,
+                "description": "How long the agent waits for the answer. The caller hears silence meanwhile, so keep it short."
+              }
+            }
+          },
+          "client": {
+            "type": "object",
+            "properties": {
+              "wait_for_result": {
+                "type": "boolean",
+                "default": true,
+                "description": "Wait for the app to answer (it can return data to the agent), or tell the agent it is done at once, for actions such as opening a page."
+              },
+              "timeout_ms": {
+                "type": "integer",
+                "minimum": 1000,
+                "maximum": 30000,
+                "default": 10000
+              }
+            }
+          }
+        }
+      },
+      "ToolTestResult": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "enum": [
+              "tool_test"
+            ]
+          },
+          "ok": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "The HTTP status your endpoint answered with, or null when it did not answer."
+          },
+          "duration_ms": {
+            "type": "integer"
+          },
+          "output": {
+            "type": "string",
+            "description": "What the agent would hear back, at most 4000 characters."
+          }
+        },
+        "required": [
+          "object",
+          "ok",
+          "status",
+          "duration_ms",
+          "output"
+        ]
+      },
+      "TestTool": {
+        "type": "object",
+        "properties": {
+          "arguments": {
+            "type": "object",
+            "additionalProperties": {},
+            "default": {},
+            "description": "What the agent would pass.",
+            "example": {
+              "order_id": "A-1042"
+            }
+          }
+        }
+      },
+      "Voice": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "object": {
+            "type": "string",
+            "enum": [
+              "voice"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "elevenlabs",
+              "sarvam"
+            ],
+            "description": "Where the clone is made, which decides the engines it speaks on. `elevenlabs` for the `classic` and `deepgram_agent` engines; `sarvam` for the `sarvam` engine, which is the one to use for Indian languages."
+          },
+          "provider_voice_id": {
+            "type": "string",
+            "description": "Put this in an agent’s `tts.voice` to make it speak in this voice.",
+            "example": "c38kUX8pkfYO2kHyqfFy"
+          },
+          "engines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The engines that can speak in this voice.",
+            "example": [
+              "classic",
+              "deepgram_agent"
+            ]
+          },
+          "language": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The language of the recording. Sarvam clones can still speak every language Sarvam supports."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "name",
+          "description",
+          "provider",
+          "provider_voice_id",
+          "engines",
+          "language",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "VoiceList": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "enum": [
+              "list"
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Voice"
+            }
+          },
+          "has_more": {
+            "type": "boolean",
+            "description": "True when more records exist after this page."
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as starting_after to fetch the next page."
+          }
+        },
+        "required": [
+          "object",
+          "data",
+          "has_more",
+          "next_cursor"
+        ]
+      },
+      "CreateVoiceMultipart": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "example": "Dr. Meera, front desk"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "elevenlabs",
+              "sarvam"
+            ],
+            "default": "elevenlabs",
+            "description": "Where the clone is made, which decides the engines it speaks on. `elevenlabs` for the `classic` and `deepgram_agent` engines; `sarvam` for the `sarvam` engine, which is the one to use for Indian languages."
+          },
+          "language": {
+            "type": "string",
+            "pattern": "^[a-z]{2}-[A-Z]{2}$",
+            "description": "The language spoken in the recording. Required for `sarvam`.",
+            "example": "ml-IN"
+          },
+          "remove_background_noise": {
+            "type": "boolean",
+            "description": "ElevenLabs only. Cleans up a noisy recording; it can make a clean one worse."
+          },
+          "consent": {
+            "type": "boolean",
+            "description": "Must be `true`. You confirm that the voice is yours, or that the speaker has given you permission to clone it and use it on calls. Recorded with the time and your account."
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "binary"
+            },
+            "minItems": 1,
+            "maxItems": 5,
+            "description": "The recordings. 30 seconds to a few minutes of one person speaking clearly, with no music or other voices. mp3, wav, m4a, ogg, webm or flac, up to 10 MB each. ElevenLabs takes up to 5 files; Sarvam takes 1, and 10 to 30 seconds is enough."
+          }
+        },
+        "required": [
+          "name",
+          "consent",
+          "files"
+        ]
+      },
+      "CreateVoice": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "example": "Dr. Meera, front desk"
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 500
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "elevenlabs",
+              "sarvam"
+            ],
+            "default": "elevenlabs",
+            "description": "Where the clone is made, which decides the engines it speaks on. `elevenlabs` for the `classic` and `deepgram_agent` engines; `sarvam` for the `sarvam` engine, which is the one to use for Indian languages."
+          },
+          "language": {
+            "type": "string",
+            "pattern": "^[a-z]{2}-[A-Z]{2}$",
+            "description": "The language spoken in the recording. Required for `sarvam`.",
+            "example": "ml-IN"
+          },
+          "remove_background_noise": {
+            "type": "boolean",
+            "description": "ElevenLabs only. Cleans up a noisy recording; it can make a clean one worse."
+          },
+          "consent": {
+            "type": "boolean",
+            "description": "Must be `true`. You confirm that the voice is yours, or that the speaker has given you permission to clone it and use it on calls. Recorded with the time and your account."
+          },
+          "audio_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 2048,
+              "format": "uri"
+            },
+            "minItems": 1,
+            "maxItems": 5,
+            "description": "JSON requests only: public https links to the recordings, fetched once and not stored. Multipart requests send the files themselves as `files` instead."
+          }
+        },
+        "required": [
+          "name",
+          "consent"
+        ]
+      },
+      "UpdateVoice": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 500
+          }
+        }
+      },
+      "MascotError": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "description": "Why a build failed."
+      },
+      "MascotShape": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "circle",
+              "drop",
+              "triangle",
+              "cloud",
+              "pill",
+              "flower",
+              "squircle",
+              "blob",
+              "heart",
+              "custom"
+            ],
+            "description": "The body. `blob` is a random soft blob picked by `seed`; `custom` is your own outline in `points`.",
+            "example": "drop"
+          },
+          "rotation": {
+            "type": "number",
+            "description": "Degrees, + clockwise. Clamped to −45…45. A few degrees of tilt makes it feel alive.",
+            "example": -8
+          },
+          "aspect": {
+            "type": "number",
+            "description": "Width relative to height. Clamped to 0.6…1.6.",
+            "example": 1
+          },
+          "seed": {
+            "type": "number",
+            "description": "`blob` only: which blob.",
+            "example": 7
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2000,
+            "description": "`custom` only: a closed outline as x,y pairs in −1…1 (at least three points)."
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "MascotEyes": {
+        "type": "object",
+        "properties": {
+          "style": {
+            "type": "string",
+            "enum": [
+              "pill",
+              "round",
+              "block",
+              "line"
+            ],
+            "description": "`pill` tall capsules, `round` dots, `block` big rounded rectangles, `line` sleepy dashes.",
+            "example": "pill"
+          },
+          "color": {
+            "type": "string",
+            "example": "#ffffff"
+          },
+          "width": {
+            "type": "number",
+            "description": "One eye, in body units (the body is 2 units tall). 0.05…0.6.",
+            "example": 0.2
+          },
+          "height": {
+            "type": "number",
+            "description": "0.05…0.8.",
+            "example": 0.42
+          },
+          "gap": {
+            "type": "number",
+            "description": "Centre to centre. 0.1…1.2.",
+            "example": 0.42
+          },
+          "x": {
+            "type": "number",
+            "description": "Where the pair sits, from the body’s centre. −0.6…0.6.",
+            "example": 0
+          },
+          "y": {
+            "type": "number",
+            "description": "Negative is up. −0.7…0.6.",
+            "example": -0.12
+          },
+          "tilt": {
+            "type": "number",
+            "description": "Degrees both eyes lean. −60…60.",
+            "example": 0
+          },
+          "turn": {
+            "type": "number",
+            "description": "Shrinks one eye so the face looks turned (+ shrinks the right). −0.6…0.6.",
+            "example": 0
+          }
+        },
+        "required": [
+          "style",
+          "color",
+          "width",
+          "height",
+          "gap",
+          "x",
+          "y",
+          "tilt"
+        ]
+      },
+      "MascotMouth": {
+        "type": "object",
+        "properties": {
+          "style": {
+            "type": "string",
+            "enum": [
+              "smile"
+            ]
+          },
+          "width": {
+            "type": "number",
+            "description": "Worked out from the eye width."
+          },
+          "y": {
+            "type": "number",
+            "description": "Below the body’s centre, worked out from the eyes."
+          }
+        },
+        "required": [
+          "style",
+          "width",
+          "y"
+        ],
+        "description": "Always a smile under the eyes, set by the server. It opens and closes with the voice."
+      },
+      "MascotSpec": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": [
+              "wixzel.mascot"
+            ]
+          },
+          "version": {
+            "type": "number",
+            "enum": [
+              1
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string",
+            "example": "#1388ff"
+          },
+          "shape": {
+            "$ref": "#/components/schemas/MascotShape"
+          },
+          "eyes": {
+            "$ref": "#/components/schemas/MascotEyes"
+          },
+          "mouth": {
+            "$ref": "#/components/schemas/MascotMouth"
+          },
+          "personality": {
+            "type": "object",
+            "properties": {
+              "bounce": {
+                "type": "number"
+              },
+              "energy": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "bounce",
+              "energy"
+            ]
+          }
+        },
+        "required": [
+          "format",
+          "version",
+          "name",
+          "color",
+          "shape",
+          "eyes",
+          "mouth",
+          "personality"
+        ],
+        "description": "The whole mascot. Draw it with the mascot runtime, or port the renderer: it is one shape and two eyes."
+      },
+      "MascotSource": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "description",
+              "website",
+              "surprise"
+            ],
+            "description": "How the mascot was first made. Editing it later does not change this."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "description",
+          "url"
+        ]
+      },
+      "MascotSharing": {
+        "type": "object",
+        "properties": {
+          "link": {
+            "type": "boolean",
+            "description": "Anyone with the share link can see the mascot and call it. Calls are billed to you."
+          },
+          "embed": {
+            "type": "boolean",
+            "description": "The website widget works, on the domains in `embed_origins` only. Calls are billed to you."
+          },
+          "embed_origins": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Sites allowed to embed the mascot, as origins.",
+            "example": [
+              "https://example.com",
+              "https://www.example.com"
+            ]
+          },
+          "max_call_seconds": {
+            "type": "integer",
+            "description": "Longest public call.",
+            "example": 300
+          },
+          "daily_minutes": {
+            "type": "integer",
+            "description": "Public call minutes per day across everyone, after which calls are refused until midnight UTC.",
+            "example": 60
+          },
+          "calls_per_visitor_daily": {
+            "type": "integer",
+            "description": "Public calls one visitor (by IP address) may make per day.",
+            "example": 3
+          },
+          "max_concurrent_calls": {
+            "type": "integer",
+            "description": "Public calls at once, so a busy page cannot take every call slot your account has.",
+            "example": 2
+          }
+        },
+        "required": [
+          "link",
+          "embed",
+          "embed_origins",
+          "max_call_seconds",
+          "daily_minutes",
+          "calls_per_visitor_daily",
+          "max_concurrent_calls"
+        ]
+      },
+      "Mascot": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "object": {
+            "type": "string",
+            "enum": [
+              "mascot"
+            ]
+          },
+          "name": {
+            "type": "string",
+            "example": "Pebble"
+          },
+          "role": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "What it does for the business.",
+            "example": "receptionist"
+          },
+          "welcome_message": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Shown in its speech bubble on the share page and the website widget before a call. Null uses the agent’s opening line.",
+            "example": "Hi! I’m Molly from Smile Dental. Tap Call to talk to me."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "building",
+              "failed"
+            ],
+            "description": "`building` while a generation runs; poll until it is `ready` or `failed`."
+          },
+          "status_detail": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "reading_website",
+              "designing",
+              "writing_knowledge",
+              "saving"
+            ],
+            "description": "While building: the step it is on."
+          },
+          "error": {
+            "$ref": "#/components/schemas/MascotError"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/MascotSpec"
+          },
+          "agent_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "The agent that talks for it. Start a call with `POST /v1/realtime/sessions` and this `agent_id`.",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "knowledge_base_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "What it knows. Edit it with the knowledge base endpoints.",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "source": {
+            "$ref": "#/components/schemas/MascotSource"
+          },
+          "brand": {
+            "type": "object",
+            "properties": {
+              "primary_color": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "site_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "primary_color",
+              "site_name"
+            ],
+            "description": "What was read off the website, when it was made from one."
+          },
+          "public_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The id in its share link and embed code. Null until sharing is first turned on.",
+            "example": "m_4fT9qLx2Bv8K"
+          },
+          "sharing": {
+            "$ref": "#/components/schemas/MascotSharing"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "name",
+          "role",
+          "welcome_message",
+          "status",
+          "status_detail",
+          "error",
+          "spec",
+          "agent_id",
+          "knowledge_base_id",
+          "source",
+          "brand",
+          "public_id",
+          "sharing",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "MascotList": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "enum": [
+              "list"
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Mascot"
+            }
+          },
+          "has_more": {
+            "type": "boolean",
+            "description": "True when more records exist after this page."
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as starting_after to fetch the next page."
+          }
+        },
+        "required": [
+          "object",
+          "data",
+          "has_more",
+          "next_cursor"
+        ]
+      },
+      "MascotEyesInput": {
+        "type": "object",
+        "properties": {
+          "style": {
+            "type": "string",
+            "enum": [
+              "pill",
+              "round",
+              "block",
+              "line"
+            ],
+            "description": "`pill` tall capsules, `round` dots, `block` big rounded rectangles, `line` sleepy dashes.",
+            "example": "pill"
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+            "example": "#ffffff"
+          },
+          "width": {
+            "type": "number",
+            "description": "Clamped to 0.05…0.6."
+          },
+          "height": {
+            "type": "number",
+            "description": "Clamped to 0.05…0.8."
+          },
+          "gap": {
+            "type": "number",
+            "description": "Clamped to 0.1…1.2."
+          },
+          "x": {
+            "type": "number",
+            "description": "Clamped to −0.6…0.6."
+          },
+          "y": {
+            "type": "number",
+            "description": "Clamped to −0.7…0.6."
+          },
+          "tilt": {
+            "type": "number",
+            "description": "Clamped to −60…60."
+          },
+          "turn": {
+            "type": "number",
+            "description": "Clamped to −0.6…0.6."
+          }
+        },
+        "required": [
+          "style"
+        ]
+      },
+      "MascotPersonality": {
+        "type": "object",
+        "properties": {
+          "bounce": {
+            "type": "number",
+            "description": "How springy and wobbly the body is, 0…1.",
+            "example": 0.6
+          },
+          "energy": {
+            "type": "number",
+            "description": "How much it moves on its own when idle, 0…1.",
+            "example": 0.5
+          }
+        }
+      },
+      "MascotSpecInput": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": [
+              "wixzel.mascot"
+            ]
+          },
+          "version": {
+            "type": "number",
+            "enum": [
+              1
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+            "description": "The body’s fill.",
+            "example": "#1388ff"
+          },
+          "shape": {
+            "$ref": "#/components/schemas/MascotShape"
+          },
+          "eyes": {
+            "$ref": "#/components/schemas/MascotEyesInput"
+          },
+          "mouth": {
+            "description": "Ignored. Every mascot has a smile, placed from the eyes.",
+            "deprecated": true
+          },
+          "personality": {
+            "$ref": "#/components/schemas/MascotPersonality"
+          }
+        },
+        "required": [
+          "shape",
+          "eyes"
+        ],
+        "description": "A mascot to draw. Unknown fields are dropped and numbers outside their range are clamped, so what is stored is always drawable; the response shows the spec as saved."
+      },
+      "MascotAgentInput": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "What it calls itself. Defaults to the mascot’s name."
+          },
+          "opening_message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000
+          },
+          "persona": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "A line or two on how it comes across."
+          },
+          "language": {
+            "type": "string",
+            "maxLength": 10,
+            "example": "en"
+          }
+        }
+      },
+      "MascotKnowledgeInput": {
+        "type": "object",
+        "properties": {
+          "business_name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "basic_info": {
+            "type": "string",
+            "maxLength": 20000,
+            "description": "What the business is, does, where and when."
+          },
+          "faqs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "question": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 1000
+                },
+                "answer": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 5000
+                }
+              },
+              "required": [
+                "question",
+                "answer"
+              ]
+            },
+            "maxItems": 200
+          },
+          "other_info": {
+            "type": "string",
+            "maxLength": 20000
+          }
+        }
+      },
+      "CreateMascot": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "Defaults to the spec’s own `name`.",
+            "example": "Pebble"
+          },
+          "spec": {
+            "$ref": "#/components/schemas/MascotSpecInput"
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "`receptionist`, `support`, `sales`, `guide`, or your own words. Shapes what the agent does.",
+            "example": "receptionist"
+          },
+          "welcome_message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          },
+          "agent_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "Talk through an agent you already have. Without it, a new agent and knowledge base are made for the mascot (needs `agents:write` and `knowledge_bases:write`).",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "agent": {
+            "$ref": "#/components/schemas/MascotAgentInput"
+          },
+          "knowledge": {
+            "$ref": "#/components/schemas/MascotKnowledgeInput"
+          }
+        },
+        "required": [
+          "spec"
+        ]
+      },
+      "GenerateMascot": {
+        "type": "object",
+        "properties": {
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "What the mascot should feel like: the brand, its tone, a colour.",
+            "example": "A calm, friendly receptionist for a dental clinic in Kochi. Teal."
+          },
+          "website_url": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri",
+            "description": "A website to take the brand’s name, colour and tone from. Read once, not stored.",
+            "example": "https://example.com"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "Overrides the name the generator picks."
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "`receptionist`, `support`, `sales`, `guide`, or your own words. Shapes what the agent does.",
+            "example": "receptionist"
+          },
+          "agent_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "An agent of yours to talk for the mascot. It keeps its own knowledge base; the website only sets the look, unless `refresh_knowledge` is true. If the agent has no knowledge base, one is made from the website. Omit to get a new agent with a knowledge base made from the website.",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "refresh_knowledge": {
+            "type": "boolean",
+            "description": "With `agent_id` and `website_url`: rewrite that agent’s knowledge base from the website. This also changes what the agent says on phone calls."
+          }
+        },
+        "description": "Send a `website_url` (its colour, name and content become the mascot’s look and knowledge), a `description`, or both, with the `role` it plays. Send neither for a random look. The answer comes back at once with `status: building`; poll the mascot until it is `ready`."
+      },
+      "UpdateMascotSharing": {
+        "type": "object",
+        "properties": {
+          "link": {
+            "type": "boolean"
+          },
+          "embed": {
+            "type": "boolean"
+          },
+          "embed_origins": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 200,
+              "format": "uri"
+            },
+            "maxItems": 20,
+            "description": "Replaces the list. Each is reduced to its origin (scheme, host and port)."
+          },
+          "max_call_seconds": {
+            "type": "integer",
+            "minimum": 30,
+            "maximum": 1800
+          },
+          "daily_minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1440
+          },
+          "calls_per_visitor_daily": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "max_concurrent_calls": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "description": "Public link and embed settings. Turning either on lets strangers call it on your credit, so this also needs `calls:write`."
+      },
+      "UpdateMascot": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40
+          },
+          "role": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "`receptionist`, `support`, `sales`, `guide`, or your own words. Shapes what the agent does.",
+            "example": "receptionist"
+          },
+          "welcome_message": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300,
+            "description": "What its speech bubble says before a call. Null or empty uses the agent’s opening line."
+          },
+          "spec": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MascotSpecInput"
+              },
+              {
+                "description": "Replaces the whole spec. Send the full spec you want, not just the changed fields."
+              }
+            ]
+          },
+          "agent_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "Talk through this agent instead. The agent the mascot made is kept, not deleted.",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "sharing": {
+            "$ref": "#/components/schemas/UpdateMascotSharing"
+          }
+        }
       },
       "CampaignList": {
         "type": "object",
@@ -2623,12 +5250,99 @@
                     "sip_cause"
                   ]
                 }
+              },
+              "tool_calls": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "integration",
+                        "webhook",
+                        "client",
+                        "knowledge"
+                      ],
+                      "description": "`webhook` and `client` are your own tools; `integration` is a connected MCP server's; `knowledge` is a search of the knowledge base's files."
+                    },
+                    "tool_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[0-9a-f]{24}$",
+                      "description": "Your tool, for `webhook` and `client`.",
+                      "example": "6a96a3ead6e886d42462dd3e"
+                    },
+                    "mcp_server_id": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "pattern": "^[0-9a-f]{24}$",
+                      "example": "6a96a3ead6e886d42462dd3e"
+                    },
+                    "server_name": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "tool": {
+                      "type": "string"
+                    },
+                    "arguments": {
+                      "type": [
+                        "object",
+                        "null"
+                      ],
+                      "additionalProperties": {},
+                      "description": "What the agent sent, with long values truncated."
+                    },
+                    "ok": {
+                      "type": "boolean"
+                    },
+                    "error": {
+                      "type": [
+                        "string",
+                        "null"
+                      ]
+                    },
+                    "duration_ms": {
+                      "type": "integer"
+                    },
+                    "at": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time",
+                      "description": "ISO 8601, always UTC.",
+                      "example": "2026-09-01T12:00:00.000Z"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "tool_id",
+                    "mcp_server_id",
+                    "server_name",
+                    "tool",
+                    "arguments",
+                    "ok",
+                    "error",
+                    "duration_ms",
+                    "at"
+                  ]
+                },
+                "description": "Tools the agent called, in order: your own and connected apps'."
               }
             },
             "required": [
               "errors",
               "transcript",
-              "transfers"
+              "transfers",
+              "tool_calls"
             ]
           }
         ]
@@ -2657,7 +5371,8 @@
               "realtime",
               "telephony",
               "platform_fee",
-              "platform_api"
+              "platform_api",
+              "voice_clone"
             ]
           },
           "provider": {
@@ -2779,7 +5494,8 @@
                     "realtime",
                     "telephony",
                     "platform_fee",
-                    "platform_api"
+                    "platform_api",
+                    "voice_clone"
                   ]
                 },
                 "provider": {
@@ -3077,10 +5793,19 @@
                 "knowledge_bases:write",
                 "phone_numbers:read",
                 "phone_numbers:write",
+                "phone_numbers:purchase",
                 "sip_trunks:read",
                 "sip_trunks:write",
                 "appointments:read",
                 "appointments:write",
+                "mcp_servers:read",
+                "mcp_servers:write",
+                "tools:read",
+                "tools:write",
+                "voices:read",
+                "voices:write",
+                "mascots:read",
+                "mascots:write",
                 "webhooks:read",
                 "webhooks:write",
                 "api_keys:read",
@@ -3217,10 +5942,19 @@
                 "knowledge_bases:write",
                 "phone_numbers:read",
                 "phone_numbers:write",
+                "phone_numbers:purchase",
                 "sip_trunks:read",
                 "sip_trunks:write",
                 "appointments:read",
                 "appointments:write",
+                "mcp_servers:read",
+                "mcp_servers:write",
+                "tools:read",
+                "tools:write",
+                "voices:read",
+                "voices:write",
+                "mascots:read",
+                "mascots:write",
                 "webhooks:read",
                 "webhooks:write",
                 "api_keys:read",
@@ -3354,7 +6088,7 @@
               "string",
               "null"
             ],
-            "description": "The provider's own grouping, where it publishes one — for ElevenLabs `premade`, `cloned`, `generated` or `professional`. Null for a provider that ships one fixed roster with no grouping, such as Google or Sarvam.",
+            "description": "The provider's own grouping, where it publishes one — for ElevenLabs `premade`, `generated` or `professional`. `cloned` is one of your own cloned voices, made with POST /v1/voices and listed first; nobody else sees it. Null for a provider that ships one fixed roster with no grouping, such as Google or Sarvam.",
             "example": "premade"
           }
         },
@@ -5411,6 +8145,586 @@
         }
       }
     },
+    "/v1/knowledge-bases/import": {
+      "post": {
+        "tags": [
+          "Knowledge bases"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Draft a knowledge base from a website",
+        "description": "Reads a website (its home page and up to three linked pages) and writes a draft: what the business is and does, up to 15 questions callers ask with their answers, and other facts such as prices and policies. Nothing is saved; review the draft, then create it with `POST /v1/knowledge-bases`. Takes 10 to 60 seconds. Not charged, and limited to 5, then one a minute. Requires `knowledge_bases:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportKnowledgeBase"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The draft",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeBaseDraft"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The website could not be read, or had nothing to learn from",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Importing is not configured on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/knowledge-bases/import-file": {
+      "post": {
+        "tags": [
+          "Knowledge bases"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Draft a knowledge base from a file",
+        "description": "Reads one document (PDF, DOCX, TXT, MD, CSV or HTML, up to 10 MB), uploaded as multipart `file` or fetched from JSON `{ url }`, and writes a draft of the three fields, like the website import. Nothing is saved. To make a whole document searchable instead, add it to a knowledge base with `POST /v1/knowledge-bases/{id}/files`. Requires `knowledge_bases:write`.",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportKnowledgeFileMultipart"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ImportKnowledgeFile"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The draft",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeBaseDraft"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "The file could not be read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Drafting is not configured on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/knowledge-bases/{id}/files": {
+      "get": {
+        "tags": [
+          "Knowledge bases"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List a knowledge base’s files",
+        "description": "Newest first, with each one’s status. Requires `knowledge_bases:read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The files",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeFileList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Knowledge bases"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Add files to a knowledge base",
+        "description": "Upload up to 5 documents as multipart `files`, or send JSON `{ url }` to fetch one. Each comes back `processing`; it is read in the background (usually seconds) and becomes `ready`, after which agents using this knowledge base can search it during calls with the built-in `search_knowledge` tool. The original file is not kept. At most 20 files per knowledge base. Requires `knowledge_bases:write`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/AddKnowledgeFileMultipart"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AddKnowledgeFile"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The files, processing",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeFileList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The knowledge base already holds its maximum of files",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/knowledge-bases/{id}/files/{fileId}": {
+      "get": {
+        "tags": [
+          "Knowledge bases"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Retrieve a knowledge base file",
+        "description": "Poll this until `status` is `ready` or `failed`. Requires `knowledge_bases:read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "fileId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The file",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/KnowledgeFile"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Knowledge bases"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Remove a knowledge base file",
+        "description": "Removes the file and its passages; agents stop finding what was in it. Requires `knowledge_bases:write`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "fileId",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Removed"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/phone-numbers": {
       "get": {
         "tags": [
@@ -6511,6 +9825,2849 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/SipLogList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sip-trunks/{id}/carrier-numbers": {
+      "get": {
+        "tags": [
+          "Phone numbers"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List the numbers on a carrier account",
+        "description": "Every number on the carrier account behind this trunk, marked with whether the carrier already sends its calls here (`attached`) and whether it is registered with Wixzel Voice. Register one with `POST /v1/phone-numbers`; on this kind of trunk that also points it at us at the carrier. A trunk added by hand answers `409 trunk_not_carrier_connected`. Requires `phone_numbers:read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The numbers on the account",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarrierNumberList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The trunk was added by hand and has no carrier account to read",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/sip-trunks/{id}/available-numbers": {
+      "get": {
+        "tags": [
+          "Phone numbers"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Search for numbers to buy",
+        "description": "Numbers the trunk's carrier will sell, with the carrier's own prices in its own currency. Searching is free and changes nothing. Supported on Twilio, Telnyx, Plivo, Vobiz and Vonage (`can_buy_numbers` on the trunk says so); other carriers answer `400 carrier_cannot_buy`. Requires `phone_numbers:read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[A-Z]{2}$",
+              "description": "ISO 3166 alpha-2 country code.",
+              "example": "IN"
+            },
+            "required": true,
+            "name": "country",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/NumberType"
+                },
+                {
+                  "default": "local"
+                }
+              ]
+            },
+            "required": false,
+            "name": "type",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,10}$",
+              "description": "Digits the number should contain."
+            },
+            "required": false,
+            "name": "contains",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{1,10}$",
+              "description": "Digits the national number should start with, where the carrier supports it."
+            },
+            "required": false,
+            "name": "area_code",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 30,
+              "default": 20
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Numbers for sale",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AvailablePhoneNumberList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The trunk was added by hand and has no carrier account to search",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/phone-numbers/purchase": {
+      "post": {
+        "tags": [
+          "Phone numbers"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Buy a number",
+        "description": "Buys the number on the customer's own carrier account, points it at the trunk, and registers it, with `inbound_agent_id` answering it. **The carrier charges that account** at its own price; Wixzel Voice sells no numbers and adds nothing. Confirm the number and the price with the person before calling this.\n\nWhere the number needs regulatory approval, an approved bundle, compliance application or requirement group already on the carrier account is attached automatically. Without one the carrier refuses, and the error says where to get it.\n\nRequires `phone_numbers:purchase`, which AI clients do not get unless the person ticks it, and an `Idempotency-Key` header: retrying with the same key returns the first result instead of buying twice. A number that was bought but could not be pointed at us answers `502 bought_not_connected`; it stays on the carrier account and can be registered again.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "description": "A unique value per purchase attempt, e.g. a UUID."
+            },
+            "required": true,
+            "name": "Idempotency-Key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurchasePhoneNumber"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The number, bought and registered",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PurchasedPhoneNumber"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Another purchase is running on this carrier account, the trunk was added by hand, or the account limit is reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Idempotency-Key reused with a different body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "The carrier failed, or the number was bought and could not be connected",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mcp-servers": {
+      "get": {
+        "tags": [
+          "MCP servers"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List mcp servers",
+        "description": "Cursor-paginated. Requires `mcp_servers:read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "description": "How many records to return."
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "description": "Return records after this cursor."
+            },
+            "required": false,
+            "name": "starting_after",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "description": "Return records before this cursor."
+            },
+            "required": false,
+            "name": "ending_before",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of mcp servers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpServerList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "MCP servers"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create an MCP server",
+        "description": "Requires `mcp_servers:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMcpServer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created an MCP server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpServer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mcp-servers/{id}": {
+      "get": {
+        "tags": [
+          "MCP servers"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Retrieve an MCP server",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The an MCP server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpServer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "MCP servers"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Update an MCP server",
+        "description": "Only the fields you send are changed.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMcpServer"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated an MCP server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpServer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "MCP servers"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete an MCP server",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mcp-servers/{id}/refresh": {
+      "post": {
+        "tags": [
+          "MCP servers"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Refresh an MCP server’s tools",
+        "description": "Connects to the server and reads its tools again. Answers 200 even when the server cannot be reached: `status` and `last_error` are the result. Tools the server no longer offers are removed from the allowlist. Requires `mcp_servers:write`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The server, with its current tools",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpServer"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mcp-servers/{id}/oauth/start": {
+      "post": {
+        "tags": [
+          "MCP servers"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Connect an OAuth MCP server",
+        "description": "Starts signing in to a server whose `auth.type` is `oauth`. Open `authorization_url` in a browser; when the provider sends the browser back, the server is connected and its tools are read. The link is single-use and expires after ten minutes. Any stored sign-in is replaced. Requires `mcp_servers:write`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Where to sign in",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/McpServerOAuthStart"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tools": {
+      "get": {
+        "tags": [
+          "Tools"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List tools",
+        "description": "Cursor-paginated. Requires `tools:read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "description": "How many records to return."
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "description": "Return records after this cursor."
+            },
+            "required": false,
+            "name": "starting_after",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "description": "Return records before this cursor."
+            },
+            "required": false,
+            "name": "ending_before",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of tools",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Tools"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create a tool",
+        "description": "Requires `tools:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateTool"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The created a tool",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tool"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tools/{id}": {
+      "get": {
+        "tags": [
+          "Tools"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Retrieve a tool",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The a tool",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tool"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Tools"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Update a tool",
+        "description": "Only the fields you send are changed.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateTool"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated a tool",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Tool"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Tools"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete a tool",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/tools/{id}/test": {
+      "post": {
+        "tags": [
+          "Tools"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Test a webhook tool",
+        "description": "Runs a webhook tool once with the arguments you give and answers with what the agent would hear. The request is exactly what a call sends, signature included, with `X-Wixzel-Call-Id: test`. Client tools run in your app, so they are tested from a call instead. Requires `tools:write`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TestTool"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What happened",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolTestResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/voices": {
+      "get": {
+        "tags": [
+          "Voices"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List voices",
+        "description": "Your cloned voices. Cursor-paginated. Requires `voices:read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "description": "How many records to return."
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "description": "Return records after this cursor."
+            },
+            "required": false,
+            "name": "starting_after",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "description": "Return records before this cursor."
+            },
+            "required": false,
+            "name": "ending_before",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of voices",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Voices"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Clone a voice",
+        "description": "Makes a cloned voice from recordings of one person speaking, and charges the one-off fee in the price book (`voice_clone`). `consent` must be `true`. Send the recordings as `files` in a multipart request, or as `audio_urls` in JSON. The recordings are passed to the provider and not stored. Put the returned `provider_voice_id` in an agent’s `tts.voice`; only engines listed in `engines` can speak in it. Requires `voices:write`.",
+        "requestBody": {
+          "content": {
+            "multipart/form-data": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateVoiceMultipart"
+              }
+            },
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateVoice"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The new voice",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Voice"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Not enough credit for the cloning fee",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The account already has its maximum number of voices",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "A recording is larger than 10 MB",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Voice cloning is temporarily unavailable. Nothing was charged.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/voices/{id}": {
+      "get": {
+        "tags": [
+          "Voices"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Retrieve a voice",
+        "description": "Requires `voices:read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The voice",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Voice"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Voices"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Update a voice",
+        "description": "Rename it or change its description. Only the fields you send are changed. Requires `voices:write`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateVoice"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated voice",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Voice"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Voices"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete a voice",
+        "description": "Deletes the clone at the provider too. Refused with 409 `voice_in_use` while an agent speaks in it. The cloning fee is not refunded. Requires `voices:write`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "An agent uses this voice",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/voices/{id}/preview": {
+      "get": {
+        "tags": [
+          "Voices"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Preview a voice",
+        "description": "The voice saying a short line, as mp3. Made the first time it is asked for in a language and kept after that. Not charged. Requires `voices:read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "description": "The language of the line. Defaults to the language of the recording.",
+              "example": "ml-IN"
+            },
+            "required": false,
+            "name": "language",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The clip",
+            "content": {
+              "audio/mpeg": {
+                "schema": {
+                  "type": "string",
+                  "format": "binary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mascots": {
+      "get": {
+        "tags": [
+          "Mascots"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List mascots",
+        "description": "Your mascots, newest first. Cursor-paginated. Requires `mascots:read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "description": "How many records to return."
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "description": "Return records after this cursor."
+            },
+            "required": false,
+            "name": "starting_after",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "description": "Return records before this cursor."
+            },
+            "required": false,
+            "name": "ending_before",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of mascots",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MascotList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Mascots"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Save a mascot",
+        "description": "Saves a mascot from a spec you wrote or edited, such as a preset you customised. The spec is normalised before it is stored: unknown fields are dropped and out-of-range numbers clamped, and the response shows it as saved. A new agent and knowledge base are made for it (from `role`, `agent` and `knowledge`) unless you pass `agent_id`; that needs `agents:write` and `knowledge_bases:write` too. Not charged. Requires `mascots:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMascot"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The saved mascot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mascot"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The account already has its maximum number of mascots",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mascots/generate": {
+      "post": {
+        "tags": [
+          "Mascots"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Generate a mascot",
+        "description": "Builds a mascot on the server: give a `website_url` (its colour, name and pages become the look and the knowledge base), a `description`, or both, and the `role` it plays; give neither for a random look. Answers at once with `status: building`; poll `GET /v1/mascots/{id}` until it is `ready` (or `failed`, with `error`), usually under a minute. A new agent and knowledge base are made for it, unless you pass `agent_id` to use one of your agents (see `refresh_knowledge`). Not charged. One build at a time per account, and builds from a website or description are limited (5, then one a minute). Requires `mascots:write`, `agents:write` and `knowledge_bases:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateMascot"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "The mascot, building",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mascot"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The account already has its maximum number of mascots",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Generation is not configured on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mascots/{id}": {
+      "get": {
+        "tags": [
+          "Mascots"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Retrieve a mascot",
+        "description": "Requires `mascots:read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The mascot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mascot"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Mascots"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Update a mascot",
+        "description": "Rename it, change its role, replace its spec with an edited one (normalised like a new one), point it at another agent, or change `sharing`. Turning on the share link or embed lets anyone call it on your credit, within the caps in `sharing`, so `sharing` also needs `calls:write`. Requires `mascots:write`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateMascot"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated mascot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mascot"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Mascots"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete a mascot",
+        "description": "Also deletes the agent and knowledge base it made, unless a phone number or an unfinished campaign uses the agent, or another agent reads the knowledge base. An agent you linked yourself is never deleted. Requires `mascots:write`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mascots/{id}/agent": {
+      "post": {
+        "tags": [
+          "Mascots"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Give a mascot an agent",
+        "description": "Makes an agent and knowledge base for a mascot that has none (mascots made before they could talk). Requires `mascots:write`, `agents:write` and `knowledge_bases:write`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "201": {
+            "description": "The mascot, with its agent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mascot"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "It already has an agent",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mascots/{id}/rotate-public-id": {
+      "post": {
+        "tags": [
+          "Mascots"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Change a mascot's share id",
+        "description": "Gives it a new `public_id`. Its old share link and embed code stop working at once. Requires `mascots:write` and `calls:write`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The mascot, with its new id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Mascot"
                 }
               }
             }
@@ -8109,7 +14266,8 @@
                 "realtime",
                 "telephony",
                 "platform_fee",
-                "platform_api"
+                "platform_api",
+                "voice_clone"
               ]
             },
             "required": false,
@@ -8939,7 +15097,8 @@
                                     "realtime",
                                     "telephony",
                                     "platform_fee",
-                                    "platform_api"
+                                    "platform_api",
+                                    "voice_clone"
                                   ]
                                 },
                                 "model": {

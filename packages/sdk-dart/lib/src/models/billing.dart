@@ -23,6 +23,9 @@ enum UsageComponent {
   /// Platform API usage.
   platformApi('platform_api'),
 
+  /// The one-off fee for making a cloned voice.
+  voiceClone('voice_clone'),
+
   /// A value this version of the SDK does not know.
   unknown('unknown');
 

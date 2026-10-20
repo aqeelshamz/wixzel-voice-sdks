@@ -38,6 +38,7 @@ export const engineTools = [
         description:
             'The voices an engine can speak as — the voice the caller actually hears. Use an id from here as voice.tts.voice ' +
             '(composed engines) or voice.realtime.voice (realtime engines). Never invent a voice id; an unknown one is rejected. ' +
+            'The account\'s own cloned voices (create_voice_clone) come first, with category cloned. ' +
             'A response with stale: true means the provider could not be reached and this is the last known list. ' +
             'No scope needed beyond a valid key.',
         input: engineName,

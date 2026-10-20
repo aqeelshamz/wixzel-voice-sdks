@@ -1,6 +1,6 @@
 import type { Http, RequestOptions } from '../core/http.js';
 import type { Page } from '../core/page.js';
-import type { CreatePhoneNumber, PhoneNumber, PaginationQuery, UpdatePhoneNumber } from '../types.js';
+import type { CreatePhoneNumber, PhoneNumber, PaginationQuery, PurchasePhoneNumber, PurchasedPhoneNumber, UpdatePhoneNumber } from '../types.js';
 
 const enc = encodeURIComponent;
 
@@ -14,6 +14,16 @@ export class PhoneNumbers {
 
     create(body: CreatePhoneNumber, opts?: RequestOptions): Promise<PhoneNumber> {
         return this.http.request<PhoneNumber>('POST', '/v1/phone-numbers', { ...opts, body });
+    }
+
+    /**
+     * Buy a number on your own carrier account, point it at the trunk and
+     * register it. The carrier charges your account; Wixzel adds nothing. An
+     * `Idempotency-Key` is generated unless `opts.idempotencyKey` is given, so
+     * a retry with the same key never buys twice. Needs `phone_numbers:purchase`.
+     */
+    purchase(body: PurchasePhoneNumber, opts?: RequestOptions): Promise<PurchasedPhoneNumber> {
+        return this.http.request<PurchasedPhoneNumber>('POST', '/v1/phone-numbers/purchase', { ...opts, body, idempotent: true });
     }
 
     retrieve(id: string, opts?: RequestOptions): Promise<PhoneNumber> {

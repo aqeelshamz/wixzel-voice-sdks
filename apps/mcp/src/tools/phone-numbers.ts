@@ -1,6 +1,6 @@
 import { z } from 'zod/v4';
 import { annotate, compact, defineTool } from '../tooling.js';
-import { e164, id, pagination } from '../schemas.js';
+import { e164, id, idempotencyKey, pagination } from '../schemas.js';
 
 export const phoneNumberTools = [
     defineTool({
@@ -28,9 +28,11 @@ export const phoneNumberTools = [
         endpoint: 'POST /v1/phone-numbers',
         title: 'Register a phone number',
         description:
-            'Register a number you already own with your carrier, on one of your SIP trunks. Wixzel does not sell numbers. ' +
+            'Register a number you already own with your carrier, on one of your SIP trunks. ' +
             'Set inbound_agent_id to have an agent answer calls to it; without it inbound calls are rejected. ' +
-            'For inbound to ring at all, the carrier must also be pointed at the trunk\'s origination_uri (see get_sip_trunk).',
+            'On a trunk whose carrier was connected in one step (it has a carrier), this also points the number at Wixzel Voice at the carrier, and the number must be on that account (see list_carrier_numbers). ' +
+            'On a trunk added by hand, the carrier must also be pointed at the trunk\'s origination_uri (see get_sip_trunk). ' +
+            'To buy a new number instead, use search_available_numbers and purchase_phone_number.',
         input: {
             phone_number: e164,
             sip_trunk_id: z.string().describe('The trunk this number is routed through. See list_sip_trunks.'),
@@ -40,6 +42,29 @@ export const phoneNumberTools = [
         annotations: annotate.write,
         scope: 'phone_numbers:write',
         handler: (client, args) => client.post('/v1/phone-numbers', compact(args)),
+    }),
+    defineTool({
+        name: 'purchase_phone_number',
+        endpoint: 'POST /v1/phone-numbers/purchase',
+        title: 'Buy a phone number',
+        description:
+            'Buy a number on the user\'s own carrier account, point it at the trunk, and register it. The CARRIER CHARGES THE USER\'S ACCOUNT at its own price; Wixzel sells no numbers and adds nothing. ' +
+            'Only on a trunk with can_buy_numbers. Find the number with search_available_numbers first, then tell the user the number and its monthly_cost and upfront_cost in its currency, and buy only after they say yes. ' +
+            'Pass the country and type you searched with. An approved regulatory bundle or compliance application already on the carrier account is attached automatically; if the carrier still refuses, relay its message, which says where to get one. ' +
+            'purchase_status "pending" means the carrier is still processing the order. Needs the phone_numbers:purchase scope, which the user grants separately.',
+        input: {
+            sip_trunk_id: z.string().describe('A trunk with can_buy_numbers. See list_sip_trunks.'),
+            phone_number: e164.describe('A number from search_available_numbers.'),
+            country: z.string().describe('Two-letter country code you searched in, e.g. "IN".'),
+            type: z.enum(['local', 'mobile', 'toll_free']).describe('The type you searched for.'),
+            name: z.string().optional().describe('A label, e.g. "Main line".'),
+            inbound_agent_id: z.string().optional().describe('Agent that answers inbound calls to the number. Also becomes its caller id if it has none.'),
+            idempotency_key: idempotencyKey,
+        },
+        annotations: annotate.spend,
+        scope: 'phone_numbers:purchase',
+        handler: (client, { idempotency_key, ...body }) =>
+            client.post('/v1/phone-numbers/purchase', compact(body), { idempotencyKey: idempotency_key, idempotent: true }),
     }),
     defineTool({
         name: 'update_phone_number',

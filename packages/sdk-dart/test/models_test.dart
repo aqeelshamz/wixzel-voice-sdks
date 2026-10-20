@@ -56,11 +56,11 @@ void main() {
     test('a realtime voice omits the pipeline stages', () {
       final voice = VoiceConfig.realtimeModel(
         const RealtimeConfig(
-            model: 'google/gemini-live-2.5-flash', voice: 'Charon'),
+            model: 'google/gemini-live', voice: 'Charon'),
       );
       expect(voice.toJson(), {
         'realtime': {
-          'model': 'google/gemini-live-2.5-flash',
+          'model': 'google/gemini-live',
           'voice': 'Charon'
         },
       });
@@ -190,7 +190,7 @@ void main() {
       final status = SipTrunkStatus.fromJson({
         'object': 'sip_trunk_status',
         'sip_trunk_id': 'st1',
-        'origination_uri': 'sip:95.216.218.102:5090',
+        'origination_uri': 'sip:187.126.120.231:5090',
         'asterisk': {
           'connected': true,
           'endpoint_known': true,

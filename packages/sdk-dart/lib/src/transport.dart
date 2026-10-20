@@ -1,8 +1,10 @@
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math';
+import 'dart:typed_data';
 
 import 'package:http/http.dart' as http;
+import 'package:http_parser/http_parser.dart';
 
 import 'exception.dart';
 import 'json.dart';
@@ -16,6 +18,44 @@ const String defaultBaseUrl = 'https://api.voice.wixzel.com';
 
 const int _maxIdempotencyKeyLength = 255;
 const Duration _retryAfterCap = Duration(seconds: 10);
+
+/// One file in a multipart request.
+class MultipartFilePart {
+  /// Describes a file to send under [field].
+  const MultipartFilePart({
+    required this.field,
+    required this.bytes,
+    required this.filename,
+    this.contentType,
+  });
+
+  /// The form field it is sent under.
+  final String field;
+
+  /// The file's contents.
+  final List<int> bytes;
+
+  /// The name the server sees.
+  final String filename;
+
+  /// Its media type, e.g. `audio/mpeg`. `application/octet-stream` when null.
+  final String? contentType;
+}
+
+/// A `multipart/form-data` body: text fields, then files.
+///
+/// Kept as plain data rather than an `http.MultipartRequest`, because a
+/// request can only be sent once and a retry needs a fresh one.
+class MultipartBody {
+  /// Builds a multipart body.
+  const MultipartBody({this.fields = const {}, this.files = const []});
+
+  /// The text fields.
+  final Map<String, String> fields;
+
+  /// The files.
+  final List<MultipartFilePart> files;
+}
 
 /// Which key an account is using.
 enum KeyMode {
@@ -93,11 +133,17 @@ class Transport {
   ///
   /// [idempotent] marks a money path: a key is generated unless
   /// [idempotencyKey] is given, and the same key is reused across retries.
+  ///
+  /// [multipart] sends a `multipart/form-data` body in place of [body].
+  /// [bytes] returns a successful body as a [Uint8List] (audio) rather than
+  /// decoding it as JSON; errors are JSON either way.
   Future<WixzelResponse<Object?>> send(
     String method,
     String path, {
     Map<String, Object?>? query,
     Object? body,
+    MultipartBody? multipart,
+    bool bytes = false,
     bool idempotent = false,
     String? idempotencyKey,
     Map<String, String>? headers,
@@ -109,14 +155,18 @@ class Transport {
 
     final requestHeaders = <String, String>{
       'Authorization': 'Bearer $_apiKey',
-      'Accept': 'application/json',
+      // A binary endpoint still answers errors in JSON, so it accepts anything.
+      'Accept': bytes ? '*/*' : 'application/json',
       'User-Agent': userAgent,
       'X-Wixzel-Client': clientHeader,
       ..._defaultHeaders,
       ...?headers,
     };
     if (_apiVersion != null) requestHeaders['Wixzel-Version'] = _apiVersion;
-    if (body != null) requestHeaders['Content-Type'] = 'application/json';
+    // A multipart request writes its own Content-Type, with the boundary.
+    if (body != null && multipart == null) {
+      requestHeaders['Content-Type'] = 'application/json';
+    }
 
     // Decided once, before the loop: every retry of this call reuses it,
     // which is the whole point of the key.
@@ -140,9 +190,27 @@ class Transport {
     for (var attempt = 0;; attempt++) {
       http.Response response;
       try {
-        final request = http.Request(method, uri)
-          ..headers.addAll(requestHeaders);
-        if (encoded != null) request.body = encoded;
+        final http.BaseRequest request;
+        if (multipart != null) {
+          final form = http.MultipartRequest(method, uri)
+            ..headers.addAll(requestHeaders)
+            ..fields.addAll(multipart.fields);
+          for (final part in multipart.files) {
+            final type = part.contentType;
+            form.files.add(http.MultipartFile.fromBytes(
+              part.field,
+              part.bytes,
+              filename: part.filename,
+              contentType: type == null ? null : MediaType.parse(type),
+            ));
+          }
+          request = form;
+        } else {
+          final plain = http.Request(method, uri)
+            ..headers.addAll(requestHeaders);
+          if (encoded != null) plain.body = encoded;
+          request = plain;
+        }
         final streamed = await _client.send(request).timeout(_timeout);
         response = await http.Response.fromStream(streamed);
       } on Object catch (error) {
@@ -172,6 +240,16 @@ class Transport {
         requestId: headersLower['x-request-id'],
         replay: headersLower['idempotent-replay'] == 'true',
       );
+
+      if (bytes && status >= 200 && status < 300) {
+        return WixzelResponse<Object?>(
+          data: response.bodyBytes,
+          statusCode: status,
+          headers: headersLower,
+          requestId: meta.requestId,
+          idempotentReplay: meta.replay,
+        );
+      }
 
       if (status == 204 || response.body.isEmpty) {
         return WixzelResponse<Object?>(
@@ -216,6 +294,7 @@ class Transport {
     T Function(Json) fromJson, {
     Map<String, Object?>? query,
     Object? body,
+    MultipartBody? multipart,
     bool idempotent = false,
     String? idempotencyKey,
     Map<String, String>? headers,
@@ -227,6 +306,7 @@ class Transport {
       fromJson,
       query: query,
       body: body,
+      multipart: multipart,
       idempotent: idempotent,
       idempotencyKey: idempotencyKey,
       headers: headers,
@@ -242,6 +322,7 @@ class Transport {
     T Function(Json) fromJson, {
     Map<String, Object?>? query,
     Object? body,
+    MultipartBody? multipart,
     bool idempotent = false,
     String? idempotencyKey,
     Map<String, String>? headers,
@@ -252,6 +333,7 @@ class Transport {
       path,
       query: query,
       body: body,
+      multipart: multipart,
       idempotent: idempotent,
       idempotencyKey: idempotencyKey,
       headers: headers,
@@ -274,6 +356,20 @@ class Transport {
       requestId: raw.requestId,
       idempotentReplay: raw.idempotentReplay,
     );
+  }
+
+  /// Sends a request whose answer is bytes, such as an audio clip.
+  Future<Uint8List> requestBytes(
+    String method,
+    String path, {
+    Map<String, Object?>? query,
+    Map<String, String>? headers,
+    int? maxRetries,
+  }) async {
+    final raw = await send(method, path,
+        query: query, bytes: true, headers: headers, maxRetries: maxRetries);
+    final data = raw.data;
+    return data is Uint8List ? data : Uint8List(0);
   }
 
   /// Sends a request that returns no body.

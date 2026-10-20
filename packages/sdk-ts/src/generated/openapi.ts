@@ -1553,6 +1553,527 @@ export type paths = {
         };
         trace?: never;
     };
+    "/v1/knowledge-bases/import": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft a knowledge base from a website
+         * @description Reads a website (its home page and up to three linked pages) and writes a draft: what the business is and does, up to 15 questions callers ask with their answers, and other facts such as prices and policies. Nothing is saved; review the draft, then create it with `POST /v1/knowledge-bases`. Takes 10 to 60 seconds. Not charged, and limited to 5, then one a minute. Requires `knowledge_bases:write`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ImportKnowledgeBase"];
+                };
+            };
+            responses: {
+                /** @description The draft */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KnowledgeBaseDraft"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The website could not be read, or had nothing to learn from */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Importing is not configured on this server */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/knowledge-bases/import-file": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Draft a knowledge base from a file
+         * @description Reads one document (PDF, DOCX, TXT, MD, CSV or HTML, up to 10 MB), uploaded as multipart `file` or fetched from JSON `{ url }`, and writes a draft of the three fields, like the website import. Nothing is saved. To make a whole document searchable instead, add it to a knowledge base with `POST /v1/knowledge-bases/{id}/files`. Requires `knowledge_bases:write`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "multipart/form-data": components["schemas"]["ImportKnowledgeFileMultipart"];
+                    "application/json": components["schemas"]["ImportKnowledgeFile"];
+                };
+            };
+            responses: {
+                /** @description The draft */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KnowledgeBaseDraft"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The file could not be read */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Drafting is not configured on this server */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/knowledge-bases/{id}/files": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List a knowledge base’s files
+         * @description Newest first, with each one’s status. Requires `knowledge_bases:read`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The files */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KnowledgeFileList"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Add files to a knowledge base
+         * @description Upload up to 5 documents as multipart `files`, or send JSON `{ url }` to fetch one. Each comes back `processing`; it is read in the background (usually seconds) and becomes `ready`, after which agents using this knowledge base can search it during calls with the built-in `search_knowledge` tool. The original file is not kept. At most 20 files per knowledge base. Requires `knowledge_bases:write`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "multipart/form-data": components["schemas"]["AddKnowledgeFileMultipart"];
+                    "application/json": components["schemas"]["AddKnowledgeFile"];
+                };
+            };
+            responses: {
+                /** @description The files, processing */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KnowledgeFileList"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The knowledge base already holds its maximum of files */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/knowledge-bases/{id}/files/{fileId}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve a knowledge base file
+         * @description Poll this until `status` is `ready` or `failed`. Requires `knowledge_bases:read`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    fileId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The file */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["KnowledgeFile"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /**
+         * Remove a knowledge base file
+         * @description Removes the file and its passages; agents stop finding what was in it. Requires `knowledge_bases:write`.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                    fileId: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Removed */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/phone-numbers": {
         parameters: {
             query?: never;
@@ -2536,6 +3057,2474 @@ export type paths = {
         };
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sip-trunks/{id}/carrier-numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List the numbers on a carrier account
+         * @description Every number on the carrier account behind this trunk, marked with whether the carrier already sends its calls here (`attached`) and whether it is registered with Wixzel Voice. Register one with `POST /v1/phone-numbers`; on this kind of trunk that also points it at us at the carrier. A trunk added by hand answers `409 trunk_not_carrier_connected`. Requires `phone_numbers:read`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The numbers on the account */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CarrierNumberList"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The trunk was added by hand and has no carrier account to read */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/sip-trunks/{id}/available-numbers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Search for numbers to buy
+         * @description Numbers the trunk's carrier will sell, with the carrier's own prices in its own currency. Searching is free and changes nothing. Supported on Twilio, Telnyx, Plivo, Vobiz and Vonage (`can_buy_numbers` on the trunk says so); other carriers answer `400 carrier_cannot_buy`. Requires `phone_numbers:read`.
+         */
+        get: {
+            parameters: {
+                query: {
+                    country: string;
+                    type?: components["schemas"]["NumberType"] & unknown;
+                    contains?: string;
+                    area_code?: string;
+                    limit?: number;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Numbers for sale */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["AvailablePhoneNumberList"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The trunk was added by hand and has no carrier account to search */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/phone-numbers/purchase": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Buy a number
+         * @description Buys the number on the customer's own carrier account, points it at the trunk, and registers it, with `inbound_agent_id` answering it. **The carrier charges that account** at its own price; Wixzel Voice sells no numbers and adds nothing. Confirm the number and the price with the person before calling this.
+         *
+         *     Where the number needs regulatory approval, an approved bundle, compliance application or requirement group already on the carrier account is attached automatically. Without one the carrier refuses, and the error says where to get it.
+         *
+         *     Requires `phone_numbers:purchase`, which AI clients do not get unless the person ticks it, and an `Idempotency-Key` header: retrying with the same key returns the first result instead of buying twice. A number that was bought but could not be pointed at us answers `502 bought_not_connected`; it stays on the carrier account and can be registered again.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    "Idempotency-Key": string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["PurchasePhoneNumber"];
+                };
+            };
+            responses: {
+                /** @description The number, bought and registered */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["PurchasedPhoneNumber"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Another purchase is running on this carrier account, the trunk was added by hand, or the account limit is reached */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Idempotency-Key reused with a different body */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The carrier failed, or the number was bought and could not be connected */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/mcp-servers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List mcp servers
+         * @description Cursor-paginated. Requires `mcp_servers:read`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                    starting_after?: string;
+                    ending_before?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description A page of mcp servers */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["McpServerList"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Create an MCP server
+         * @description Requires `mcp_servers:write`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateMcpServer"];
+                };
+            };
+            responses: {
+                /** @description The created an MCP server */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["McpServer"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/mcp-servers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieve an MCP server */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The an MCP server */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["McpServer"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Delete an MCP server */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /**
+         * Update an MCP server
+         * @description Only the fields you send are changed.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateMcpServer"];
+                };
+            };
+            responses: {
+                /** @description The updated an MCP server */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["McpServer"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/v1/mcp-servers/{id}/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh an MCP server’s tools
+         * @description Connects to the server and reads its tools again. Answers 200 even when the server cannot be reached: `status` and `last_error` are the result. Tools the server no longer offers are removed from the allowlist. Requires `mcp_servers:write`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The server, with its current tools */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["McpServer"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/mcp-servers/{id}/oauth/start": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Connect an OAuth MCP server
+         * @description Starts signing in to a server whose `auth.type` is `oauth`. Open `authorization_url` in a browser; when the provider sends the browser back, the server is connected and its tools are read. The link is single-use and expires after ten minutes. Any stored sign-in is replaced. Requires `mcp_servers:write`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Where to sign in */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["McpServerOAuthStart"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tools": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List tools
+         * @description Cursor-paginated. Requires `tools:read`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                    starting_after?: string;
+                    ending_before?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description A page of tools */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ToolList"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Create a tool
+         * @description Requires `tools:write`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateTool"];
+                };
+            };
+            responses: {
+                /** @description The created a tool */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Tool"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/tools/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Retrieve a tool */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The a tool */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Tool"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /** Delete a tool */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /**
+         * Update a tool
+         * @description Only the fields you send are changed.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateTool"];
+                };
+            };
+            responses: {
+                /** @description The updated a tool */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Tool"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/v1/tools/{id}/test": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Test a webhook tool
+         * @description Runs a webhook tool once with the arguments you give and answers with what the agent would hear. The request is exactly what a call sends, signature included, with `X-Wixzel-Call-Id: test`. Client tools run in your app, so they are tested from a call instead. Requires `tools:write`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["TestTool"];
+                };
+            };
+            responses: {
+                /** @description What happened */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ToolTestResult"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/voices": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List voices
+         * @description Your cloned voices. Cursor-paginated. Requires `voices:read`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                    starting_after?: string;
+                    ending_before?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description A page of voices */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["VoiceList"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Clone a voice
+         * @description Makes a cloned voice from recordings of one person speaking, and charges the one-off fee in the price book (`voice_clone`). `consent` must be `true`. Send the recordings as `files` in a multipart request, or as `audio_urls` in JSON. The recordings are passed to the provider and not stored. Put the returned `provider_voice_id` in an agent’s `tts.voice`; only engines listed in `engines` can speak in it. Requires `voices:write`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "multipart/form-data": components["schemas"]["CreateVoiceMultipart"];
+                    "application/json": components["schemas"]["CreateVoice"];
+                };
+            };
+            responses: {
+                /** @description The new voice */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Voice"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not enough credit for the cloning fee */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The account already has its maximum number of voices */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description A recording is larger than 10 MB */
+                413: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Voice cloning is temporarily unavailable. Nothing was charged. */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/voices/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve a voice
+         * @description Requires `voices:read`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The voice */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Voice"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /**
+         * Delete a voice
+         * @description Deletes the clone at the provider too. Refused with 409 `voice_in_use` while an agent speaks in it. The cloning fee is not refunded. Requires `voices:write`.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description An agent uses this voice */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /**
+         * Update a voice
+         * @description Rename it or change its description. Only the fields you send are changed. Requires `voices:write`.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateVoice"];
+                };
+            };
+            responses: {
+                /** @description The updated voice */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Voice"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/v1/voices/{id}/preview": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Preview a voice
+         * @description The voice saying a short line, as mp3. Made the first time it is asked for in a language and kept after that. Not charged. Requires `voices:read`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    language?: string;
+                };
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The clip */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "audio/mpeg": string;
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/mascots": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List mascots
+         * @description Your mascots, newest first. Cursor-paginated. Requires `mascots:read`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                    starting_after?: string;
+                    ending_before?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description A page of mascots */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MascotList"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Save a mascot
+         * @description Saves a mascot from a spec you wrote or edited, such as a preset you customised. The spec is normalised before it is stored: unknown fields are dropped and out-of-range numbers clamped, and the response shows it as saved. A new agent and knowledge base are made for it (from `role`, `agent` and `knowledge`) unless you pass `agent_id`; that needs `agents:write` and `knowledge_bases:write` too. Not charged. Requires `mascots:write`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateMascot"];
+                };
+            };
+            responses: {
+                /** @description The saved mascot */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Mascot"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The account already has its maximum number of mascots */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/mascots/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate a mascot
+         * @description Builds a mascot on the server: give a `website_url` (its colour, name and pages become the look and the knowledge base), a `description`, or both, and the `role` it plays; give neither for a random look. Answers at once with `status: building`; poll `GET /v1/mascots/{id}` until it is `ready` (or `failed`, with `error`), usually under a minute. A new agent and knowledge base are made for it, unless you pass `agent_id` to use one of your agents (see `refresh_knowledge`). Not charged. One build at a time per account, and builds from a website or description are limited (5, then one a minute). Requires `mascots:write`, `agents:write` and `knowledge_bases:write`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["GenerateMascot"];
+                };
+            };
+            responses: {
+                /** @description The mascot, building */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Mascot"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The account already has its maximum number of mascots */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Generation is not configured on this server */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/mascots/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve a mascot
+         * @description Requires `mascots:read`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The mascot */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Mascot"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /**
+         * Delete a mascot
+         * @description Also deletes the agent and knowledge base it made, unless a phone number or an unfinished campaign uses the agent, or another agent reads the knowledge base. An agent you linked yourself is never deleted. Requires `mascots:write`.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /**
+         * Update a mascot
+         * @description Rename it, change its role, replace its spec with an edited one (normalised like a new one), point it at another agent, or change `sharing`. Turning on the share link or embed lets anyone call it on your credit, within the caps in `sharing`, so `sharing` also needs `calls:write`. Requires `mascots:write`.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateMascot"];
+                };
+            };
+            responses: {
+                /** @description The updated mascot */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Mascot"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/v1/mascots/{id}/agent": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Give a mascot an agent
+         * @description Makes an agent and knowledge base for a mascot that has none (mascots made before they could talk). Requires `mascots:write`, `agents:write` and `knowledge_bases:write`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The mascot, with its agent */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Mascot"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description It already has an agent */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/mascots/{id}/rotate-public-id": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change a mascot's share id
+         * @description Gives it a new `public_id`. Its old share link and embed code stop working at once. Requires `mascots:write` and `calls:write`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The mascot, with its new id */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Mascot"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
         delete?: never;
         options?: never;
         head?: never;
@@ -3727,7 +6716,7 @@ export type paths = {
                     starting_after?: string;
                     ending_before?: string;
                     session_id?: string;
-                    component?: "stt" | "llm" | "tts" | "realtime" | "telephony" | "platform_fee" | "platform_api";
+                    component?: "stt" | "llm" | "tts" | "realtime" | "telephony" | "platform_fee" | "platform_api" | "voice_clone";
                     start?: string;
                     end?: string;
                 };
@@ -4448,7 +7437,7 @@ export type paths = {
                                 available: boolean;
                                 models: {
                                     /** @enum {string} */
-                                    component: "stt" | "llm" | "tts" | "realtime" | "telephony" | "platform_fee" | "platform_api";
+                                    component: "stt" | "llm" | "tts" | "realtime" | "telephony" | "platform_fee" | "platform_api" | "voice_clone";
                                     /** @example openrouter/anthropic/claude-sonnet-4.5 */
                                     model: string;
                                     unit: string;
@@ -5076,7 +8065,7 @@ export type components = {
             max_tokens?: number;
         };
         TtsConfig: {
-            /** @example elevenlabs/eleven_turbo_v2_5 */
+            /** @example elevenlabs/eleven_flash_v2_5 */
             model: string;
             /** @example 21m00Tcm4TlvDq8ikWAM */
             voice?: string;
@@ -5183,6 +8172,10 @@ export type components = {
             outbound_phone_number_id: string | null;
             appointment_booking_enabled: boolean;
             human_transfer: components["schemas"]["HumanTransfer"];
+            /** @description MCP servers whose enabled tools this agent can use during a call. */
+            mcp_server_ids: string[];
+            /** @description Your own tools (webhook and client) this agent can use during a call. */
+            tool_ids: string[];
             /**
              * Format: date-time
              * @description ISO 8601, always UTC.
@@ -5236,6 +8229,10 @@ export type components = {
             /** @default false */
             appointment_booking_enabled: boolean;
             human_transfer?: components["schemas"]["HumanTransfer"] & unknown;
+            /** @description MCP servers this agent may use during a call (at most 5). Only each server’s enabled tools are offered, and only while the server is `ready`. Replaced as a whole when sent; send [] to remove all. */
+            mcp_server_ids?: string[];
+            /** @description Your own tools this agent may use (at most 20). Client tools are only offered on web and app sessions. Replaced as a whole when sent; send [] to remove all. */
+            tool_ids?: string[];
         };
         UpdateAgent: {
             name?: string;
@@ -5246,13 +8243,20 @@ export type components = {
             voice?: components["schemas"]["VoiceConfig"] & Record<string, never>;
             /** @default en-US */
             language: string;
-            /** @example 6a96a3ead6e886d42462dd3e */
-            knowledge_base_id?: string;
+            /**
+             * @description Send null to stop the agent using a knowledge base.
+             * @example 6a96a3ead6e886d42462dd3e
+             */
+            knowledge_base_id?: string | null;
             /** @example 6a96a3ead6e886d42462dd3e */
             outbound_phone_number_id?: string;
             /** @default false */
             appointment_booking_enabled: boolean;
             human_transfer?: components["schemas"]["HumanTransfer"] & unknown;
+            /** @description MCP servers this agent may use during a call (at most 5). Only each server’s enabled tools are offered, and only while the server is `ready`. Replaced as a whole when sent; send [] to remove all. */
+            mcp_server_ids?: string[];
+            /** @description Your own tools this agent may use (at most 20). Client tools are only offered on web and app sessions. Replaced as a whole when sent; send [] to remove all. */
+            tool_ids?: string[];
         };
         Call: {
             /** @example 6a96a3ead6e886d42462dd3e */
@@ -5485,12 +8489,20 @@ export type components = {
                 answer: string;
             }[];
             other_info: string | null;
+            /** @description The website it was imported from, or null when written by hand. */
+            source_url: string | null;
             /**
              * Format: date-time
              * @description ISO 8601, always UTC.
              * @example 2026-09-01T12:00:00.000Z
              */
             created_at: string;
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            updated_at: string;
         };
         KnowledgeBaseList: {
             /** @enum {string} */
@@ -5510,6 +8522,11 @@ export type components = {
                 answer: string;
             }[];
             other_info?: string;
+            /**
+             * Format: uri
+             * @description Where the content came from, when it was imported. Shown in the console; never fetched again on its own.
+             */
+            source_url?: string;
         };
         UpdateKnowledgeBase: {
             name?: string;
@@ -5520,6 +8537,103 @@ export type components = {
                 answer: string;
             }[];
             other_info?: string;
+            /**
+             * Format: uri
+             * @description Where the content came from, when it was imported. Shown in the console; never fetched again on its own.
+             */
+            source_url?: string;
+        };
+        KnowledgeBaseDraft: {
+            /** @enum {string} */
+            object: "knowledge_base_draft";
+            name: string;
+            description: string;
+            basic_info: string;
+            faqs: {
+                question: string;
+                answer: string;
+            }[];
+            other_info: string;
+            source_url: string;
+        };
+        /** @description Reads a website and returns a knowledge base draft. Nothing is saved: review it, then create it with POST /v1/knowledge-bases. */
+        ImportKnowledgeBase: {
+            /**
+             * Format: uri
+             * @description The website to read: its home page and up to three linked pages.
+             * @example https://example.com
+             */
+            url: string;
+        };
+        ImportKnowledgeFileMultipart: {
+            /**
+             * Format: binary
+             * @description One document, up to 10 MB.
+             */
+            file: string;
+        };
+        ImportKnowledgeFile: {
+            /**
+             * Format: uri
+             * @description A public address to fetch the document from. PDF, DOCX, TXT, MD, CSV or HTML, up to 10 MB.
+             * @example https://example.com/menu.pdf
+             */
+            url: string;
+        };
+        /** @description A document in a knowledge base. Its text is read and split into passages; an agent using the knowledge base searches them during a call with the built-in `search_knowledge` tool. The original file is not kept. */
+        KnowledgeFile: {
+            /** @example 6a96a3ead6e886d42462dd3e */
+            id: string;
+            /** @enum {string} */
+            object: "knowledge_file";
+            /** @example 6a96a3ead6e886d42462dd3e */
+            knowledge_base_id: string;
+            name: string;
+            /** @enum {string} */
+            kind: "pdf" | "docx" | "txt" | "md" | "csv" | "html";
+            bytes: number;
+            pages: number | null;
+            /** @description Characters of text read from it. */
+            chars: number;
+            /** @description Passages the agent can search. */
+            chunks: number;
+            /**
+             * @description `processing` while it is read (usually seconds); `ready` once agents can search it; `failed` with `error` saying why.
+             * @enum {string}
+             */
+            status: "processing" | "ready" | "failed";
+            /** @description Why it failed, or a note on a ready file (such as only part of it being kept). */
+            error: string | null;
+            source_url: string | null;
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            created_at: string;
+        };
+        KnowledgeFileList: {
+            /** @enum {string} */
+            object: "list";
+            data: components["schemas"]["KnowledgeFile"][];
+            /** @description True when more records exist after this page. */
+            has_more: boolean;
+            /** @description Pass as starting_after to fetch the next page. */
+            next_cursor: string | null;
+        };
+        AddKnowledgeFileMultipart: {
+            /** @description Up to 5 documents per request: PDF, DOCX, TXT, MD, CSV or HTML, up to 10 MB each. At most 20 files per knowledge base. */
+            files: string[];
+        };
+        AddKnowledgeFile: {
+            /**
+             * Format: uri
+             * @description A public address to fetch the document from. PDF, DOCX, TXT, MD, CSV or HTML, up to 10 MB.
+             * @example https://example.com/menu.pdf
+             */
+            url: string;
+            /** @description What to call it. Defaults to the file name in the URL. */
+            name?: string;
         };
         PhoneNumber: {
             /** @example 6a96a3ead6e886d42462dd3e */
@@ -5587,15 +8701,22 @@ export type components = {
             send_plus: boolean;
             /**
              * @description The address calls are placed from. Allowlist it with your carrier: most authorise outbound calls by source IP, and without it the trunk looks configured while no call completes. Read from the deployment rather than written down, so it cannot go stale. Null if this install has not set it.
-             * @example 95.216.218.102
+             * @example 187.126.120.231
              */
             platform_ip: string | null;
             /**
              * @description Where your carrier must send INBOUND calls. Paste it into the field your provider calls the Origination URI (Twilio Elastic SIP Trunking), or the termination point / destination SIP URI — the names differ, the string does not. `platform_ip` is the outbound half: it tells the carrier to accept calls FROM us. This is the inbound half, and it is separate configuration in a different part of their console. Without it a number is bought, pointed at an agent, and simply never rings, because the carrier has nowhere to deliver the call to. Null if this install has not published a SIP address.
-             * @example sip:95.216.218.102:5090
+             * @example sip:187.126.120.231:5090
              */
             origination_uri: string | null;
             provider_name: string | null;
+            /**
+             * @description The carrier account this trunk was connected through, like `twilio`, or null for a trunk added by hand.
+             * @example twilio
+             */
+            carrier: string | null;
+            /** @description Whether numbers can be searched for and bought on this trunk’s carrier account through Wixzel Voice. */
+            can_buy_numbers: boolean;
             status: string;
             /**
              * Format: date-time
@@ -5668,7 +8789,7 @@ export type components = {
             transport: string | null;
             /**
              * @description Where the carrier must send inbound calls. Repeated here because a number that never rings is half of "why is this not working", and unlike everything else in this response it is not a state we can measure — if it is missing from the carrier's Origination URI field the call never reaches us and nothing on this side is aware of it.
-             * @example sip:95.216.218.102:5090
+             * @example sip:187.126.120.231:5090
              */
             origination_uri: string | null;
             asterisk: {
@@ -5725,6 +8846,922 @@ export type components = {
             data: components["schemas"]["SipLogEntry"][];
             /** @description Pass as `since_id` on the next poll to receive only new entries. */
             last_id: number;
+        };
+        CarrierNumber: {
+            /** @description The carrier's own id for the number. */
+            id: string;
+            phone_number: string;
+            /** @description Whether the carrier already sends calls on this number to this trunk. */
+            attached: boolean;
+            /**
+             * @description The registered phone number, or null if it is not registered with Wixzel Voice.
+             * @example 6a96a3ead6e886d42462dd3e
+             */
+            phone_number_id: string | null;
+            /** @example 6a96a3ead6e886d42462dd3e */
+            inbound_agent_id: string | null;
+        };
+        CarrierNumberList: {
+            /** @enum {string} */
+            object: "list";
+            data: components["schemas"]["CarrierNumber"][];
+        };
+        /** @enum {string} */
+        NumberType: "local" | "mobile" | "toll_free";
+        AvailablePhoneNumber: {
+            /** @enum {string} */
+            object: "available_phone_number";
+            /** @example +919800000001 */
+            phone_number: string;
+            type: components["schemas"]["NumberType"];
+            locality: string | null;
+            region: string | null;
+            /**
+             * @description The carrier's monthly price, as a decimal string in `currency`. Null when the carrier does not say.
+             * @example 1.15
+             */
+            monthly_cost: string | null;
+            /** @description The carrier's one-off price to buy it, as a decimal string in `currency`. */
+            upfront_cost: string | null;
+            /** @example USD */
+            currency: string | null;
+        };
+        AvailablePhoneNumberList: {
+            /** @enum {string} */
+            object: "list";
+            data: components["schemas"]["AvailablePhoneNumber"][];
+        };
+        PurchasedPhoneNumber: components["schemas"]["PhoneNumber"] & {
+            /**
+             * @description `pending` when the carrier took the order and is still processing it, which can take a few minutes for numbers that need regulatory review. The number is registered either way.
+             * @enum {string}
+             */
+            purchase_status: "complete" | "pending";
+        };
+        PurchasePhoneNumber: {
+            /**
+             * @description A trunk made by connecting a carrier account. The number is bought on that account.
+             * @example 6a96a3ead6e886d42462dd3e
+             */
+            sip_trunk_id: string;
+            /** @example +14155550100 */
+            phone_number: string;
+            /**
+             * @description The country you searched in.
+             * @example IN
+             */
+            country: string;
+            type: components["schemas"]["NumberType"] & unknown;
+            name?: string;
+            /**
+             * @description Answers inbound calls to the number. It also becomes the agent’s caller id if the agent has none.
+             * @example 6a96a3ead6e886d42462dd3e
+             */
+            inbound_agent_id?: string;
+        };
+        McpServerTool: {
+            name: string;
+            title: string | null;
+            description: string;
+            /** @description The JSON Schema of the tool’s arguments, as the server published it. */
+            input_schema: {
+                [key: string]: unknown;
+            } | null;
+            /** @description The server says this tool does not change anything (readOnlyHint). */
+            read_only: boolean;
+            /** @description The server says this tool may delete or overwrite data (destructiveHint). */
+            destructive: boolean;
+            /** @description Whether agents may call it. Only enabled tools are ever offered to a call. */
+            enabled: boolean;
+        };
+        McpServer: {
+            /** @example 6a96a3ead6e886d42462dd3e */
+            id: string;
+            /** @enum {string} */
+            object: "mcp_server";
+            name: string;
+            url: string;
+            /** @enum {string} */
+            transport: "auto" | "streamable_http" | "sse";
+            auth: {
+                /** @enum {string} */
+                type: "none" | "headers" | "oauth";
+                /** @description The names of the stored headers. Their values are never returned. */
+                header_names: string[];
+                oauth: {
+                    client_id: string | null;
+                    scope: string | null;
+                    connected: boolean;
+                    /**
+                     * Format: date-time
+                     * @description ISO 8601, always UTC.
+                     * @example 2026-09-01T12:00:00.000Z
+                     */
+                    connected_at: string | null;
+                } | null;
+            };
+            /**
+             * @description `ready` once its tools have been read. `needs_auth` until an OAuth server is connected, or after its sign-in expires. `error` when it could not be reached; `last_error` says why. Agents only use servers that are `ready`.
+             * @enum {string}
+             */
+            status: "pending" | "ready" | "needs_auth" | "error";
+            last_error: string | null;
+            server_info: {
+                name: string | null;
+                version: string | null;
+            } | null;
+            tools: components["schemas"]["McpServerTool"][];
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            tools_refreshed_at: string | null;
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            created_at: string;
+        };
+        McpServerList: {
+            /** @enum {string} */
+            object: "list";
+            data: components["schemas"]["McpServer"][];
+            /** @description True when more records exist after this page. */
+            has_more: boolean;
+            /** @description Pass as starting_after to fetch the next page. */
+            next_cursor: string | null;
+        };
+        McpServerHeader: {
+            /** @example Authorization */
+            name: string;
+            /**
+             * @description Write-only, encrypted at rest, never returned. Required on create. On update, omit it to keep the value already stored under this name.
+             * @example Bearer sk_live_…
+             */
+            value?: string;
+        };
+        McpServerAuth: {
+            /**
+             * @description `none` for a public server; `headers` to send fixed headers such as an API key; `oauth` for a server that signs in (most hosted MCP servers). After creating an `oauth` server, call POST /v1/mcp-servers/{id}/oauth/start and open the URL it returns.
+             * @default none
+             * @enum {string}
+             */
+            type: "none" | "headers" | "oauth";
+            /** @description Used when `type` is `headers`. Replaced as a whole when sent. */
+            headers?: components["schemas"]["McpServerHeader"][];
+            oauth?: {
+                /** @description Only for servers that do not allow dynamic client registration. Register an app with the provider, using the redirect URI from oauth/start, and paste its id here. */
+                client_id?: string;
+                /** @description Write-only. Only with `client_id`, and only if the provider issued one. */
+                client_secret?: string;
+                /** @description Space-separated scopes to ask for. Omit to let the server choose. */
+                scope?: string;
+            };
+        };
+        CreateMcpServer: {
+            /**
+             * @description What the agent is told the app is called, so make it the name a caller would recognise.
+             * @example HubSpot
+             */
+            name: string;
+            /**
+             * Format: uri
+             * @description The server’s remote MCP endpoint (Streamable HTTP or SSE). Must be public https or http on port 443 or 80.
+             * @example https://mcp.example.com/mcp
+             */
+            url: string;
+            /**
+             * @description `auto` tries Streamable HTTP, then falls back to SSE.
+             * @default auto
+             * @enum {string}
+             */
+            transport: "auto" | "streamable_http" | "sse";
+            auth?: components["schemas"]["McpServerAuth"];
+            /** @description Names of the tools agents may call. Replaced as a whole when sent. When never set, the first discovery enables only the tools the server marks read-only; anything that writes has to be switched on deliberately. */
+            enabled_tools?: string[];
+        };
+        UpdateMcpServer: {
+            /**
+             * @description What the agent is told the app is called, so make it the name a caller would recognise.
+             * @example HubSpot
+             */
+            name?: string;
+            /**
+             * Format: uri
+             * @description The server’s remote MCP endpoint (Streamable HTTP or SSE). Must be public https or http on port 443 or 80.
+             * @example https://mcp.example.com/mcp
+             */
+            url?: string;
+            /**
+             * @description `auto` tries Streamable HTTP, then falls back to SSE.
+             * @default auto
+             * @enum {string}
+             */
+            transport: "auto" | "streamable_http" | "sse";
+            auth?: components["schemas"]["McpServerAuth"];
+            /** @description Names of the tools agents may call. Replaced as a whole when sent. When never set, the first discovery enables only the tools the server marks read-only; anything that writes has to be switched on deliberately. */
+            enabled_tools?: string[];
+        };
+        McpServerOAuthStart: {
+            /** @enum {string} */
+            object: "mcp_server_oauth";
+            /** @description Open this in a browser and sign in. The server is connected when the browser comes back. */
+            authorization_url: string;
+            /** @description Where the provider sends the browser back to. Register this if you supply your own client_id. */
+            redirect_uri: string;
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            expires_at: string;
+        };
+        Tool: {
+            /** @example 6a96a3ead6e886d42462dd3e */
+            id: string;
+            /** @enum {string} */
+            object: "tool";
+            name: string;
+            description: string;
+            /** @enum {string} */
+            type: "webhook" | "client";
+            parameters: {
+                [key: string]: unknown;
+            };
+            webhook: {
+                url: string;
+                /** @enum {string} */
+                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+                /** @description The names of the stored headers. Their values are never returned. */
+                header_names: string[];
+                timeout_ms: number;
+            } | null;
+            client: {
+                wait_for_result: boolean;
+                timeout_ms: number;
+            } | null;
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            created_at: string;
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            updated_at: string;
+        };
+        ToolList: {
+            /** @enum {string} */
+            object: "list";
+            data: components["schemas"]["Tool"][];
+            /** @description True when more records exist after this page. */
+            has_more: boolean;
+            /** @description Pass as starting_after to fetch the next page. */
+            next_cursor: string | null;
+        };
+        /**
+         * @description What the agent passes when it calls the tool, as a JSON Schema object. Describe every property: the agent reads the descriptions to decide what to fill in. At most 30 properties, three levels deep.
+         * @example {
+         *       "type": "object",
+         *       "properties": {
+         *         "order_id": {
+         *           "type": "string",
+         *           "description": "The order number the caller reads out"
+         *         }
+         *       },
+         *       "required": [
+         *         "order_id"
+         *       ]
+         *     }
+         */
+        ToolParameters: {
+            /** @enum {string} */
+            type: "object";
+            /** @default {} */
+            properties: {
+                [key: string]: {
+                    /** @enum {string} */
+                    type: "string" | "number" | "integer" | "boolean" | "array" | "object";
+                    description?: string;
+                    enum?: (string | number)[];
+                    /** @description For `array`: the schema of each item. */
+                    items?: {
+                        [key: string]: unknown;
+                    };
+                    /** @description For `object`: its own properties, at most three levels deep in all. */
+                    properties?: {
+                        [key: string]: unknown;
+                    };
+                    required?: string[];
+                };
+            };
+            required?: string[];
+        };
+        ToolHeader: {
+            /** @example Authorization */
+            name: string;
+            /**
+             * @description Write-only, encrypted at rest, never returned. Required on create. On update, omit it to keep the value stored under this name.
+             * @example Bearer sk_live_…
+             */
+            value?: string;
+        };
+        /** @description `webhook` calls your endpoint and works on every call. `client` asks the caller's app or website to do something, over the realtime session; it is never offered on phone calls. */
+        CreateTool: {
+            /**
+             * @description What the agent calls it. Unique in the account.
+             * @example check_order_status
+             */
+            name: string;
+            /**
+             * @description Tells the agent what the tool does and when to use it.
+             * @example Look up where an order is. Use it when the caller asks about a delivery.
+             */
+            description: string;
+            parameters?: components["schemas"]["ToolParameters"];
+            /** @enum {string} */
+            type: "webhook";
+            webhook: {
+                /**
+                 * Format: uri
+                 * @description Public https (or http) on port 443 or 80.
+                 * @example https://api.example.com/orders/status
+                 */
+                url: string;
+                /**
+                 * @description The arguments are the JSON body, or query parameters for GET and DELETE.
+                 * @default POST
+                 * @enum {string}
+                 */
+                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+                /** @description Sent with every request, such as an API key. Replaced as a whole when sent. */
+                headers?: components["schemas"]["ToolHeader"][];
+                /**
+                 * @description How long the agent waits for the answer. The caller hears silence meanwhile, so keep it short.
+                 * @default 10000
+                 */
+                timeout_ms: number;
+            };
+        } | {
+            /**
+             * @description What the agent calls it. Unique in the account.
+             * @example check_order_status
+             */
+            name: string;
+            /**
+             * @description Tells the agent what the tool does and when to use it.
+             * @example Look up where an order is. Use it when the caller asks about a delivery.
+             */
+            description: string;
+            parameters?: components["schemas"]["ToolParameters"];
+            /** @enum {string} */
+            type: "client";
+            client?: {
+                /**
+                 * @description Wait for the app to answer (it can return data to the agent), or tell the agent it is done at once, for actions such as opening a page.
+                 * @default true
+                 */
+                wait_for_result: boolean;
+                /** @default 10000 */
+                timeout_ms: number;
+            };
+        };
+        UpdateTool: {
+            /**
+             * @description What the agent calls it. Unique in the account.
+             * @example check_order_status
+             */
+            name?: string;
+            /**
+             * @description Tells the agent what the tool does and when to use it.
+             * @example Look up where an order is. Use it when the caller asks about a delivery.
+             */
+            description?: string;
+            parameters?: components["schemas"]["ToolParameters"];
+            webhook?: {
+                /**
+                 * Format: uri
+                 * @description Public https (or http) on port 443 or 80.
+                 * @example https://api.example.com/orders/status
+                 */
+                url?: string;
+                /**
+                 * @description The arguments are the JSON body, or query parameters for GET and DELETE.
+                 * @default POST
+                 * @enum {string}
+                 */
+                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+                /** @description Sent with every request, such as an API key. Replaced as a whole when sent. */
+                headers?: components["schemas"]["ToolHeader"][];
+                /**
+                 * @description How long the agent waits for the answer. The caller hears silence meanwhile, so keep it short.
+                 * @default 10000
+                 */
+                timeout_ms: number;
+            };
+            client?: {
+                /**
+                 * @description Wait for the app to answer (it can return data to the agent), or tell the agent it is done at once, for actions such as opening a page.
+                 * @default true
+                 */
+                wait_for_result: boolean;
+                /** @default 10000 */
+                timeout_ms: number;
+            };
+        };
+        ToolTestResult: {
+            /** @enum {string} */
+            object: "tool_test";
+            ok: boolean;
+            /** @description The HTTP status your endpoint answered with, or null when it did not answer. */
+            status: number | null;
+            duration_ms: number;
+            /** @description What the agent would hear back, at most 4000 characters. */
+            output: string;
+        };
+        TestTool: {
+            /**
+             * @description What the agent would pass.
+             * @default {}
+             * @example {
+             *       "order_id": "A-1042"
+             *     }
+             */
+            arguments: {
+                [key: string]: unknown;
+            };
+        };
+        Voice: {
+            /** @example 6a96a3ead6e886d42462dd3e */
+            id: string;
+            /** @enum {string} */
+            object: "voice";
+            name: string;
+            description: string | null;
+            /**
+             * @description Where the clone is made, which decides the engines it speaks on. `elevenlabs` for the `classic` and `deepgram_agent` engines; `sarvam` for the `sarvam` engine, which is the one to use for Indian languages.
+             * @enum {string}
+             */
+            provider: "elevenlabs" | "sarvam";
+            /**
+             * @description Put this in an agent’s `tts.voice` to make it speak in this voice.
+             * @example c38kUX8pkfYO2kHyqfFy
+             */
+            provider_voice_id: string;
+            /**
+             * @description The engines that can speak in this voice.
+             * @example [
+             *       "classic",
+             *       "deepgram_agent"
+             *     ]
+             */
+            engines: string[];
+            /** @description The language of the recording. Sarvam clones can still speak every language Sarvam supports. */
+            language: string | null;
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            created_at: string;
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            updated_at: string;
+        };
+        VoiceList: {
+            /** @enum {string} */
+            object: "list";
+            data: components["schemas"]["Voice"][];
+            /** @description True when more records exist after this page. */
+            has_more: boolean;
+            /** @description Pass as starting_after to fetch the next page. */
+            next_cursor: string | null;
+        };
+        CreateVoiceMultipart: {
+            /** @example Dr. Meera, front desk */
+            name: string;
+            description?: string;
+            /**
+             * @description Where the clone is made, which decides the engines it speaks on. `elevenlabs` for the `classic` and `deepgram_agent` engines; `sarvam` for the `sarvam` engine, which is the one to use for Indian languages.
+             * @default elevenlabs
+             * @enum {string}
+             */
+            provider: "elevenlabs" | "sarvam";
+            /**
+             * @description The language spoken in the recording. Required for `sarvam`.
+             * @example ml-IN
+             */
+            language?: string;
+            /** @description ElevenLabs only. Cleans up a noisy recording; it can make a clean one worse. */
+            remove_background_noise?: boolean;
+            /** @description Must be `true`. You confirm that the voice is yours, or that the speaker has given you permission to clone it and use it on calls. Recorded with the time and your account. */
+            consent: boolean;
+            /** @description The recordings. 30 seconds to a few minutes of one person speaking clearly, with no music or other voices. mp3, wav, m4a, ogg, webm or flac, up to 10 MB each. ElevenLabs takes up to 5 files; Sarvam takes 1, and 10 to 30 seconds is enough. */
+            files: string[];
+        };
+        CreateVoice: {
+            /** @example Dr. Meera, front desk */
+            name: string;
+            description?: string;
+            /**
+             * @description Where the clone is made, which decides the engines it speaks on. `elevenlabs` for the `classic` and `deepgram_agent` engines; `sarvam` for the `sarvam` engine, which is the one to use for Indian languages.
+             * @default elevenlabs
+             * @enum {string}
+             */
+            provider: "elevenlabs" | "sarvam";
+            /**
+             * @description The language spoken in the recording. Required for `sarvam`.
+             * @example ml-IN
+             */
+            language?: string;
+            /** @description ElevenLabs only. Cleans up a noisy recording; it can make a clean one worse. */
+            remove_background_noise?: boolean;
+            /** @description Must be `true`. You confirm that the voice is yours, or that the speaker has given you permission to clone it and use it on calls. Recorded with the time and your account. */
+            consent: boolean;
+            /** @description JSON requests only: public https links to the recordings, fetched once and not stored. Multipart requests send the files themselves as `files` instead. */
+            audio_urls?: string[];
+        };
+        UpdateVoice: {
+            name?: string;
+            description?: string | null;
+        };
+        /** @description Why a build failed. */
+        MascotError: {
+            code: string;
+            message: string;
+        } | null;
+        MascotShape: {
+            /**
+             * @description The body. `blob` is a random soft blob picked by `seed`; `custom` is your own outline in `points`.
+             * @example drop
+             * @enum {string}
+             */
+            kind: "circle" | "drop" | "triangle" | "cloud" | "pill" | "flower" | "squircle" | "blob" | "heart" | "custom";
+            /**
+             * @description Degrees, + clockwise. Clamped to −45…45. A few degrees of tilt makes it feel alive.
+             * @example -8
+             */
+            rotation?: number;
+            /**
+             * @description Width relative to height. Clamped to 0.6…1.6.
+             * @example 1
+             */
+            aspect?: number;
+            /**
+             * @description `blob` only: which blob.
+             * @example 7
+             */
+            seed?: number;
+            /** @description `custom` only: a closed outline as x,y pairs in −1…1 (at least three points). */
+            points?: number[];
+        };
+        MascotEyes: {
+            /**
+             * @description `pill` tall capsules, `round` dots, `block` big rounded rectangles, `line` sleepy dashes.
+             * @example pill
+             * @enum {string}
+             */
+            style: "pill" | "round" | "block" | "line";
+            /** @example #ffffff */
+            color: string;
+            /**
+             * @description One eye, in body units (the body is 2 units tall). 0.05…0.6.
+             * @example 0.2
+             */
+            width: number;
+            /**
+             * @description 0.05…0.8.
+             * @example 0.42
+             */
+            height: number;
+            /**
+             * @description Centre to centre. 0.1…1.2.
+             * @example 0.42
+             */
+            gap: number;
+            /**
+             * @description Where the pair sits, from the body’s centre. −0.6…0.6.
+             * @example 0
+             */
+            x: number;
+            /**
+             * @description Negative is up. −0.7…0.6.
+             * @example -0.12
+             */
+            y: number;
+            /**
+             * @description Degrees both eyes lean. −60…60.
+             * @example 0
+             */
+            tilt: number;
+            /**
+             * @description Shrinks one eye so the face looks turned (+ shrinks the right). −0.6…0.6.
+             * @example 0
+             */
+            turn?: number;
+        };
+        /** @description Always a smile under the eyes, set by the server. It opens and closes with the voice. */
+        MascotMouth: {
+            /** @enum {string} */
+            style: "smile";
+            /** @description Worked out from the eye width. */
+            width: number;
+            /** @description Below the body’s centre, worked out from the eyes. */
+            y: number;
+        };
+        /** @description The whole mascot. Draw it with the mascot runtime, or port the renderer: it is one shape and two eyes. */
+        MascotSpec: {
+            /** @enum {string} */
+            format: "wixzel.mascot";
+            /** @enum {number} */
+            version: 1;
+            name: string;
+            /** @example #1388ff */
+            color: string;
+            shape: components["schemas"]["MascotShape"];
+            eyes: components["schemas"]["MascotEyes"];
+            mouth: components["schemas"]["MascotMouth"];
+            personality: {
+                bounce: number;
+                energy: number;
+            };
+        };
+        MascotSource: {
+            /**
+             * @description How the mascot was first made. Editing it later does not change this.
+             * @enum {string}
+             */
+            type: "manual" | "description" | "website" | "surprise";
+            description: string | null;
+            url: string | null;
+        };
+        MascotSharing: {
+            /** @description Anyone with the share link can see the mascot and call it. Calls are billed to you. */
+            link: boolean;
+            /** @description The website widget works, on the domains in `embed_origins` only. Calls are billed to you. */
+            embed: boolean;
+            /**
+             * @description Sites allowed to embed the mascot, as origins.
+             * @example [
+             *       "https://example.com",
+             *       "https://www.example.com"
+             *     ]
+             */
+            embed_origins: string[];
+            /**
+             * @description Longest public call.
+             * @example 300
+             */
+            max_call_seconds: number;
+            /**
+             * @description Public call minutes per day across everyone, after which calls are refused until midnight UTC.
+             * @example 60
+             */
+            daily_minutes: number;
+            /**
+             * @description Public calls one visitor (by IP address) may make per day.
+             * @example 3
+             */
+            calls_per_visitor_daily: number;
+            /**
+             * @description Public calls at once, so a busy page cannot take every call slot your account has.
+             * @example 2
+             */
+            max_concurrent_calls: number;
+        };
+        Mascot: {
+            /** @example 6a96a3ead6e886d42462dd3e */
+            id: string;
+            /** @enum {string} */
+            object: "mascot";
+            /** @example Pebble */
+            name: string;
+            /**
+             * @description What it does for the business.
+             * @example receptionist
+             */
+            role: string | null;
+            /**
+             * @description Shown in its speech bubble on the share page and the website widget before a call. Null uses the agent’s opening line.
+             * @example Hi! I’m Molly from Smile Dental. Tap Call to talk to me.
+             */
+            welcome_message: string | null;
+            /**
+             * @description `building` while a generation runs; poll until it is `ready` or `failed`.
+             * @enum {string}
+             */
+            status: "ready" | "building" | "failed";
+            /**
+             * @description While building: the step it is on.
+             * @enum {string|null}
+             */
+            status_detail: "reading_website" | "designing" | "writing_knowledge" | "saving" | null;
+            error: components["schemas"]["MascotError"];
+            spec: components["schemas"]["MascotSpec"];
+            /**
+             * @description The agent that talks for it. Start a call with `POST /v1/realtime/sessions` and this `agent_id`.
+             * @example 6a96a3ead6e886d42462dd3e
+             */
+            agent_id: string | null;
+            /**
+             * @description What it knows. Edit it with the knowledge base endpoints.
+             * @example 6a96a3ead6e886d42462dd3e
+             */
+            knowledge_base_id: string | null;
+            source: components["schemas"]["MascotSource"];
+            /** @description What was read off the website, when it was made from one. */
+            brand: {
+                primary_color: string | null;
+                site_name: string | null;
+            };
+            /**
+             * @description The id in its share link and embed code. Null until sharing is first turned on.
+             * @example m_4fT9qLx2Bv8K
+             */
+            public_id: string | null;
+            sharing: components["schemas"]["MascotSharing"];
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            created_at: string;
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            updated_at: string;
+        };
+        MascotList: {
+            /** @enum {string} */
+            object: "list";
+            data: components["schemas"]["Mascot"][];
+            /** @description True when more records exist after this page. */
+            has_more: boolean;
+            /** @description Pass as starting_after to fetch the next page. */
+            next_cursor: string | null;
+        };
+        MascotEyesInput: {
+            /**
+             * @description `pill` tall capsules, `round` dots, `block` big rounded rectangles, `line` sleepy dashes.
+             * @example pill
+             * @enum {string}
+             */
+            style: "pill" | "round" | "block" | "line";
+            /** @example #ffffff */
+            color?: string;
+            /** @description Clamped to 0.05…0.6. */
+            width?: number;
+            /** @description Clamped to 0.05…0.8. */
+            height?: number;
+            /** @description Clamped to 0.1…1.2. */
+            gap?: number;
+            /** @description Clamped to −0.6…0.6. */
+            x?: number;
+            /** @description Clamped to −0.7…0.6. */
+            y?: number;
+            /** @description Clamped to −60…60. */
+            tilt?: number;
+            /** @description Clamped to −0.6…0.6. */
+            turn?: number;
+        };
+        MascotPersonality: {
+            /**
+             * @description How springy and wobbly the body is, 0…1.
+             * @example 0.6
+             */
+            bounce?: number;
+            /**
+             * @description How much it moves on its own when idle, 0…1.
+             * @example 0.5
+             */
+            energy?: number;
+        };
+        /** @description A mascot to draw. Unknown fields are dropped and numbers outside their range are clamped, so what is stored is always drawable; the response shows the spec as saved. */
+        MascotSpecInput: {
+            /** @enum {string} */
+            format?: "wixzel.mascot";
+            /** @enum {number} */
+            version?: 1;
+            name?: string;
+            /**
+             * @description The body’s fill.
+             * @example #1388ff
+             */
+            color?: string;
+            shape: components["schemas"]["MascotShape"];
+            eyes: components["schemas"]["MascotEyesInput"];
+            /**
+             * @deprecated
+             * @description Ignored. Every mascot has a smile, placed from the eyes.
+             */
+            mouth?: unknown;
+            personality?: components["schemas"]["MascotPersonality"];
+        };
+        MascotAgentInput: {
+            /** @description What it calls itself. Defaults to the mascot’s name. */
+            name?: string;
+            opening_message?: string;
+            /** @description A line or two on how it comes across. */
+            persona?: string;
+            /** @example en */
+            language?: string;
+        };
+        MascotKnowledgeInput: {
+            business_name?: string;
+            /** @description What the business is, does, where and when. */
+            basic_info?: string;
+            faqs?: {
+                question: string;
+                answer: string;
+            }[];
+            other_info?: string;
+        };
+        CreateMascot: {
+            /**
+             * @description Defaults to the spec’s own `name`.
+             * @example Pebble
+             */
+            name?: string;
+            spec: components["schemas"]["MascotSpecInput"];
+            /**
+             * @description `receptionist`, `support`, `sales`, `guide`, or your own words. Shapes what the agent does.
+             * @example receptionist
+             */
+            role?: string;
+            welcome_message?: string;
+            /**
+             * @description Talk through an agent you already have. Without it, a new agent and knowledge base are made for the mascot (needs `agents:write` and `knowledge_bases:write`).
+             * @example 6a96a3ead6e886d42462dd3e
+             */
+            agent_id?: string;
+            agent?: components["schemas"]["MascotAgentInput"];
+            knowledge?: components["schemas"]["MascotKnowledgeInput"];
+        };
+        /** @description Send a `website_url` (its colour, name and content become the mascot’s look and knowledge), a `description`, or both, with the `role` it plays. Send neither for a random look. The answer comes back at once with `status: building`; poll the mascot until it is `ready`. */
+        GenerateMascot: {
+            /**
+             * @description What the mascot should feel like: the brand, its tone, a colour.
+             * @example A calm, friendly receptionist for a dental clinic in Kochi. Teal.
+             */
+            description?: string;
+            /**
+             * Format: uri
+             * @description A website to take the brand’s name, colour and tone from. Read once, not stored.
+             * @example https://example.com
+             */
+            website_url?: string;
+            /** @description Overrides the name the generator picks. */
+            name?: string;
+            /**
+             * @description `receptionist`, `support`, `sales`, `guide`, or your own words. Shapes what the agent does.
+             * @example receptionist
+             */
+            role?: string;
+            /**
+             * @description An agent of yours to talk for the mascot. It keeps its own knowledge base; the website only sets the look, unless `refresh_knowledge` is true. If the agent has no knowledge base, one is made from the website. Omit to get a new agent with a knowledge base made from the website.
+             * @example 6a96a3ead6e886d42462dd3e
+             */
+            agent_id?: string;
+            /** @description With `agent_id` and `website_url`: rewrite that agent’s knowledge base from the website. This also changes what the agent says on phone calls. */
+            refresh_knowledge?: boolean;
+        };
+        /** @description Public link and embed settings. Turning either on lets strangers call it on your credit, so this also needs `calls:write`. */
+        UpdateMascotSharing: {
+            link?: boolean;
+            embed?: boolean;
+            /** @description Replaces the list. Each is reduced to its origin (scheme, host and port). */
+            embed_origins?: string[];
+            max_call_seconds?: number;
+            daily_minutes?: number;
+            calls_per_visitor_daily?: number;
+            max_concurrent_calls?: number;
+        };
+        UpdateMascot: {
+            name?: string;
+            /**
+             * @description `receptionist`, `support`, `sales`, `guide`, or your own words. Shapes what the agent does.
+             * @example receptionist
+             */
+            role?: string | null;
+            /** @description What its speech bubble says before a call. Null or empty uses the agent’s opening line. */
+            welcome_message?: string | null;
+            spec?: components["schemas"]["MascotSpecInput"] & unknown;
+            /**
+             * @description Talk through this agent instead. The agent the mascot made is kept, not deleted.
+             * @example 6a96a3ead6e886d42462dd3e
+             */
+            agent_id?: string;
+            sharing?: components["schemas"]["UpdateMascotSharing"];
         };
         CampaignList: {
             /** @enum {string} */
@@ -5910,13 +9947,43 @@ export type components = {
                 /** @description Raw Q.850 cause from Asterisk, for diagnosing a carrier-side rejection. */
                 sip_cause: number | null;
             }[];
+            /** @description Tools the agent called, in order: your own and connected apps'. */
+            tool_calls: {
+                /**
+                 * @description `webhook` and `client` are your own tools; `integration` is a connected MCP server's; `knowledge` is a search of the knowledge base's files.
+                 * @enum {string}
+                 */
+                type: "integration" | "webhook" | "client" | "knowledge";
+                /**
+                 * @description Your tool, for `webhook` and `client`.
+                 * @example 6a96a3ead6e886d42462dd3e
+                 */
+                tool_id: string | null;
+                /** @example 6a96a3ead6e886d42462dd3e */
+                mcp_server_id: string | null;
+                server_name: string | null;
+                tool: string;
+                /** @description What the agent sent, with long values truncated. */
+                arguments: {
+                    [key: string]: unknown;
+                } | null;
+                ok: boolean;
+                error: string | null;
+                duration_ms: number;
+                /**
+                 * Format: date-time
+                 * @description ISO 8601, always UTC.
+                 * @example 2026-09-01T12:00:00.000Z
+                 */
+                at: string | null;
+            }[];
         };
         UsageEvent: {
             /** @enum {string} */
             object: "usage_event";
             session_id: string | null;
             /** @enum {string} */
-            component: "stt" | "llm" | "tts" | "realtime" | "telephony" | "platform_fee" | "platform_api";
+            component: "stt" | "llm" | "tts" | "realtime" | "telephony" | "platform_fee" | "platform_api" | "voice_clone";
             provider: string;
             model: string;
             /** @example second */
@@ -5968,7 +10035,7 @@ export type components = {
             total_display: string;
             by_component: {
                 /** @enum {string} */
-                component: "stt" | "llm" | "tts" | "realtime" | "telephony" | "platform_fee" | "platform_api";
+                component: "stt" | "llm" | "tts" | "realtime" | "telephony" | "platform_fee" | "platform_api" | "voice_clone";
                 provider: string;
                 model: string;
                 quantity: number;
@@ -6082,7 +10149,7 @@ export type components = {
             /** @example wv_live_ */
             prefix: string;
             last4: string;
-            scopes: ("agents:read" | "agents:write" | "calls:read" | "calls:write" | "leads:read" | "leads:write" | "campaigns:read" | "campaigns:write" | "knowledge_bases:read" | "knowledge_bases:write" | "phone_numbers:read" | "phone_numbers:write" | "sip_trunks:read" | "sip_trunks:write" | "appointments:read" | "appointments:write" | "webhooks:read" | "webhooks:write" | "api_keys:read" | "api_keys:write" | "usage:read" | "billing:read" | "billing:write")[];
+            scopes: ("agents:read" | "agents:write" | "calls:read" | "calls:write" | "leads:read" | "leads:write" | "campaigns:read" | "campaigns:write" | "knowledge_bases:read" | "knowledge_bases:write" | "phone_numbers:read" | "phone_numbers:write" | "phone_numbers:purchase" | "sip_trunks:read" | "sip_trunks:write" | "appointments:read" | "appointments:write" | "mcp_servers:read" | "mcp_servers:write" | "tools:read" | "tools:write" | "voices:read" | "voices:write" | "mascots:read" | "mascots:write" | "webhooks:read" | "webhooks:write" | "api_keys:read" | "api_keys:write" | "usage:read" | "billing:read" | "billing:write")[];
             /**
              * @description Guardrail, enforced within about a minute. Not a hard cap.
              * @example 194000
@@ -6127,7 +10194,7 @@ export type components = {
             /** @description For your own reference, e.g. "production backend". */
             name: string;
             /** @description Grant only what the key needs. There is no admin scope. */
-            scopes: ("agents:read" | "agents:write" | "calls:read" | "calls:write" | "leads:read" | "leads:write" | "campaigns:read" | "campaigns:write" | "knowledge_bases:read" | "knowledge_bases:write" | "phone_numbers:read" | "phone_numbers:write" | "sip_trunks:read" | "sip_trunks:write" | "appointments:read" | "appointments:write" | "webhooks:read" | "webhooks:write" | "api_keys:read" | "api_keys:write" | "usage:read" | "billing:read" | "billing:write")[];
+            scopes: ("agents:read" | "agents:write" | "calls:read" | "calls:write" | "leads:read" | "leads:write" | "campaigns:read" | "campaigns:write" | "knowledge_bases:read" | "knowledge_bases:write" | "phone_numbers:read" | "phone_numbers:write" | "phone_numbers:purchase" | "sip_trunks:read" | "sip_trunks:write" | "appointments:read" | "appointments:write" | "mcp_servers:read" | "mcp_servers:write" | "tools:read" | "tools:write" | "voices:read" | "voices:write" | "mascots:read" | "mascots:write" | "webhooks:read" | "webhooks:write" | "api_keys:read" | "api_keys:write" | "usage:read" | "billing:read" | "billing:write")[];
             /**
              * @description Micro-USD. 1_000_000 = $1.00.
              * @example 194000
@@ -6181,7 +10248,7 @@ export type components = {
             /** @description A sample of the voice, where the provider hosts one. Null otherwise. */
             preview_url: string | null;
             /**
-             * @description The provider's own grouping, where it publishes one — for ElevenLabs `premade`, `cloned`, `generated` or `professional`. Null for a provider that ships one fixed roster with no grouping, such as Google or Sarvam.
+             * @description The provider's own grouping, where it publishes one — for ElevenLabs `premade`, `generated` or `professional`. `cloned` is one of your own cloned voices, made with POST /v1/voices and listed first; nobody else sees it. Null for a provider that ships one fixed roster with no grouping, such as Google or Sarvam.
              * @example premade
              */
             category: string | null;
@@ -6310,6 +10377,14 @@ export type KnowledgeBase = components['schemas']['KnowledgeBase'];
 export type KnowledgeBaseList = components['schemas']['KnowledgeBaseList'];
 export type CreateKnowledgeBase = components['schemas']['CreateKnowledgeBase'];
 export type UpdateKnowledgeBase = components['schemas']['UpdateKnowledgeBase'];
+export type KnowledgeBaseDraft = components['schemas']['KnowledgeBaseDraft'];
+export type ImportKnowledgeBase = components['schemas']['ImportKnowledgeBase'];
+export type ImportKnowledgeFileMultipart = components['schemas']['ImportKnowledgeFileMultipart'];
+export type ImportKnowledgeFile = components['schemas']['ImportKnowledgeFile'];
+export type KnowledgeFile = components['schemas']['KnowledgeFile'];
+export type KnowledgeFileList = components['schemas']['KnowledgeFileList'];
+export type AddKnowledgeFileMultipart = components['schemas']['AddKnowledgeFileMultipart'];
+export type AddKnowledgeFile = components['schemas']['AddKnowledgeFile'];
 export type PhoneNumber = components['schemas']['PhoneNumber'];
 export type PhoneNumberList = components['schemas']['PhoneNumberList'];
 export type CreatePhoneNumber = components['schemas']['CreatePhoneNumber'];
@@ -6322,6 +10397,52 @@ export type SipTrunkStatus = components['schemas']['SipTrunkStatus'];
 export type SipTrunkTest = components['schemas']['SipTrunkTest'];
 export type SipLogEntry = components['schemas']['SipLogEntry'];
 export type SipLogList = components['schemas']['SipLogList'];
+export type CarrierNumber = components['schemas']['CarrierNumber'];
+export type CarrierNumberList = components['schemas']['CarrierNumberList'];
+export type NumberType = components['schemas']['NumberType'];
+export type AvailablePhoneNumber = components['schemas']['AvailablePhoneNumber'];
+export type AvailablePhoneNumberList = components['schemas']['AvailablePhoneNumberList'];
+export type PurchasedPhoneNumber = components['schemas']['PurchasedPhoneNumber'];
+export type PurchasePhoneNumber = components['schemas']['PurchasePhoneNumber'];
+export type McpServerTool = components['schemas']['McpServerTool'];
+export type McpServer = components['schemas']['McpServer'];
+export type McpServerList = components['schemas']['McpServerList'];
+export type McpServerHeader = components['schemas']['McpServerHeader'];
+export type McpServerAuth = components['schemas']['McpServerAuth'];
+export type CreateMcpServer = components['schemas']['CreateMcpServer'];
+export type UpdateMcpServer = components['schemas']['UpdateMcpServer'];
+export type McpServerOAuthStart = components['schemas']['McpServerOAuthStart'];
+export type Tool = components['schemas']['Tool'];
+export type ToolList = components['schemas']['ToolList'];
+export type ToolParameters = components['schemas']['ToolParameters'];
+export type ToolHeader = components['schemas']['ToolHeader'];
+export type CreateTool = components['schemas']['CreateTool'];
+export type UpdateTool = components['schemas']['UpdateTool'];
+export type ToolTestResult = components['schemas']['ToolTestResult'];
+export type TestTool = components['schemas']['TestTool'];
+export type Voice = components['schemas']['Voice'];
+export type VoiceList = components['schemas']['VoiceList'];
+export type CreateVoiceMultipart = components['schemas']['CreateVoiceMultipart'];
+export type CreateVoice = components['schemas']['CreateVoice'];
+export type UpdateVoice = components['schemas']['UpdateVoice'];
+export type MascotError = components['schemas']['MascotError'];
+export type MascotShape = components['schemas']['MascotShape'];
+export type MascotEyes = components['schemas']['MascotEyes'];
+export type MascotMouth = components['schemas']['MascotMouth'];
+export type MascotSpec = components['schemas']['MascotSpec'];
+export type MascotSource = components['schemas']['MascotSource'];
+export type MascotSharing = components['schemas']['MascotSharing'];
+export type Mascot = components['schemas']['Mascot'];
+export type MascotList = components['schemas']['MascotList'];
+export type MascotEyesInput = components['schemas']['MascotEyesInput'];
+export type MascotPersonality = components['schemas']['MascotPersonality'];
+export type MascotSpecInput = components['schemas']['MascotSpecInput'];
+export type MascotAgentInput = components['schemas']['MascotAgentInput'];
+export type MascotKnowledgeInput = components['schemas']['MascotKnowledgeInput'];
+export type CreateMascot = components['schemas']['CreateMascot'];
+export type GenerateMascot = components['schemas']['GenerateMascot'];
+export type UpdateMascotSharing = components['schemas']['UpdateMascotSharing'];
+export type UpdateMascot = components['schemas']['UpdateMascot'];
 export type CampaignList = components['schemas']['CampaignList'];
 export type CreateCampaign = components['schemas']['CreateCampaign'];
 export type Appointment = components['schemas']['Appointment'];

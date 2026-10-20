@@ -27,6 +27,14 @@ export interface RequestOptions {
     /** Sent as `Idempotency-Key`. Generated when `idempotent` is true and none is given. */
     idempotencyKey?: string;
     idempotent?: boolean;
+    /** Return a successful body as bytes instead of parsing it. Errors are still JSON. */
+    binary?: boolean;
+}
+
+/** A response body that is not JSON, such as a voice preview clip. */
+export interface BinaryBody {
+    data: Uint8Array;
+    contentType: string;
 }
 
 export interface WixzelErrorBody {
@@ -100,8 +108,9 @@ export class WixzelClient {
         return 'unknown';
     }
 
-    get<T = unknown>(path: string, query?: Record<string, QueryValue>): Promise<T> {
-        return this.request<T>('GET', path, { query });
+    /** Pass `{ binary: true }` for an endpoint that answers with bytes (audio); T is then BinaryBody. */
+    get<T = unknown>(path: string, query?: Record<string, QueryValue>, opts: Pick<RequestOptions, 'binary'> = {}): Promise<T> {
+        return this.request<T>('GET', path, { query, ...opts });
     }
 
     post<T = unknown>(path: string, body?: unknown, opts: Omit<RequestOptions, 'body'> = {}): Promise<T> {
@@ -125,7 +134,8 @@ export class WixzelClient {
 
         const headers: Record<string, string> = {
             Authorization: `Bearer ${this.apiKey}`,
-            Accept: 'application/json',
+            // A binary endpoint still answers errors in JSON, so it accepts anything.
+            Accept: opts.binary ? '*/*' : 'application/json',
             'User-Agent': USER_AGENT,
         };
         if (this.apiVersion) headers['Wixzel-Version'] = this.apiVersion;
@@ -152,6 +162,13 @@ export class WixzelClient {
             }
 
             if (response.status === 204) return null as T;
+
+            if (opts.binary && response.ok) {
+                return {
+                    data: new Uint8Array(await response.arrayBuffer()),
+                    contentType: response.headers.get('content-type') ?? 'application/octet-stream',
+                } as T;
+            }
 
             const text = await response.text();
             let parsed: unknown = null;

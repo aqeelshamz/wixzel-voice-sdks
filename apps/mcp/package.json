@@ -1,7 +1,7 @@
 {
   "name": "wixzel-voice-mcp",
-  "version": "0.4.0",
-  "description": "MCP server for Wixzel Voice — lets Claude, ChatGPT, Cursor and any other MCP client create voice agents, place and answer real phone calls, manage leads and campaigns, and read usage over the Wixzel Voice API.",
+  "version": "0.6.0",
+  "description": "MCP server for Wixzel Voice: lets Claude, Cursor or any MCP client build voice agents, place real phone calls over your own SIP trunk, manage leads and campaigns, and read usage over the Wixzel Voice API.",
   "mcpName": "com.wixzel/voice",
   "license": "MIT",
   "type": "module",

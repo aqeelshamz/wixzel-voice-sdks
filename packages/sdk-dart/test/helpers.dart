@@ -6,12 +6,17 @@ import 'package:wixzel_voice/wixzel_voice.dart';
 
 /// One request the fake API received.
 class Recorded {
-  Recorded(this.method, this.url, this.headers, this.body);
+  Recorded(this.method, this.url, this.headers, this.body, this.bodyBytes);
 
   final String method;
   final Uri url;
   final Map<String, String> headers;
+
+  /// The JSON body, when the request sent JSON.
   final Map<String, dynamic>? body;
+
+  /// The body as sent, for a multipart request.
+  final List<int> bodyBytes;
 
   String get path => url.path;
   Map<String, String> get query => url.queryParameters;
@@ -20,10 +25,17 @@ class Recorded {
 /// A scripted answer.
 class Scripted {
   Scripted(
-      {this.status = 200, this.body, this.headers = const {}, this.throws});
+      {this.status = 200,
+      this.body,
+      this.bytes,
+      this.headers = const {},
+      this.throws});
 
   final int status;
   final Object? body;
+
+  /// Answer with these bytes instead of a JSON body.
+  final List<int>? bytes;
   final Map<String, String> headers;
   final Object? throws;
 }
@@ -50,9 +62,13 @@ class FakeApi {
           request.method,
           request.url,
           request.headers.map((k, v) => MapEntry(k.toLowerCase(), v)),
-          request.body.isEmpty
+          // Checked first: decoding a multipart body as text can throw.
+          !(request.headers['content-type'] ?? '')
+                      .startsWith('application/json') ||
+                  request.body.isEmpty
               ? null
               : jsonDecode(request.body) as Map<String, dynamic>,
+          request.bodyBytes,
         ));
         final next = queue.isEmpty
             ? Scripted(body: {'echoed': true, 'path': request.url.path})
@@ -63,6 +79,10 @@ class FakeApi {
         }
         if (next.status == 204) {
           return http.Response('', 204, headers: next.headers);
+        }
+        final bytes = next.bytes;
+        if (bytes != null) {
+          return http.Response.bytes(bytes, next.status, headers: next.headers);
         }
         final body = next.body is String
             ? next.body! as String

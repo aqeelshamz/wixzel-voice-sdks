@@ -52,6 +52,8 @@ interface SendInit extends RequestOptions {
     body?: unknown;
     /** Marks a request that must carry an Idempotency-Key. */
     idempotent?: boolean | undefined;
+    /** `bytes` returns a successful body as a Uint8Array (audio) instead of parsing JSON. Errors are JSON either way. */
+    responseType?: 'json' | 'bytes' | undefined;
 }
 
 const MAX_IDEMPOTENCY_KEY = 255;
@@ -109,16 +111,22 @@ export class Http {
             url.searchParams.set(key, String(value));
         }
 
+        const bytes = init.responseType === 'bytes';
+        // A multipart body goes to fetch as it is: fetch writes the
+        // Content-Type itself, with the boundary the body was encoded with.
+        const multipart = typeof FormData !== 'undefined' && init.body instanceof FormData;
+
         const headers: Record<string, string> = {
             Authorization: `Bearer ${this.apiKey}`,
-            Accept: 'application/json',
+            // A binary endpoint still answers errors in JSON, so it accepts anything.
+            Accept: bytes ? '*/*' : 'application/json',
             'User-Agent': USER_AGENT,
             'X-Wixzel-Client': CLIENT_HEADER,
             ...this.defaultHeaders,
             ...(init.headers ?? {}),
         };
         if (this.apiVersion) headers['Wixzel-Version'] = this.apiVersion;
-        if (init.body !== undefined) headers['Content-Type'] = 'application/json';
+        if (init.body !== undefined && !multipart) headers['Content-Type'] = 'application/json';
 
         // Decided once, before the loop: every retry of this call reuses it,
         // which is the whole point of the key.
@@ -133,7 +141,7 @@ export class Http {
         // Safe to repeat: a read, or anything the server can dedupe by key.
         const repeatable = method === 'GET' || idempotencyKey !== undefined;
         const maxRetries = init.maxRetries ?? this.maxRetries;
-        const body = init.body === undefined ? undefined : JSON.stringify(init.body);
+        const body = init.body === undefined ? undefined : multipart ? (init.body as FormData) : JSON.stringify(init.body);
 
         for (let attempt = 0; ; attempt++) {
             let response: Response;
@@ -166,6 +174,10 @@ export class Http {
             }
 
             if (response.status === 204) return undefined as T;
+
+            if (bytes && response.ok) {
+                return attachResponse(new Uint8Array(await response.arrayBuffer()) as T, metaFrom(response));
+            }
 
             const text = await response.text();
             let parsed: unknown = null;

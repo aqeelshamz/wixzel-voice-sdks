@@ -68,7 +68,10 @@ Same shape as `.mcp.json` above: command `npx`, args `["-y", "wixzel-voice-mcp"]
 | Phone numbers | `list_phone_numbers` `get_phone_number` `create_phone_number` `update_phone_number` `delete_phone_number` |
 | Leads | `list_leads` `get_lead` `create_lead` `update_lead` `delete_lead` `import_leads` |
 | Campaigns | `list_campaigns` `get_campaign` `create_campaign` `start_campaign` `pause_campaign` `delete_campaign` |
-| Knowledge bases | `list_knowledge_bases` `get_knowledge_base` `create_knowledge_base` `update_knowledge_base` `delete_knowledge_base` |
+| Knowledge bases | `list_knowledge_bases` `get_knowledge_base` `create_knowledge_base` `import_knowledge_base` `import_knowledge_file` `update_knowledge_base` `delete_knowledge_base` `list_knowledge_files` `add_knowledge_file` `get_knowledge_file` `delete_knowledge_file` |
+| MCP servers | `list_mcp_servers` `get_mcp_server` `create_mcp_server` `update_mcp_server` `delete_mcp_server` `refresh_mcp_server` `connect_mcp_server_oauth` |
+| Tools | `list_tools` `get_tool` `create_tool` `update_tool` `delete_tool` `test_tool` |
+| Voices | `list_voices` `get_voice` `preview_voice` `create_voice_clone` `update_voice` `delete_voice` |
 | Appointments | `list_appointments` `get_appointment` `create_appointment` `update_appointment` `delete_appointment` |
 | Billing & usage | `get_balance` `list_ledger_entries` `create_topup` `get_usage_summary` `list_usage_events` |
 | API keys | `list_api_keys` `create_api_key` `rotate_api_key` `revoke_api_key` |
@@ -79,7 +82,7 @@ Resources: `wixzel://guide` (the operating guide the server also sends as its in
 
 ## How it keeps the agent honest
 
-- **Money is explicit.** `place_call`, `start_campaign` and `create_topup` are annotated `openWorldHint: true` and their descriptions tell the model to confirm with the user first. Clients that gate on annotations will ask before running them.
+- **Money is explicit.** `place_call`, `start_campaign`, `create_topup` and `create_voice_clone` are annotated `openWorldHint: true` and their descriptions tell the model to confirm with the user first. Clients that gate on annotations will ask before running them.
 - **Idempotency is automatic.** The two money paths require an `Idempotency-Key`; the server generates one per call and accepts an explicit `idempotency_key` for deliberate retries, so a network timeout never turns into two calls.
 - **Errors are actionable.** Every failure returns the API's machine-readable `code`, the `request_id`, and a hint that says what to do: which scope is missing, that the balance is short, that a cursor was mangled.
 - **Rate limits are absorbed.** A `429` is retried after `Retry-After` up to twice before the model sees it. Those requests are never charged.

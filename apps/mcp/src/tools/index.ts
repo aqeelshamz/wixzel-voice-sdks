@@ -10,8 +10,12 @@ import { campaignTools } from './campaigns.js';
 import { engineTools } from './engines.js';
 import { knowledgeBaseTools } from './knowledge-bases.js';
 import { leadTools } from './leads.js';
+import { mcpServerTools } from './mcp-servers.js';
+import { toolTools } from './tools.js';
 import { phoneNumberTools } from './phone-numbers.js';
 import { sipTrunkTools } from './sip-trunks.js';
+import { voiceTools } from './voices.js';
+import { mascotTools } from './mascots.js';
 import { webhookTools } from './webhooks.js';
 
 /** Every tool the server exposes, in the order a client lists them. */
@@ -26,6 +30,10 @@ export const allTools: ToolDef<any>[] = [
     ...campaignTools,
     ...knowledgeBaseTools,
     ...appointmentTools,
+    ...mcpServerTools,
+    ...toolTools,
+    ...voiceTools,
+    ...mascotTools,
     ...webhookTools,
     ...billingTools,
     ...apiKeyTools,

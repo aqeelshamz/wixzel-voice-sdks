@@ -197,6 +197,67 @@ class CallTransfer {
   final int? sipCause;
 }
 
+/// A tool the agent called: one of your own, or a connected MCP server's.
+class CallToolCall {
+  /// Builds a tool call record.
+  const CallToolCall({
+    required this.tool,
+    required this.ok,
+    required this.durationMs,
+    this.type = 'integration',
+    this.toolId,
+    this.mcpServerId,
+    this.serverName,
+    this.arguments,
+    this.error,
+    this.at,
+  });
+
+  /// Parses the API's shape.
+  factory CallToolCall.fromJson(Json json) => CallToolCall(
+        type: readStringOrNull(json, 'type') ?? 'integration',
+        toolId: readStringOrNull(json, 'tool_id'),
+        mcpServerId: readStringOrNull(json, 'mcp_server_id'),
+        serverName: readStringOrNull(json, 'server_name'),
+        tool: readString(json, 'tool'),
+        arguments: readMap(json, 'arguments'),
+        ok: readBool(json, 'ok'),
+        error: readStringOrNull(json, 'error'),
+        durationMs: readInt(json, 'duration_ms'),
+        at: readDateTime(json, 'at'),
+      );
+
+  /// `webhook` or `client` for your own tools, `integration` for an MCP server's.
+  final String type;
+
+  /// Your tool, for `webhook` and `client`.
+  final String? toolId;
+
+  /// The MCP server it ran on.
+  final String? mcpServerId;
+
+  /// That server's name.
+  final String? serverName;
+
+  /// The tool's name on the server.
+  final String tool;
+
+  /// What the agent sent, with long values truncated.
+  final Map<String, dynamic>? arguments;
+
+  /// Whether it worked.
+  final bool ok;
+
+  /// What went wrong, if it did not.
+  final String? error;
+
+  /// How long it took.
+  final int durationMs;
+
+  /// When it was called. UTC.
+  final DateTime? at;
+}
+
 /// A call, in summary. `calls.list` returns these.
 class Call {
   /// Builds a call record.
@@ -325,6 +386,7 @@ class CallDetail extends Call {
     required this.errors,
     required this.transcript,
     required this.transfers,
+    this.toolCalls = const [],
     super.agentId,
     super.leadId,
     super.campaignId,
@@ -369,6 +431,7 @@ class CallDetail extends Call {
       errors: readList(json, 'errors', CallError.fromJson),
       transcript: readList(json, 'transcript', TranscriptEntry.fromJson),
       transfers: readList(json, 'transfers', CallTransfer.fromJson),
+      toolCalls: readList(json, 'tool_calls', CallToolCall.fromJson),
     );
   }
 
@@ -380,6 +443,9 @@ class CallDetail extends Call {
 
   /// Attempts to hand the call to a person.
   final List<CallTransfer> transfers;
+
+  /// Tools the agent called on connected MCP servers, in order.
+  final List<CallToolCall> toolCalls;
 }
 
 /// The body of `calls.create`. Spends credit and rings a real phone.

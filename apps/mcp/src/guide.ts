@@ -28,11 +28,13 @@ export function buildGuide(env: NodeJS.ProcessEnv = process.env): string {
 for every minute. Confirm with the user before calling them, say what it will do, and
 never retry one with a different idempotency_key: the same key returns the original
 result, a new key is a second call.`
-        : `place_call, start_campaign and create_topup spend money or make real phones ring.
+        : `place_call, start_campaign, create_topup and create_voice_clone spend money or make
+real phones ring.
 Confirm with the user before calling them, say what it will do, and never retry one
 with a different idempotency_key: the same key returns the original result, a new
 key is a second call. create_topup returns a checkout URL that a human must open;
-never try to pay.`;
+never try to pay. create_voice_clone charges a one-off fee and takes no idempotency
+key, so check list_voices before trying it again.`;
 
     return `# Wixzel Voice, for AI agents
 
@@ -49,8 +51,14 @@ ${intro}
   minutes; the carrier's rates stay theirs.
 - A PHONE NUMBER is a number the user owns at that carrier, registered on the trunk.
   Give it an inbound_agent_id and inbound calls are answered by that agent.
+  On a trunk with can_buy_numbers, list_carrier_numbers shows the numbers already
+  on the carrier account, and search_available_numbers then purchase_phone_number
+  buy a new one on that account, billed by the carrier.
 - A CALL connects an agent to a real phone over the trunk. Outbound calls are placed
   with place_call; campaigns place one call per lead.
+- A VOICE is a clone of one person's voice, made with create_voice_clone from
+  recordings the user has permission to use. Put its provider_voice_id in an
+  agent's voice.tts.voice, on one of the engines the voice lists.
 ${money}
 
 ## The order things go in
@@ -60,7 +68,8 @@ ${money}
 2. create_sip_trunk with the user's carrier credentials, then tell the user to
    allowlist platform_ip with the carrier (outbound) and to point the carrier at
    origination_uri (inbound). check_sip_trunk_status shows whether it is reachable.
-3. create_phone_number on that trunk.
+3. create_phone_number on that trunk, or, if the user has no number yet and the
+   trunk has can_buy_numbers, search_available_numbers and purchase_phone_number.
 4. create_agent with a short spoken-style system_prompt, an opening_message, and a
    voice from step 1. Set outbound_phone_number_id so calls have a caller id.
 ${firstCall}

@@ -1,5 +1,78 @@
 # Changelog
 
+## 0.7.0 (2026-10-20)
+
+Mascots, tools, and documents in knowledge bases.
+
+- `mascots`: `list`, `create`, `retrieve`, `update`, `delete`, `generate`,
+  `createAgent` and `rotatePublicId`. A mascot is an animated character with
+  an agent and knowledge base behind it. `generate` builds one on the server
+  from a website, a description, or nothing, and answers with
+  `status: 'building'`; `waitForMascot(client.mascots, m)` polls until it is
+  ready. New scopes `mascots:read` and `mascots:write`, and the `Mascot`,
+  `MascotSpec`, `MascotSharing` and related types.
+- Realtime: `onAgentAudio` hands over each chunk of agent audio as it is
+  scheduled, with the AudioContext time it will play, so lip-sync and
+  mascots land on the exact syllable. `onAgentAudioClear` fires when an
+  interruption drops what was queued.
+
+- `tools`: `list`, `create`, `retrieve`, `update`, `delete` and `test`. A
+  `webhook` tool calls your endpoint during a call; a `client` tool asks the
+  caller's app to do something over the realtime session.
+- `knowledgeBases.importFromWebsite(url)` and `importFile(file)` draft a
+  knowledge base without saving it, and `listFiles`, `addFiles`,
+  `addFileFromUrl`, `retrieveFile` and `deleteFile` manage the documents
+  agents search during calls.
+
+## 0.6.0 (2026-10-09)
+
+Numbers on a connected carrier account.
+
+- `sipTrunks.listCarrierNumbers(id)` lists the numbers on the carrier account
+  behind a trunk that was connected in one step, each marked with whether it
+  already rings here.
+- `sipTrunks.searchAvailableNumbers(id, { country, type, contains, area_code, limit })`
+  finds numbers the carrier will sell, with the carrier's own prices in its
+  own currency. It is free.
+- `phoneNumbers.purchase(body)` buys one on the customer's own carrier
+  account, points it at the trunk and registers it. The carrier bills the
+  account; Wixzel sells no numbers. An `Idempotency-Key` is generated unless
+  you pass one, so a retry never buys twice. It needs the new
+  `phone_numbers:purchase` scope.
+- `SipTrunk` gains `carrier` and `can_buy_numbers`, and the types
+  `NumberType`, `AvailablePhoneNumber`, `AvailablePhoneNumberList`,
+  `CarrierNumber`, `CarrierNumberList`, `PurchasePhoneNumber`,
+  `PurchasedPhoneNumber` and `AvailableNumbersQuery` are exported.
+
+This release also carries 0.5.0, which was never published to npm.
+
+
+Cloned voices.
+
+- `client.voices`: `list`, `create`, `retrieve`, `preview`, `update` and
+  `delete`, with the `Voice`, `VoiceList`, `CreateVoice`, `UpdateVoice` and
+  `CreateVoiceParams` types. They need the new `voices:read` and
+  `voices:write` scopes.
+- `create` takes the recordings as `files` (Blobs, Files, Buffers or
+  `{ data, filename, contentType? }`), sent as `multipart/form-data`, or as
+  `audio_urls`, sent as JSON. Bare bytes are named and typed from their first
+  bytes, so a Buffer read from an mp3 or wav needs no filename. It charges a
+  one-off fee and takes no idempotency key, so it is not retried on an
+  ambiguous failure.
+- `preview` returns the clip as a `Uint8Array` of mp3, with the response
+  metadata on it as usual.
+- `UsageComponent` includes `voice_clone`.
+
+## 0.5.0 (2026-10-07)
+
+Realtime: a level for the agent's voice.
+
+- `RealtimeHandlers.onAgentLevel(level)` reports the agent's playback level,
+  0–1, once per animation frame while the agent is audible and a single 0 when
+  it stops. It is measured through an `AnalyserNode` beside the speakers, only
+  when the handler is given, so sessions without it are unchanged. Pair it
+  with `onLevel` (the microphone) for a visualizer that shows who is talking.
+
 ## 0.4.0 (2026-09-29)
 
 Renamed from `wixzel-phone` to `wixzel-voice`, because the product is called

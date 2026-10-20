@@ -1,3 +1,4 @@
+import '../json.dart';
 import '../models/telephony.dart';
 import '../page.dart';
 import '../transport.dart';
@@ -58,4 +59,34 @@ class SipTrunks {
   /// not proof the trunk is broken.
   Future<SipTrunkTest> test(String id) => _transport.request('POST',
       '/v1/sip-trunks/${Uri.encodeComponent(id)}/test', SipTrunkTest.fromJson);
+
+  /// Every number on the carrier account behind a trunk connected in one
+  /// step, marked with whether it rings here yet.
+  Future<List<CarrierNumber>> listCarrierNumbers(String id) =>
+      _transport.request(
+        'GET',
+        '/v1/sip-trunks/${Uri.encodeComponent(id)}/carrier-numbers',
+        (json) => readList(json, 'data', CarrierNumber.fromJson),
+      );
+
+  /// Numbers the trunk's carrier will sell, with its own prices in its own
+  /// currency. Free. Buy one with `phoneNumbers.purchase`.
+  Future<List<AvailablePhoneNumber>> searchAvailableNumbers(String id,
+          {required String country,
+          NumberType? type,
+          String? contains,
+          String? areaCode,
+          int? limit}) =>
+      _transport.request(
+        'GET',
+        '/v1/sip-trunks/${Uri.encodeComponent(id)}/available-numbers',
+        (json) => readList(json, 'data', AvailablePhoneNumber.fromJson),
+        query: {
+          'country': country,
+          'type': type?.value,
+          'contains': contains,
+          'area_code': areaCode,
+          'limit': limit,
+        },
+      );
 }

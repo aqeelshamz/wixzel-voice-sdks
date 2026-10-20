@@ -23,6 +23,23 @@ class PhoneNumbers {
       _transport.request('POST', '/v1/phone-numbers', PhoneNumber.fromJson,
           body: body.toJson());
 
+  /// Buys a number on your own carrier account, points it at the trunk and
+  /// registers it. The carrier charges your account; Wixzel adds nothing.
+  ///
+  /// An `Idempotency-Key` is generated unless [idempotencyKey] is given;
+  /// retrying with the same key never buys twice. Needs the
+  /// `phone_numbers:purchase` scope.
+  Future<PurchasedPhoneNumber> purchase(PurchasePhoneNumber body,
+          {String? idempotencyKey}) =>
+      _transport.request(
+        'POST',
+        '/v1/phone-numbers/purchase',
+        PurchasedPhoneNumber.fromJson,
+        body: body.toJson(),
+        idempotent: true,
+        idempotencyKey: idempotencyKey,
+      );
+
   /// Fetches one.
   Future<PhoneNumber> retrieve(String id) => _transport.request('GET',
       '/v1/phone-numbers/${Uri.encodeComponent(id)}', PhoneNumber.fromJson);

@@ -12,9 +12,12 @@ export type {
     VoiceConfig, SttConfig, LlmConfig, TtsConfig, RealtimeConfig, TurnTaking,
     Lead, LeadList, CreateLead, UpdateLead, BulkCreateLeads, BulkLeadResult,
     Campaign, CampaignList, CreateCampaign,
-    KnowledgeBase, KnowledgeBaseList, CreateKnowledgeBase, UpdateKnowledgeBase,
+    KnowledgeBase, KnowledgeBaseList, CreateKnowledgeBase, UpdateKnowledgeBase, KnowledgeBaseDraft, ImportKnowledgeBase,
+    KnowledgeFile, KnowledgeFileList, AddKnowledgeFile,
     PhoneNumber, PhoneNumberList, CreatePhoneNumber, UpdatePhoneNumber,
     SipTrunk, SipTrunkList, CreateSipTrunk, UpdateSipTrunk, SipTrunkStatus, SipTrunkTest, SipLogEntry, SipLogList,
+    NumberType, AvailablePhoneNumber, AvailablePhoneNumberList, CarrierNumber, CarrierNumberList,
+    PurchasePhoneNumber, PurchasedPhoneNumber,
     Appointment, AppointmentList, CreateAppointment, UpdateAppointment,
     Call, CallDetail, CallList, CreateCall, CallError, TranscriptEntry,
     CreateRealtimeSession, RealtimeSession,
@@ -22,6 +25,12 @@ export type {
     Balance, LedgerEntry, LedgerEntryList, Topup, CreateTopup,
     ApiKey, ApiKeyList, CreateApiKey, CreatedApiKey,
     Webhook, UpdateWebhook, WebhookSecret, WebhookEvent, WebhookDelivery, WebhookDeliveryList, TestWebhook,
+    McpServer, McpServerList, CreateMcpServer, UpdateMcpServer, McpServerTool, McpServerAuth, McpServerHeader, McpServerOAuthStart,
+    Tool, ToolList, CreateTool, UpdateTool, ToolParameters, ToolHeader, TestTool, ToolTestResult,
+    Voice, VoiceList, CreateVoice, CreateVoiceMultipart, UpdateVoice,
+    Mascot, MascotList, MascotSpec, MascotSpecInput, MascotShape, MascotEyes, MascotEyesInput, MascotMouth, MascotPersonality,
+    MascotSource, CreateMascot, UpdateMascot, GenerateMascot,
+    MascotSharing, UpdateMascotSharing, MascotError, MascotKnowledgeInput, MascotAgentInput,
 } from './generated/openapi.js';
 
 /** The error envelope the API returns on every failure. */
@@ -46,6 +55,7 @@ export type LeadListQuery = Query<'/v1/leads'>;
 export type UsageEventsQuery = Query<'/v1/usage/events'>;
 export type UsageSummaryQuery = Query<'/v1/usage/summary'>;
 export type SipTrunkLogsQuery = Query<'/v1/sip-trunks/{id}/logs'>;
+export type AvailableNumbersQuery = Query<'/v1/sip-trunks/{id}/available-numbers'>;
 export type WebhookDeliveryQuery = Query<'/v1/webhook/deliveries'>;
 
 export type CallStatus = NonNullable<CallListQuery['status']>;
@@ -64,3 +74,27 @@ export type EngineVoiceList = paths['/v1/engines/{engine}/voices']['get']['respo
 export type EngineVoice = EngineVoiceList['data'][number];
 
 export type Scope = components['schemas']['CreateApiKey']['scopes'][number];
+
+export type VoicePreviewQuery = Query<'/v1/voices/{id}/preview'>;
+
+/**
+ * One recording for `voices.create`. A Blob or File is sent as it is; bare
+ * bytes (a Node Buffer, a Uint8Array) are named and typed from their first
+ * bytes. Give a `filename` when the format might not be recognised.
+ */
+export type VoiceSample =
+    | Blob
+    | Uint8Array
+    | ArrayBuffer
+    | { data: Blob | Uint8Array | ArrayBuffer; filename: string; contentType?: string };
+
+// The generated type marks `provider` required because it has a default; the
+// API fills it in, so it is optional here.
+type CreateVoiceBody = components['schemas']['CreateVoice'];
+type CreateVoiceFields = Omit<CreateVoiceBody, 'provider' | 'audio_urls'> & { provider?: CreateVoiceBody['provider'] };
+
+/** Recordings as public https links, sent as JSON. */
+export type CreateVoiceFromUrls = CreateVoiceFields & { audio_urls: string[] };
+/** Recordings as files, sent as multipart/form-data. ElevenLabs takes 1 to 5; Sarvam takes 1. Up to 10 MB each. */
+export type CreateVoiceFromFiles = CreateVoiceFields & { files: VoiceSample[] };
+export type CreateVoiceParams = CreateVoiceFromUrls | CreateVoiceFromFiles;

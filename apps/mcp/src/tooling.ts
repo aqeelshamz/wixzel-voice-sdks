@@ -76,7 +76,24 @@ export function registerTools(server: McpServer, client: WixzelClient, tools: To
     }
 }
 
+/**
+ * A handler's answer that is already MCP content rather than data to print as
+ * JSON. Used for audio, which a client can play but not read as text.
+ */
+export class ToolContent {
+    constructor(readonly content: CallToolResult['content']) {}
+}
+
+/** An audio clip, with a line of text for clients that cannot play it. */
+export function audio(data: Uint8Array, mimeType: string, caption: string): ToolContent {
+    return new ToolContent([
+        { type: 'text', text: caption },
+        { type: 'audio', data: Buffer.from(data).toString('base64'), mimeType },
+    ]);
+}
+
 export function ok(data: unknown): CallToolResult {
+    if (data instanceof ToolContent) return { content: data.content };
     const text =
         data === null || data === undefined
             ? 'Done.'

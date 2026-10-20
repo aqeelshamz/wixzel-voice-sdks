@@ -21,7 +21,7 @@ interface Recorded {
 
 function fakeApi() {
     const requests: Recorded[] = [];
-    const queue: Array<{ status: number; body?: unknown; headers?: Record<string, string> }> = [];
+    const queue: Array<{ status: number; body?: unknown; raw?: Uint8Array; headers?: Record<string, string> }> = [];
     const fetchImpl: typeof fetch = async (input, init) => {
         const url = new URL(typeof input === 'string' ? input : input instanceof URL ? input.href : input.url);
         const headers: Record<string, string> = {};
@@ -35,6 +35,7 @@ function fakeApi() {
         });
         const next = queue.shift() ?? { status: 200, body: { echoed: true, path: url.pathname } };
         if (next.status === 204) return new Response(null, { status: 204, headers: next.headers });
+        if (next.raw) return new Response(next.raw, { status: next.status, headers: next.headers });
         return new Response(JSON.stringify(next.body ?? {}), {
             status: next.status,
             headers: { 'content-type': 'application/json', ...(next.headers ?? {}) },
@@ -82,10 +83,18 @@ describe('wixzel-voice-mcp', () => {
         // Pinned deliberately: adding a tool that rings a phone, spends credit
         // or POSTs to somebody else's server should be a decision someone makes
         // here, not a side effect of an annotation copied from a neighbour.
-        // test_sip_trunk and test_webhook reach a third party without spending.
+        // test_sip_trunk and test_webhook reach a third party without spending,
+        // as do refresh_mcp_server and connect_mcp_server_oauth, which contact
+        // the user's own MCP server (and its authorization server).
+        // create_voice_clone charges the one-off cloning fee and sends the
+        // recordings to the voice provider. purchase_phone_number buys a number
+        // on the user's carrier account, charged to their carrier bill.
+        // generate_mascot spends nothing but reads the website it is given.
+        // test_tool POSTs to the user's own webhook endpoint, spending nothing.
+        // add_knowledge_file fetches the document at the link it is given.
         assert.deepEqual(spend.sort(), [
-            'create_topup', 'place_call', 'start_campaign', 'test_call_agent',
-            'test_sip_trunk', 'test_webhook',
+            'add_knowledge_file', 'connect_mcp_server_oauth', 'create_topup', 'create_voice_clone', 'generate_mascot', 'place_call', 'purchase_phone_number',
+            'refresh_mcp_server', 'start_campaign', 'test_call_agent', 'test_sip_trunk', 'test_tool', 'test_webhook',
         ]);
     });
 
@@ -171,6 +180,52 @@ describe('wixzel-voice-mcp', () => {
         assert.equal(api.last().path, '/v1/leads/ld1');
         const text = (result.content as Array<{ text: string }>)[0]!.text;
         assert.deepEqual(JSON.parse(text), { deleted: true, id: 'ld1' });
+    });
+
+    test('create_voice_clone sends JSON with audio_urls and refuses without consent', async () => {
+        api.queue.push({ status: 201, body: { id: 'v1', object: 'voice', provider_voice_id: 'pv1' } });
+        const result = await client.callTool({
+            name: 'create_voice_clone',
+            arguments: { name: 'Meera', provider: 'sarvam', language: 'ml-IN', consent: true, audio_urls: ['https://cdn.example/meera.mp3'] },
+        });
+        assert.equal(result.isError, undefined);
+        const req = api.last();
+        assert.equal(req.method, 'POST');
+        assert.equal(req.path, '/v1/voices');
+        assert.equal(req.headers['content-type'], 'application/json');
+        assert.deepEqual(req.body, {
+            name: 'Meera', provider: 'sarvam', language: 'ml-IN', consent: true, audio_urls: ['https://cdn.example/meera.mp3'],
+        });
+
+        const before = api.requests.length;
+        const refused = await client.callTool({
+            name: 'create_voice_clone',
+            arguments: { name: 'Meera', consent: false, audio_urls: ['https://cdn.example/meera.mp3'] },
+        });
+        assert.equal(refused.isError, true);
+        assert.equal(api.requests.length, before, 'no request without consent');
+    });
+
+    test('preview_voice returns the clip as audio content', async () => {
+        const clip = new Uint8Array([0x49, 0x44, 0x33, 0x04, 0x00]);
+        api.queue.push({ status: 200, raw: clip, headers: { 'content-type': 'audio/mpeg' } });
+        const result = await client.callTool({ name: 'preview_voice', arguments: { id: 'v1', language: 'hi-IN' } });
+        const req = api.last();
+        assert.equal(req.path, '/v1/voices/v1/preview');
+        assert.deepEqual(req.query, { language: 'hi-IN' });
+        assert.equal(result.isError, undefined);
+        const content = result.content as Array<{ type: string; data?: string; mimeType?: string; text?: string }>;
+        const sound = content.find((c) => c.type === 'audio')!;
+        assert.equal(sound.mimeType, 'audio/mpeg');
+        assert.deepEqual(new Uint8Array(Buffer.from(sound.data!, 'base64')), clip);
+        assert.match(content.find((c) => c.type === 'text')!.text!, /5 bytes of audio\/mpeg/);
+    });
+
+    test('preview_voice turns a JSON error into an actionable failure', async () => {
+        api.queue.push({ status: 404, body: { error: { type: 'not_found_error', code: 'not_found', message: 'No such voice.' } } });
+        const result = await client.callTool({ name: 'preview_voice', arguments: { id: 'nope' } });
+        assert.equal(result.isError, true);
+        assert.match((result.content as Array<{ text: string }>)[0]!.text, /404 \(not_found_error \/ not_found\)/);
     });
 
     test('API errors come back as isError with code, request_id and a hint', async () => {

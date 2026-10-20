@@ -142,7 +142,7 @@ class RealtimeConfig {
         language: readStringOrNull(json, 'language'),
       );
 
-  /// `provider/model`, e.g. `google/gemini-live-2.5-flash`.
+  /// `provider/model`, e.g. `google/gemini-live`.
   final String model;
 
   /// The provider's voice name, e.g. `Charon`.

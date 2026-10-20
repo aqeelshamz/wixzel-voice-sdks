@@ -44,6 +44,38 @@ export const sipTrunkTools = [
         handler: (client, { id }) => client.get(`/v1/sip-trunks/${encodeURIComponent(id)}`),
     }),
     defineTool({
+        name: 'list_carrier_numbers',
+        endpoint: 'GET /v1/sip-trunks/{id}/carrier-numbers',
+        title: 'List the numbers on a carrier account',
+        description:
+            'Every number on the carrier account behind a trunk that was connected in one step (it has a carrier). ' +
+            'attached says whether the carrier already sends its calls here; phone_number_id is set once it is registered. ' +
+            'Register one with create_phone_number. A trunk added by hand answers trunk_not_carrier_connected.',
+        input: { id },
+        annotations: annotate.read,
+        scope: 'phone_numbers:read',
+        handler: (client, { id }) => client.get(`/v1/sip-trunks/${encodeURIComponent(id)}/carrier-numbers`),
+    }),
+    defineTool({
+        name: 'search_available_numbers',
+        endpoint: 'GET /v1/sip-trunks/{id}/available-numbers',
+        title: 'Search for numbers to buy',
+        description:
+            'Numbers the trunk\'s carrier will sell, with the carrier\'s own monthly_cost and upfront_cost in its currency. Free, and changes nothing. ' +
+            'Only on a trunk with can_buy_numbers (Twilio, Telnyx, Plivo, Vobiz, Vonage). Buy one with purchase_phone_number.',
+        input: {
+            id,
+            country: z.string().describe('Two-letter country code, e.g. "IN" or "US".'),
+            type: z.enum(['local', 'mobile', 'toll_free']).optional().describe('Default local.'),
+            contains: z.string().optional().describe('Digits the number should contain.'),
+            area_code: z.string().optional().describe('Digits the national number should start with, where the carrier supports it.'),
+            limit: z.number().int().min(1).max(30).optional(),
+        },
+        annotations: annotate.read,
+        scope: 'phone_numbers:read',
+        handler: (client, { id, ...query }) => client.get(`/v1/sip-trunks/${encodeURIComponent(id)}/available-numbers`, compact(query)),
+    }),
+    defineTool({
         name: 'create_sip_trunk',
         endpoint: 'POST /v1/sip-trunks',
         title: 'Create a SIP trunk',

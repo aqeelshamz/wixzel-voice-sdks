@@ -38,6 +38,9 @@ enum ApiScope {
   /// Register and change phone numbers.
   phoneNumbersWrite('phone_numbers:write'),
 
+  /// Buy numbers on a connected carrier account, charged by the carrier.
+  phoneNumbersPurchase('phone_numbers:purchase'),
+
   /// Read SIP trunks.
   sipTrunksRead('sip_trunks:read'),
 
@@ -49,6 +52,30 @@ enum ApiScope {
 
   /// Create and change appointments.
   appointmentsWrite('appointments:write'),
+
+  /// Read connected MCP servers and their tools.
+  mcpServersRead('mcp_servers:read'),
+
+  /// Connect, change, refresh and sign in to MCP servers.
+  mcpServersWrite('mcp_servers:write'),
+
+  /// Read your own tools.
+  toolsRead('tools:read'),
+
+  /// Create, change, test and delete your own tools.
+  toolsWrite('tools:write'),
+
+  /// Read cloned voices and hear their previews.
+  voicesRead('voices:read'),
+
+  /// Make, rename and delete cloned voices. Making one spends credit.
+  voicesWrite('voices:write'),
+
+  /// Read mascots.
+  mascotsRead('mascots:read'),
+
+  /// Save, edit, generate and delete mascots.
+  mascotsWrite('mascots:write'),
 
   /// Read the webhook endpoint and its delivery history.
   webhooksRead('webhooks:read'),

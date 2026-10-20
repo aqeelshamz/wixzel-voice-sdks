@@ -22,7 +22,7 @@ const HTTP_METHODS = new Set(['get', 'post', 'put', 'patch', 'delete']);
 const RESOURCES = [
     'engines', 'agents', 'calls', 'leads', 'campaigns', 'knowledgeBases',
     'phoneNumbers', 'sipTrunks', 'appointments', 'usage', 'billing', 'apiKeys',
-    'webhooks', 'realtime',
+    'webhooks', 'realtime', 'mcpServers', 'tools', 'voices', 'mascots',
 ] as const;
 
 const client = new WixzelVoice({ apiKey: 'wv_test_x', fetch: (() => Promise.reject(new Error('no'))) as typeof fetch });

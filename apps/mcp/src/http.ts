@@ -20,6 +20,7 @@ import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/
 import { DEFAULT_BASE_URL, type WixzelClientOptions } from './client.js';
 import { scopes } from './schemas.js';
 import { createServer, SERVER_VERSION } from './server.js';
+import { SERVER_CARD_PATH, serverCard } from './server-card.js';
 import { consoleUrl, DEFAULT_CONSOLE_URL } from './site.js';
 
 export interface HttpOptions {
@@ -203,6 +204,7 @@ export function createHttpHandler(opts: HttpOptions): (req: IncomingMessage, res
     const metadataPaths = new Set(['/.well-known/oauth-protected-resource', new URL(resourceMetadataUrl(opts.publicUrl)).pathname]);
     const mcpPath = new URL(opts.publicUrl).pathname === '/' ? '/mcp' : new URL(opts.publicUrl).pathname;
     const aliases = (opts.hostAliases ?? hostAliases(opts.publicUrl)).map((h) => h.toLowerCase());
+    const consoleBase = (opts.consoleUrl ?? consoleUrl()).replace(/\/+$/, '');
 
     const challenge = (resource: string, error?: string) =>
         `Bearer realm="wixzel-voice-mcp", resource_metadata="${resourceMetadataUrl(resource)}"` +
@@ -225,8 +227,15 @@ export function createHttpHandler(opts: HttpOptions): (req: IncomingMessage, res
         // want an icon parse this page for one. A sentence and a few links.
         if (url.pathname === '/' && (req.method === 'GET' || req.method === 'HEAD')) {
             res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'public, max-age=3600' });
-            res.end(LANDING_HTML(mcpPath, opts.publicUrl, (opts.consoleUrl ?? consoleUrl()).replace(/\/+$/, '')));
+            res.end(LANDING_HTML(mcpPath, opts.publicUrl, consoleBase));
             return;
+        }
+        // What this server is and where to connect, without an MCP session.
+        // See server-card.ts for why the card is server.json.
+        if (url.pathname === SERVER_CARD_PATH && (req.method === 'GET' || req.method === 'HEAD')) {
+            return json(res, 200, serverCard({ publicUrl: opts.publicUrl, productLinks: consoleBase === DEFAULT_CONSOLE_URL }), {
+                'cache-control': 'public, max-age=3600',
+            });
         }
         if (metadataPaths.has(url.pathname)) {
             // Varies by Host now that one process answers for two names.
@@ -289,23 +298,56 @@ export function createHttpHandler(opts: HttpOptions): (req: IncomingMessage, res
     };
 }
 
+/** The one-line description, used verbatim on the landing page and in its metadata. */
+export const MCP_ONE_LINER =
+    'The Wixzel Voice MCP server lets Claude, Cursor or any MCP client build voice agents and place real phone calls over your own SIP trunk.';
+
+/** JSON for inside a <script> element: "<" escaped so no string in it can close the element. */
+function scriptJson(value: unknown): string {
+    return JSON.stringify(value).replace(/</g, '\\u003c');
+}
+
 const LANDING_HTML = (mcpPath: string, publicUrl: string, consoleBase: string) => {
     // Our product pages only on our own server. A self-hosted install links
     // its own console and the public docs, and nothing that sells.
-    const product = consoleBase === DEFAULT_CONSOLE_URL
+    const hosted = consoleBase === DEFAULT_CONSOLE_URL;
+    const product = hosted
         ? ` · <a href="${DEFAULT_CONSOLE_URL}/solutions/ai-agents-mcp">What you can build</a> · <a href="${DEFAULT_CONSOLE_URL}">Wixzel Voice</a>`
+        : '';
+    // Always the configured name, so the pre-rename host points search engines
+    // at the current one rather than competing with it.
+    const canonical = `${new URL(publicUrl).origin}/`;
+    // Structured data for our own server only, tied to the organisation the
+    // product site describes, so the MCP server is one entity with it.
+    const jsonLd = hosted
+        ? `<script type="application/ld+json">${scriptJson({
+            '@context': 'https://schema.org',
+            '@type': 'SoftwareApplication',
+            name: 'Wixzel Voice MCP server',
+            alternateName: 'wixzel-voice-mcp',
+            description: MCP_ONE_LINER,
+            url: canonical,
+            applicationCategory: 'DeveloperApplication',
+            operatingSystem: 'Any',
+            softwareVersion: SERVER_VERSION,
+            downloadUrl: 'https://www.npmjs.com/package/wixzel-voice-mcp',
+            license: 'https://opensource.org/licenses/MIT',
+            isPartOf: { '@id': `${DEFAULT_CONSOLE_URL}/#software` },
+            publisher: { '@type': 'Organization', '@id': `${DEFAULT_CONSOLE_URL}/#organization`, name: 'Wixzel Voice', url: DEFAULT_CONSOLE_URL },
+        })}</script>\n`
         : '';
     return `<!doctype html>
 <html lang="en"><head><meta charset="utf-8"><title>Wixzel Voice MCP server</title>
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Connect Claude, ChatGPT, Cursor or any other MCP client to Wixzel Voice and build AI agents that place and answer real phone calls.">
+<meta name="description" content="${MCP_ONE_LINER}">
+<link rel="canonical" href="${canonical}">
 <link rel="icon" href="/favicon.ico"><link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d0d0d;color:#e8e8e8;font:15px/1.5 system-ui,sans-serif}main{max-width:32rem;padding:2rem}code{background:#1a1a1a;padding:.15em .4em;border-radius:.3em}a{color:#a0d425}</style>
+${jsonLd}<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#0d0d0d;color:#e8e8e8;font:15px/1.5 system-ui,sans-serif}main{max-width:32rem;padding:2rem}code{background:#1a1a1a;padding:.15em .4em;border-radius:.3em}a{color:#a0d425}</style>
 </head><body><main>
 <img src="/icon-192.png" alt="" width="48" height="48">
 <h1>Wixzel Voice MCP server</h1>
-<p>Connect Claude, ChatGPT, Cursor or any other MCP client to Wixzel Voice and build AI agents that place and answer real phone calls.</p>
+<p>${MCP_ONE_LINER}</p>
 <p>This host speaks the Model Context Protocol at <code>${mcpPath}</code>. Add it as a connector in claude.ai or Claude Desktop, or run <code>claude mcp add --transport http wixzel-voice ${publicUrl}</code>.</p>
 <p><a href="https://docs.voice.wixzel.com/mcp-server">Documentation</a> · <a href="${consoleBase}/connect">Connect your account</a>${product}</p>
 </main></body></html>

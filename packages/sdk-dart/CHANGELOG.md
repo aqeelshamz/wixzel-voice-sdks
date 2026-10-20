@@ -1,3 +1,58 @@
+## 0.6.0 (2026-10-20)
+
+Mascots, tools, and documents in knowledge bases.
+
+- `mascots`: `list`, `create`, `retrieve`, `update`, `delete`, `generate`,
+  `createAgent` and `rotatePublicId`. A mascot is an animated character with
+  an agent and knowledge base behind it; `generate` builds one on the server
+  and comes back with `status` `building`. With the `Mascot`, `CreateMascot`,
+  `UpdateMascot`, `GenerateMascot` and `MascotSourceType` types and the
+  `mascotsRead` / `mascotsWrite` scopes. A mascot's `spec` and `sharing` are
+  kept as JSON. `CreateMascot` takes `welcomeMessage`.
+
+- `tools`: `list`, `create`, `retrieve`, `update`, `delete` and `test`, with
+  the `Tool`, `CreateTool`, `UpdateTool` and `ToolTestResult` types.
+- `knowledgeBases.importFromWebsite` and `importFile` return a
+  `KnowledgeBaseDraft` without saving it; `listFiles`, `addFiles`,
+  `addFileFromUrl`, `retrieveFile` and `deleteFile` manage the documents
+  agents search during calls.
+
+## 0.5.0 (2026-10-09)
+
+Numbers on a connected carrier account.
+
+- `sipTrunks.listCarrierNumbers(id)` lists the numbers on the carrier account
+  behind a trunk that was connected in one step, as `CarrierNumber`s.
+- `sipTrunks.searchAvailableNumbers(id, country: ..., type: ..., contains: ...)`
+  finds numbers the carrier will sell, as `AvailablePhoneNumber`s with the
+  carrier's own prices in its own currency. It is free.
+- `phoneNumbers.purchase(PurchasePhoneNumber(...))` buys one on the
+  customer's own carrier account, points it at the trunk and registers it,
+  returning a `PurchasedPhoneNumber`. The carrier bills the account; Wixzel
+  sells no numbers. An `Idempotency-Key` is generated unless you pass
+  `idempotencyKey`, so a retry never buys twice. It needs the new
+  `ApiScope.phoneNumbersPurchase`.
+- `SipTrunk` gains `carrier` and `canBuyNumbers`, and there is a `NumberType`
+  enum.
+
+
+Cloned voices.
+
+- `client.voices`: `list`, `create`, `retrieve`, `preview`, `update` and
+  `delete`, with `Voice`, `VoiceProvider`, `VoiceSample`, `CreateVoice` and
+  `UpdateVoice`. They need the new `ApiScope.voicesRead` and
+  `ApiScope.voicesWrite`.
+- `CreateVoice.files` sends the recordings as `multipart/form-data`;
+  `CreateVoice.urls` sends public https links as JSON. A sample's media type
+  is read from its first bytes, then from its file extension, when you do not
+  give one. Making a clone charges a one-off fee and takes no idempotency key,
+  so it is not retried on an ambiguous failure.
+- `preview` returns the clip as a `Uint8List` of mp3.
+- `UsageComponent.voiceClone`.
+- `Transport` can send a `MultipartBody` and return bytes
+  (`requestBytes`). `http_parser` is now a direct dependency; it was already
+  there through `http`.
+
 ## 0.4.0 (2026-09-29)
 
 Renamed from `wixzel_phone` to `wixzel_voice`, because the product is called

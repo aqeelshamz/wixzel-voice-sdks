@@ -38,7 +38,7 @@ final agent = await client.agents.create(CreateAgent(
   voice: VoiceConfig.composed(
     stt: const SttConfig(model: 'deepgram/nova-3'),
     llm: const LlmConfig(model: 'openrouter/gpt-4o-mini'),
-    tts: const TtsConfig(model: 'elevenlabs/eleven_turbo_v2_5'),
+    tts: const TtsConfig(model: 'elevenlabs/eleven_flash_v2_5'),
   ),
 ));
 
@@ -57,7 +57,7 @@ Or hand the whole turn to one model:
 
 ```dart
 voice: VoiceConfig.realtimeModel(
-  const RealtimeConfig(model: 'google/gemini-live-2.5-flash', voice: 'Charon'),
+  const RealtimeConfig(model: 'google/gemini-live', voice: 'Charon'),
 ),
 ```
 
@@ -109,6 +109,29 @@ final result = await client.calls.createWithResponse(
 if (result.idempotentReplay) print('the server had already placed this call');
 print(result.data.id);
 ```
+
+## Cloned voices
+
+`voices.create` makes a clone of one person's voice and charges a one-off fee from credit. Send the recordings as bytes (multipart) or as public https links (JSON). `consent: true` records that the voice is yours, or that the speaker agreed to it being cloned and used on calls.
+
+```dart
+final voice = await client.voices.create(CreateVoice.files(
+  name: 'Dr. Meera, front desk',
+  provider: VoiceProvider.sarvam, // or elevenlabs (the default), for the classic and deepgram_agent engines
+  language: 'ml-IN', // required for Sarvam
+  consent: true,
+  files: [VoiceSample(bytes: await File('meera.mp3').readAsBytes(), filename: 'meera.mp3')],
+));
+// or CreateVoice.urls(..., audioUrls: ['https://example.com/meera.mp3'])
+
+// To speak in it, put voice.providerVoiceId in an agent's TtsConfig.voice,
+// on one of the engines in voice.engines.
+
+// A short mp3 of the voice, as bytes. Not charged.
+final Uint8List clip = await client.voices.preview(voice.id, language: 'hi-IN');
+```
+
+The create is not retried on an ambiguous failure, since it spends credit and takes no idempotency key; list the voices before trying again.
 
 ## Retries
 

@@ -1,6 +1,9 @@
 import type { Http, RequestOptions } from '../core/http.js';
 import type { Page } from '../core/page.js';
-import type { CreateSipTrunk, PaginationQuery, SipLogList, SipTrunk, SipTrunkLogsQuery, SipTrunkStatus, SipTrunkTest, UpdateSipTrunk } from '../types.js';
+import type {
+    AvailableNumbersQuery, AvailablePhoneNumberList, CarrierNumberList, CreateSipTrunk, PaginationQuery,
+    SipLogList, SipTrunk, SipTrunkLogsQuery, SipTrunkStatus, SipTrunkTest, UpdateSipTrunk,
+} from '../types.js';
 
 const enc = encodeURIComponent;
 
@@ -47,5 +50,18 @@ export class SipTrunks {
     /** Send an unauthenticated probe to the carrier. A negative result is not proof the trunk is broken. */
     test(id: string, opts?: RequestOptions): Promise<SipTrunkTest> {
         return this.http.request<SipTrunkTest>('POST', `/v1/sip-trunks/${enc(id)}/test`, opts);
+    }
+
+    /** Every number on the carrier account behind a trunk connected in one step, marked with whether it rings here yet. */
+    listCarrierNumbers(id: string, opts?: RequestOptions): Promise<CarrierNumberList> {
+        return this.http.request<CarrierNumberList>('GET', `/v1/sip-trunks/${enc(id)}/carrier-numbers`, opts);
+    }
+
+    /**
+     * Numbers the trunk's carrier will sell, with its own prices in its own
+     * currency. Free. Buy one with `phoneNumbers.purchase`.
+     */
+    searchAvailableNumbers(id: string, query: AvailableNumbersQuery, opts?: RequestOptions): Promise<AvailablePhoneNumberList> {
+        return this.http.request<AvailablePhoneNumberList>('GET', `/v1/sip-trunks/${enc(id)}/available-numbers`, { ...opts, query });
     }
 }

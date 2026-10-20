@@ -23,6 +23,16 @@ const agentFields = {
         .boolean()
         .optional()
         .describe('Let the agent book appointments during a call.'),
+    mcp_server_ids: z
+        .array(z.string())
+        .max(5)
+        .optional()
+        .describe('MCP servers (connected apps) whose enabled tools the agent can use during calls. See list_mcp_servers. Replaces the list; [] removes all.'),
+    tool_ids: z
+        .array(z.string())
+        .max(20)
+        .optional()
+        .describe('Your own tools (webhook and client) the agent can use during calls. See list_tools. Replaces the list; [] removes all.'),
 };
 
 export const agentTools = [

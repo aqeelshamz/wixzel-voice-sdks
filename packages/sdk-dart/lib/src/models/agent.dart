@@ -15,6 +15,8 @@ class Agent {
     this.openingMessage,
     this.knowledgeBaseId,
     this.outboundPhoneNumberId,
+    this.mcpServerIds = const [],
+    this.toolIds = const [],
   });
 
   /// Parses the API's shape.
@@ -31,6 +33,8 @@ class Agent {
             readStringOrNull(json, 'outbound_phone_number_id'),
         appointmentBookingEnabled:
             readBool(json, 'appointment_booking_enabled'),
+        mcpServerIds: readStringList(json, 'mcp_server_ids'),
+        toolIds: readStringList(json, 'tool_ids'),
         createdAt: readDateTimeRequired(json, 'created_at'),
       );
 
@@ -61,6 +65,12 @@ class Agent {
   /// Whether the agent may book appointments during a call.
   final bool appointmentBookingEnabled;
 
+  /// MCP servers whose enabled tools the agent may use during a call.
+  final List<String> mcpServerIds;
+
+  /// Your own tools the agent may use.
+  final List<String> toolIds;
+
   /// When the agent was created. UTC.
   final DateTime createdAt;
 }
@@ -77,6 +87,8 @@ class CreateAgent {
     this.knowledgeBaseId,
     this.outboundPhoneNumberId,
     this.appointmentBookingEnabled,
+    this.mcpServerIds,
+    this.toolIds,
   });
 
   /// A label for your own reference.
@@ -104,6 +116,12 @@ class CreateAgent {
   /// Let the agent book appointments during a call.
   final bool? appointmentBookingEnabled;
 
+  /// MCP servers the agent may use during a call, at most five.
+  final List<String>? mcpServerIds;
+
+  /// Your own tools the agent may use. Replaces the list.
+  final List<String>? toolIds;
+
   /// The API's shape, without the nulls.
   Json toJson() => omitNulls({
         'name': name,
@@ -114,6 +132,8 @@ class CreateAgent {
         'knowledge_base_id': knowledgeBaseId,
         'outbound_phone_number_id': outboundPhoneNumberId,
         'appointment_booking_enabled': appointmentBookingEnabled,
+        'mcp_server_ids': mcpServerIds,
+        'tool_ids': toolIds,
       });
 }
 
@@ -129,6 +149,9 @@ class UpdateAgent {
     this.knowledgeBaseId,
     this.outboundPhoneNumberId,
     this.appointmentBookingEnabled,
+    this.mcpServerIds,
+    this.toolIds,
+    this.clearKnowledgeBase = false,
   });
 
   /// A label for your own reference.
@@ -139,6 +162,10 @@ class UpdateAgent {
 
   /// Spoken as soon as the call connects.
   final String? openingMessage;
+
+  /// True to stop the agent using a knowledge base. Wins over
+  /// [knowledgeBaseId].
+  final bool clearKnowledgeBase;
 
   /// The voice engine. Sending this replaces the whole object.
   final VoiceConfig? voice;
@@ -155,6 +182,13 @@ class UpdateAgent {
   /// Whether the agent may book appointments.
   final bool? appointmentBookingEnabled;
 
+  /// MCP servers the agent may use during a call. Replaces the list; send
+  /// an empty list to remove them all.
+  final List<String>? mcpServerIds;
+
+  /// Your own tools the agent may use. Replaces the list.
+  final List<String>? toolIds;
+
   /// The API's shape, without the nulls.
   Json toJson() => omitNulls({
         'name': name,
@@ -165,7 +199,10 @@ class UpdateAgent {
         'knowledge_base_id': knowledgeBaseId,
         'outbound_phone_number_id': outboundPhoneNumberId,
         'appointment_booking_enabled': appointmentBookingEnabled,
-      });
+        'mcp_server_ids': mcpServerIds,
+        'tool_ids': toolIds,
+      })
+        ..addAll(clearKnowledgeBase ? {'knowledge_base_id': null} : {});
 }
 
 /// A test call: ring a number and have the agent speak one phrase.

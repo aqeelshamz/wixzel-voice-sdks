@@ -144,6 +144,8 @@ class SipTrunk {
     this.platformIp,
     this.originationUri,
     this.providerName,
+    this.carrier,
+    this.canBuyNumbers = false,
   });
 
   /// Parses the API's shape.
@@ -158,6 +160,8 @@ class SipTrunk {
         platformIp: readStringOrNull(json, 'platform_ip'),
         originationUri: readStringOrNull(json, 'origination_uri'),
         providerName: readStringOrNull(json, 'provider_name'),
+        carrier: readStringOrNull(json, 'carrier'),
+        canBuyNumbers: readBool(json, 'can_buy_numbers'),
         status: readString(json, 'status'),
         createdAt: readDateTimeRequired(json, 'created_at'),
       );
@@ -193,6 +197,14 @@ class SipTrunk {
 
   /// Free text, e.g. `twilio`.
   final String? providerName;
+
+  /// The carrier account this trunk was connected through, e.g. `twilio`,
+  /// or null for a trunk added by hand.
+  final String? carrier;
+
+  /// Whether numbers can be searched for and bought on this trunk's carrier
+  /// account through Wixzel Voice.
+  final bool canBuyNumbers;
 
   /// The trunk's state.
   final String status;
@@ -587,4 +599,170 @@ class SipLogList {
 
   /// Pass as `sinceId` on the next poll to receive only new entries.
   final int lastId;
+}
+
+/// A kind of phone number a carrier sells.
+enum NumberType {
+  /// A geographic number.
+  local('local'),
+
+  /// A mobile number.
+  mobile('mobile'),
+
+  /// A toll-free number.
+  tollFree('toll_free'),
+
+  /// A value this version of the SDK does not know.
+  unknown('unknown');
+
+  const NumberType(this.value);
+
+  /// The wire value.
+  final String value;
+
+  /// Maps a wire value, falling back to [NumberType.unknown].
+  static NumberType parse(String? raw) => NumberType.values
+      .firstWhere((v) => v.value == raw, orElse: () => NumberType.unknown);
+}
+
+/// A number a carrier will sell, at the carrier's own price.
+class AvailablePhoneNumber {
+  /// Builds a search result.
+  const AvailablePhoneNumber({
+    required this.phoneNumber,
+    required this.type,
+    this.locality,
+    this.region,
+    this.monthlyCost,
+    this.upfrontCost,
+    this.currency,
+  });
+
+  /// Parses the API's shape.
+  factory AvailablePhoneNumber.fromJson(Json json) => AvailablePhoneNumber(
+        phoneNumber: readString(json, 'phone_number'),
+        type: NumberType.parse(readStringOrNull(json, 'type')),
+        locality: readStringOrNull(json, 'locality'),
+        region: readStringOrNull(json, 'region'),
+        monthlyCost: readStringOrNull(json, 'monthly_cost'),
+        upfrontCost: readStringOrNull(json, 'upfront_cost'),
+        currency: readStringOrNull(json, 'currency'),
+      );
+
+  /// E.164, e.g. `+14155550100`.
+  final String phoneNumber;
+
+  /// Local, mobile or toll-free.
+  final NumberType type;
+
+  /// The town, when the carrier says.
+  final String? locality;
+
+  /// The state or region, when the carrier says.
+  final String? region;
+
+  /// The carrier's monthly price, a decimal string in [currency].
+  final String? monthlyCost;
+
+  /// The carrier's one-off price to buy it, a decimal string in [currency].
+  final String? upfrontCost;
+
+  /// The currency the carrier quotes in, e.g. `USD`.
+  final String? currency;
+}
+
+/// A number on the carrier account behind a trunk.
+class CarrierNumber {
+  /// Builds a carrier number.
+  const CarrierNumber({
+    required this.id,
+    required this.phoneNumber,
+    required this.attached,
+    this.phoneNumberId,
+    this.inboundAgentId,
+  });
+
+  /// Parses the API's shape.
+  factory CarrierNumber.fromJson(Json json) => CarrierNumber(
+        id: readString(json, 'id'),
+        phoneNumber: readString(json, 'phone_number'),
+        attached: readBool(json, 'attached'),
+        phoneNumberId: readStringOrNull(json, 'phone_number_id'),
+        inboundAgentId: readStringOrNull(json, 'inbound_agent_id'),
+      );
+
+  /// The carrier's own id for the number.
+  final String id;
+
+  /// E.164.
+  final String phoneNumber;
+
+  /// Whether the carrier already sends its calls to this trunk.
+  final bool attached;
+
+  /// The registered phone number, or null if it is not registered.
+  final String? phoneNumberId;
+
+  /// The agent that answers it, if registered with one.
+  final String? inboundAgentId;
+}
+
+/// The body of `phoneNumbers.purchase`.
+class PurchasePhoneNumber {
+  /// Builds a purchase request.
+  const PurchasePhoneNumber({
+    required this.sipTrunkId,
+    required this.phoneNumber,
+    required this.country,
+    required this.type,
+    this.name,
+    this.inboundAgentId,
+  });
+
+  /// A trunk with `canBuyNumbers`. The number is bought on its carrier account.
+  final String sipTrunkId;
+
+  /// A number from `sipTrunks.searchAvailableNumbers`.
+  final String phoneNumber;
+
+  /// The two-letter country code you searched in, e.g. `IN`.
+  final String country;
+
+  /// The type you searched for.
+  final NumberType type;
+
+  /// A label, e.g. `Main line`.
+  final String? name;
+
+  /// The agent that answers inbound calls to the number.
+  final String? inboundAgentId;
+
+  /// The API's shape, without the nulls.
+  Json toJson() => omitNulls({
+        'sip_trunk_id': sipTrunkId,
+        'phone_number': phoneNumber,
+        'country': country,
+        'type': type.value,
+        'name': name,
+        'inbound_agent_id': inboundAgentId,
+      });
+}
+
+/// A number bought on the carrier account and registered.
+class PurchasedPhoneNumber {
+  /// Builds a purchase result.
+  const PurchasedPhoneNumber(
+      {required this.phoneNumber, required this.purchaseStatus});
+
+  /// Parses the API's shape.
+  factory PurchasedPhoneNumber.fromJson(Json json) => PurchasedPhoneNumber(
+        phoneNumber: PhoneNumber.fromJson(json),
+        purchaseStatus: readString(json, 'purchase_status'),
+      );
+
+  /// The registered number.
+  final PhoneNumber phoneNumber;
+
+  /// `complete`, or `pending` while the carrier is still processing the order.
+  final String purchaseStatus;
 }

@@ -36,7 +36,7 @@ const agent = await client.agents.create({
   voice: {
     stt: { model: 'deepgram/nova-3' },
     llm: { model: 'openrouter/gpt-4o-mini' },
-    tts: { model: 'elevenlabs/eleven_turbo_v2_5' },
+    tts: { model: 'elevenlabs/eleven_flash_v2_5' },
   },
 });
 
@@ -93,6 +93,31 @@ import { lastResponse } from 'wixzel-voice';
 const call = await client.calls.create({ to, agent_id }, { idempotencyKey: `order-${orderId}` });
 if (lastResponse(call)?.idempotentReplay) console.log('the server had already placed this call');
 ```
+
+## Cloned voices
+
+`voices.create` makes a clone of one person's voice and charges a one-off fee from credit. Send the recordings as files (multipart) or as public https links (JSON). `consent: true` records that the voice is yours, or that the speaker agreed to it being cloned and used on calls.
+
+```ts
+import { readFile } from 'node:fs/promises';
+
+const voice = await client.voices.create({
+  name: 'Dr. Meera, front desk',
+  provider: 'sarvam', // or 'elevenlabs' (the default), for the classic and deepgram_agent engines
+  language: 'ml-IN', // required for sarvam
+  consent: true,
+  files: [await readFile('meera.mp3')], // or { data, filename }, a Blob or a File
+});
+// or: audio_urls: ['https://example.com/meera.mp3'] in place of files
+
+// To speak in it, put voice.provider_voice_id in an agent's voice.tts.voice,
+// on one of the engines in voice.engines.
+
+// A short mp3 of the voice, as bytes. Not charged.
+const clip = await client.voices.preview(voice.id, { language: 'hi-IN' });
+```
+
+The create is not retried on an ambiguous failure, since it spends credit and takes no idempotency key; list the voices before trying again.
 
 ## Retries
 

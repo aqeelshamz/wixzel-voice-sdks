@@ -9,10 +9,14 @@ import { Engines } from './resources/engines.js';
 import { Webhooks } from './resources/webhooks.js';
 import { Realtime } from './resources/realtime.js';
 import { KnowledgeBases } from './resources/knowledge-bases.js';
+import { McpServers } from './resources/mcp-servers.js';
+import { Tools } from './resources/tools.js';
 import { Leads } from './resources/leads.js';
 import { PhoneNumbers } from './resources/phone-numbers.js';
 import { SipTrunks } from './resources/sip-trunks.js';
 import { Usage } from './resources/usage.js';
+import { Voices } from './resources/voices.js';
+import { Mascots } from './resources/mascots.js';
 
 export interface WixzelVoiceOptions {
     /** Your API key, `wv_live_…` or `wv_test_…`. */
@@ -53,6 +57,12 @@ export class WixzelVoice {
     readonly apiKeys: ApiKeys;
     readonly engines: Engines;
     readonly webhooks: Webhooks;
+    readonly mcpServers: McpServers;
+    readonly tools: Tools;
+    /** Cloned voices, for an agent's `voice.tts.voice`. */
+    readonly voices: Voices;
+    /** Animated characters for agents; generated on the server, drawn by the mascot runtime. */
+    readonly mascots: Mascots;
     /** Server-side half of realtime; the browser half is `wixzel-voice/realtime`. */
     readonly realtime: Realtime;
 
@@ -82,6 +92,10 @@ export class WixzelVoice {
         this.apiKeys = new ApiKeys(this.http);
         this.engines = new Engines(this.http);
         this.webhooks = new Webhooks(this.http);
+        this.mcpServers = new McpServers(this.http);
+        this.tools = new Tools(this.http);
+        this.voices = new Voices(this.http);
+        this.mascots = new Mascots(this.http);
         this.realtime = new Realtime(this.http);
     }
 

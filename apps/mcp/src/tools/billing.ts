@@ -2,7 +2,7 @@ import { z } from 'zod/v4';
 import { annotate, compact, defineTool } from '../tooling.js';
 import { idempotencyKey, isoDate, pagination } from '../schemas.js';
 
-const component = z.enum(['stt', 'llm', 'tts', 'realtime', 'telephony', 'platform_fee', 'platform_api']);
+const component = z.enum(['stt', 'llm', 'tts', 'realtime', 'telephony', 'platform_fee', 'platform_api', 'voice_clone']);
 
 export const billingTools = [
     defineTool({

@@ -68,14 +68,14 @@ export const llmConfig = z.object({
 
 export const ttsConfig = z.object({
     model: providerModel,
-    voice: z.string().optional().describe('Provider voice id, e.g. an ElevenLabs voice id.'),
+    voice: z.string().optional().describe('Provider voice id, e.g. an ElevenLabs voice id, or a cloned voice\'s provider_voice_id from list_voices.'),
     stability: z.number().min(0).max(1).optional(),
     similarity_boost: z.number().min(0).max(1).optional(),
     speed: z.number().min(0.5).max(2).optional(),
 });
 
 export const realtimeConfig = z.object({
-    model: providerModel.describe('A realtime model, e.g. "google/gemini-live-2.5-flash".'),
+    model: providerModel.describe('A realtime model, e.g. "google/gemini-live".'),
     voice: z.string().optional().describe('Provider voice name, e.g. "Charon".'),
     language: z.string().optional().describe('Default "auto".'),
 });
@@ -113,10 +113,19 @@ export const scopes = [
     'knowledge_bases:write',
     'phone_numbers:read',
     'phone_numbers:write',
+    'phone_numbers:purchase',
     'sip_trunks:read',
     'sip_trunks:write',
     'appointments:read',
     'appointments:write',
+    'mcp_servers:read',
+    'mcp_servers:write',
+    'tools:read',
+    'tools:write',
+    'voices:read',
+    'voices:write',
+    'mascots:read',
+    'mascots:write',
     'webhooks:read',
     'webhooks:write',
     'api_keys:read',

@@ -102,7 +102,23 @@ export type RealtimeServerEvent =
     | { type: 'transcript'; role: 'user' | 'assistant'; text: string }
     | { type: 'session.warning'; code: string; seconds_remaining?: number }
     | { type: 'error'; code: string; message: string }
-    | { type: 'session.ended'; reason: RealtimeEndReason; duration_seconds: number };
+    | { type: 'session.ended'; reason: RealtimeEndReason; duration_seconds: number }
+    | { type: 'tool.call'; call_id: string; name: string; arguments: Record<string, unknown>; wait_for_result: boolean };
+
+/** A client tool the agent wants this page or app to run. */
+export interface RealtimeToolCall {
+    call_id: string;
+    name: string;
+    arguments: Record<string, unknown>;
+    /** False for tools the agent does not wait on, such as opening a page; any return value is ignored. */
+    wait_for_result: boolean;
+}
+
+/**
+ * Runs one client tool. Return what the agent should know (text, or anything
+ * JSON-serialisable); throw to tell it the action failed. May be async.
+ */
+export type RealtimeToolHandler = (args: Record<string, unknown>, call: RealtimeToolCall) => unknown | Promise<unknown>;
 
 export interface RealtimeHandlers {
     onStatus?: (status: RealtimeStatus) => void;
@@ -112,12 +128,36 @@ export interface RealtimeHandlers {
     onLevel?: (peak: number) => void;
     /** Agent audio is audible right now. */
     onAgentSpeaking?: (speaking: boolean) => void;
+    /**
+     * The agent's playback level, 0–1, once per animation frame while it is
+     * audible, then a single 0 when it stops. Only measured when this handler
+     * is given, so it costs nothing otherwise.
+     */
+    onAgentLevel?: (level: number) => void;
+    /**
+     * Every chunk of agent audio as it is scheduled, before it plays:
+     * decoded samples, their rate, the AudioContext time it starts
+     * (`playAt`) and the time now (`currentTime`). For lip-sync and anything
+     * else that must land on the exact syllable.
+     */
+    onAgentAudio?: (chunk: { samples: Float32Array; sampleRate: number; playAt: number; currentTime: number }) => void;
+    /** Scheduled agent audio was dropped because the user interrupted. */
+    onAgentAudioClear?: () => void;
     onWarning?: (w: { code: string; seconds_remaining?: number }) => void;
     onError?: (e: RealtimeError) => void;
     onFailure?: (kind: RealtimeFailure) => void;
     onEnd?: (reason: RealtimeEndReason) => void;
     /** Every server frame, raw. */
     onEvent?: (e: RealtimeServerEvent) => void;
+    /**
+     * Client tools, by name: what this page or app does when the agent calls
+     * one (open a page, show a product, read the cart). The result goes back
+     * to the agent. Tools are created in the console or with /v1/tools and
+     * attached to the agent; only `client` tools arrive here.
+     */
+    tools?: Record<string, RealtimeToolHandler>;
+    /** Any client tool without its own entry in `tools`. */
+    onToolCall?: RealtimeToolHandler;
 }
 
 /** What `createSession` returned — or just the two fields this needs. */
@@ -158,6 +198,11 @@ export class RealtimeSession {
     private cursor = 0;
     private speaking = false;
     private speakingTimer: ReturnType<typeof setTimeout> | null = null;
+    /** Playback goes through one gain node, so a level meter can tap it. */
+    private output: GainNode | null = null;
+    private analyser: AnalyserNode | null = null;
+    private levelFrame = 0;
+    private levelBuf: Float32Array<ArrayBuffer> | null = null;
     /**
      * The agent opens the conversation. Until its first audio arrives the mic
      * sends silence, so room noise cannot barge in over a greeting nobody has
@@ -224,6 +269,16 @@ export class RealtimeSession {
         }
         this.ctx = ctx;
         if (ctx.state === 'suspended') await ctx.resume();
+
+        this.output = ctx.createGain();
+        this.output.connect(ctx.destination);
+        if (this.handlers.onAgentLevel) {
+            // A sink beside the speakers, not between them and the audio.
+            this.analyser = ctx.createAnalyser();
+            this.analyser.fftSize = 256;
+            this.analyser.smoothingTimeConstant = 0.5;
+            this.output.connect(this.analyser);
+        }
 
         const blobUrl = URL.createObjectURL(new Blob([WORKLET_SOURCE], { type: 'application/javascript' }));
         try {
@@ -292,6 +347,9 @@ export class RealtimeSession {
                     if (msg.reason === 'agent') void this.finishAfterPlayout('agent');
                     else void this.finish(msg.reason);
                     break;
+                case 'tool.call':
+                    void this.runTool(msg);
+                    break;
             }
         };
 
@@ -312,6 +370,22 @@ export class RealtimeSession {
             }
             void this.finish('disconnected');
         };
+    }
+
+    /** Run a client tool and send its result back. Never throws. */
+    private async runTool(call: RealtimeToolCall): Promise<void> {
+        const handler = this.handlers.tools?.[call.name] ?? this.handlers.onToolCall;
+        const reply = (body: { output?: string; error?: string }) => {
+            const ws = this.ws;
+            if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: 'tool.result', call_id: call.call_id, ...body }));
+        };
+        if (!handler) { reply({ error: `This app has no handler for ${call.name}.` }); return; }
+        try {
+            const result = await handler(call.arguments ?? {}, call);
+            reply({ output: result === undefined || result === null ? 'Done.' : typeof result === 'string' ? result : JSON.stringify(result) });
+        } catch (err) {
+            reply({ error: (err as Error)?.message || String(err) || 'The action failed.' });
+        }
     }
 
     private sendFrame(frame: Uint8Array) {
@@ -338,11 +412,12 @@ export class RealtimeSession {
 
         const src = ctx.createBufferSource();
         src.buffer = buffer;
-        src.connect(ctx.destination);
+        src.connect(this.output ?? ctx.destination);
 
         // Re-prime the cursor after any gap, or playback would start in the past.
         if (this.cursor < ctx.currentTime + 0.02) this.cursor = ctx.currentTime + JITTER_LEAD_S;
         src.start(this.cursor);
+        this.handlers.onAgentAudio?.({ samples, sampleRate: TARGET_RATE, playAt: this.cursor, currentTime: ctx.currentTime });
         this.cursor += buffer.duration;
 
         this.playing.add(src);
@@ -362,13 +437,33 @@ export class RealtimeSession {
         if (!this.speaking) {
             this.speaking = true;
             this.handlers.onAgentSpeaking?.(true);
+            if (this.analyser && !this.levelFrame) this.levelFrame = requestAnimationFrame(this.sampleLevel);
         }
         if (this.speakingTimer) clearTimeout(this.speakingTimer);
         const remainingMs = Math.max(0, (this.cursor - (this.ctx?.currentTime ?? 0)) * 1000);
         this.speakingTimer = setTimeout(() => {
             this.speaking = false;
             this.handlers.onAgentSpeaking?.(false);
+            this.stopLevel();
         }, remainingMs + 120);
+    }
+
+    /** RMS of the last analyser window, scaled so ordinary speech reaches about 1. */
+    private sampleLevel = () => {
+        const analyser = this.analyser;
+        if (!analyser || !this.speaking) { this.levelFrame = 0; return; }
+        const buf = (this.levelBuf ??= new Float32Array(analyser.fftSize));
+        analyser.getFloatTimeDomainData(buf);
+        let sum = 0;
+        for (let i = 0; i < buf.length; i++) sum += buf[i]! * buf[i]!;
+        this.handlers.onAgentLevel?.(Math.min(1, Math.sqrt(sum / buf.length) * 4));
+        this.levelFrame = requestAnimationFrame(this.sampleLevel);
+    };
+
+    private stopLevel() {
+        if (this.levelFrame) cancelAnimationFrame(this.levelFrame);
+        this.levelFrame = 0;
+        if (this.analyser) this.handlers.onAgentLevel?.(0);
     }
 
     /** Barge-in: drop everything queued so the agent stops mid-word. */
@@ -378,10 +473,12 @@ export class RealtimeSession {
         }
         this.playing.clear();
         this.cursor = 0;
+        this.handlers.onAgentAudioClear?.();
         if (this.speakingTimer) { clearTimeout(this.speakingTimer); this.speakingTimer = null; }
         if (this.speaking) {
             this.speaking = false;
             this.handlers.onAgentSpeaking?.(false);
+            this.stopLevel();
         }
     }
 
@@ -435,6 +532,8 @@ export class RealtimeSession {
 
         const ctx = this.ctx;
         this.ctx = null;
+        this.output = null;
+        this.analyser = null;
         if (ctx && ctx.state !== 'closed') { try { await ctx.close(); } catch { /* already closed */ } }
 
         this.setStatus('ended');
