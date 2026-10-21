@@ -65,6 +65,24 @@ void main() {
       });
     });
 
+    test('call search and caller filters go in the query', () async {
+      final client = api.wixzel();
+      api.queue.add(listPage([], null));
+      await client.calls.list(
+        search: 'kochi',
+        sources: [CallerSource.shareLink, CallerSource.website],
+        device: 'mobile',
+        platform: 'Android',
+        location: '',
+      );
+      expect(api.last.query, {
+        'search': 'kochi',
+        'source': 'share_link,website',
+        'device': 'mobile',
+        'platform': 'Android',
+      });
+    });
+
     test('a 204 completes without a body', () async {
       final client = api.wixzel();
       api.queue.add(Scripted(status: 204));

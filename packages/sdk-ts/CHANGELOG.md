@@ -1,5 +1,119 @@
 # Changelog
 
+## 0.11.0 (2026-10-21)
+
+WhatsApp.
+
+- `whatsapp`: `listAccounts`, `createAccount`, `retrieveAccount`,
+  `updateAccount`, `deleteAccount`, `refreshAccount`, `listTemplates`,
+  `syncTemplates`, `createTemplate`, `deleteTemplate`, `send`, `listConversations`, `retrieveConversation`,
+  `listScheduled` and `cancelScheduled`. `send` generates an
+  `Idempotency-Key` unless you pass one.
+- `Agent.whatsapp` and `CreateAgent.whatsapp` / `UpdateAgent.whatsapp`: the
+  number an agent sends from on calls, its WhatsApp tools and templates.
+- `KnowledgeFile` has `description`, `mime_type` and `sendable`, and `kind`
+  can be `image` or `video`.
+- `UsageComponent` includes `whatsapp`; `SCOPES` includes `whatsapp:read` and
+  `whatsapp:write`.
+
+## 0.10.0 (2026-10-21)
+
+Draw an agent's mascot in your own web page.
+
+- New subpath, `wixzel-voice/mascot`, for import and require. It is the
+  same mascot runtime the share link, the website widget and the console
+  use, so a spec looks the same everywhere.
+- `mountMascot(target, { agent, spec, size })` draws `agent.mascot.spec` (or
+  any spec, or the default green mascot) on a canvas inside `target`. It
+  returns a controller with `play(move)`, `lookAt(x, y)`, `lookAround()`,
+  `setState(state)`, `setMouth(shape)`, `setSpec(spec)` and `destroy()`.
+- `controller.connect(session, handlers)` starts a realtime session with
+  the mascot wired in: it thinks while connecting, listens while the user
+  talks, lip-syncs to the agent's audio and gestures at what the agent
+  says. `controller.handlers(handlers)` gives the same wiring for a
+  `RealtimeSession` you create yourself.
+- Also exported: `DEFAULT_MASCOT`, `PRESETS`, `normalizeSpec`, `MOVE_NAMES`,
+  the `Mascot` class, `withMascot`, and the spec types.
+- The main `wixzel-voice` entry does not import any of this, so server code
+  loads nothing extra.
+- The README is rewritten as a full guide, with pictures.
+
+Fixed types:
+
+- `agents.create` and `agents.update` typed `voice` as
+  `VoiceConfig & Record<string, never>`, which no value could satisfy under
+  `strict`. They now take a plain `VoiceConfig`.
+- Request fields that have a default in the API were typed as required, so
+  `agents.update(id, { opening_message })` did not compile without also
+  sending `language` and `appointment_booking_enabled`. They are optional
+  now: agent `language` and `appointment_booking_enabled`, `stt.language`,
+  `realtime.language`, `turn_taking` and `human_transfer` settings, SIP
+  trunk `port`, `transport` and `send_plus`, MCP server `transport` and
+  `auth.type`, tool `method`, `timeout_ms` and `wait_for_result`,
+  appointment `duration_minutes`, and voice `provider`. The types are now
+  generated with `--default-non-nullable=false`. A few response fields that
+  share those schemas, such as `Lead.fields`, are optional in the types as
+  a result.
+
+## 0.9.0 (2026-10-21)
+
+Callers: who called your agents, and the blocklist.
+
+- `callers`: `list`, `retrieve` and `update`. A caller is one person who
+  called one agent, by Google sign-in, app account, phone number or
+  browser. `list` filters by `agent_id`, and `blocked: 'true'` gives the
+  blocklist. `update(id, { blocked: true })` blocks a caller: they cannot
+  call that agent again from its share link, its website widget, the app,
+  or by phone. `update(id, { blocked: false })` unblocks them. These use
+  the `calls:read` and `calls:write` scopes.
+- `Call` has `caller` (type `CallCaller`, or null): name, email, phone,
+  how they were verified, location, platform, page URL, and whether they
+  are blocked now. It is null for outbound calls and API sessions.
+- `calls.list` takes `caller_id`.
+- `MascotSharing` and `UpdateMascotSharing` have `caller_info`: `none`,
+  `contact` or `google`. This is what a caller must give before a call
+  through the share link or website widget.
+- The `Caller`, `CallerList`, `UpdateCaller`, `CallerLocation`,
+  `CallerPlatform`, `CallCaller` and `CallerListQuery` types.
+
+## 0.8.0 (2026-10-21)
+
+Mascots are part of agents. This is a breaking change.
+
+Every agent now has exactly one mascot, as its `mascot` field. The separate
+mascot resource is gone from the API, so it is gone from the SDK too.
+
+Removed:
+
+- `client.mascots` and the `Mascots` class, with `list`, `create`,
+  `retrieve`, `update`, `delete`, `generate`, `createAgent` and
+  `rotatePublicId`.
+- `waitForMascot`. Use `waitForAgent` instead.
+- The `mascots:read` and `mascots:write` scopes. Mascot calls now need
+  `agents:read` and `agents:write`.
+- The `Mascot`, `MascotList`, `CreateMascot`, `UpdateMascot`,
+  `GenerateMascot`, `MascotKnowledgeInput` and `MascotAgentInput` types.
+
+Added:
+
+- `Agent` has `mascot` (type `AgentMascot`): its spec, welcome message,
+  build status, source, brand, share id and sharing settings.
+- `agents.create` takes an optional `mascot` with `spec` and
+  `welcome_message`. Without it the agent gets the default green Wixzel
+  mascot.
+- `agents.generate(body)` makes an agent from a website, a description, or
+  both, and answers at once with `mascot.status: 'building'`.
+- `agents.updateMascot(id, body)` changes the spec, the welcome message or
+  the sharing settings.
+- `agents.generateMascot(id, body)` gives the mascot a new look and answers
+  with `mascot.status: 'building'`.
+- `agents.rotateMascotPublicId(id)` gives the mascot a new share id.
+- `waitForAgent(client.agents, agent)` polls until the mascot is no longer
+  building.
+- The `AgentMascot`, `AgentMascotInput`, `UpdateAgentMascot`,
+  `GenerateAgent` and `GenerateAgentMascot` types.
+- `agents.delete` deletes the agent's mascot too.
+
 ## 0.7.0 (2026-10-20)
 
 Mascots, tools, and documents in knowledge bases.

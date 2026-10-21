@@ -1,5 +1,72 @@
 # Changelog
 
+## 0.9.0 (2026-10-21)
+
+WhatsApp: business numbers, their chats, and sending messages.
+
+- `list_whatsapp_accounts`, `get_whatsapp_account`, `create_whatsapp_account`,
+  `update_whatsapp_account`, `delete_whatsapp_account` and
+  `refresh_whatsapp_account` manage the WhatsApp numbers connected to the
+  account. `create_whatsapp_account` connects a number from the user's own
+  Meta app; the console's Connect WhatsApp is easier for most people.
+  `update_whatsapp_account` sets `inbound_agent_id`, the agent that answers
+  the number's chats.
+- `list_whatsapp_templates` and `sync_whatsapp_templates` read the number's
+  message templates from WhatsApp Manager.
+- `create_whatsapp_template` writes a template and submits it to Meta for
+  review; `delete_whatsapp_template` removes one.
+- `send_whatsapp_message` sends text, a knowledge-base file or an approved
+  template, now or later with `send_at`. It messages a real person and
+  charges the WhatsApp message fee, so it is annotated as spending.
+- `list_whatsapp_conversations` and `get_whatsapp_conversation` read the chats
+  agents have had; `list_whatsapp_scheduled_messages` and
+  `cancel_whatsapp_scheduled_message` manage reminders and follow-ups.
+- `create_agent` and `update_agent` take `whatsapp`: the number the agent
+  sends from on calls, its WhatsApp tools, and its templates.
+- `add_knowledge_file` takes `description`, and accepts images and videos
+  for agents to send on WhatsApp.
+- New scopes `whatsapp:read` and `whatsapp:write`.
+
+## 0.8.0 (2026-10-21)
+
+Callers: who called the account's agents, and the blocklist.
+
+- `list_callers` lists who has called the account's agents, one record per
+  person per agent, with `agent_id` and `blocked` filters. `blocked: true`
+  gives an agent's blocklist.
+- `get_caller` fetches one caller: their name and contact, how those were
+  learned, where and on what they last called from, and how many calls
+  they made.
+- `update_caller` blocks or unblocks a caller. Blocking stops that person
+  calling the agent from its share link, its website widget, the app, or
+  by phone. `blocked: false` lets them call again.
+- `list_calls` takes `caller_id`, and calls carry `caller` (who called)
+  for inbound calls and calls through an agent's mascot.
+- The caller tools use the `calls:read` and `calls:write` scopes.
+
+## 0.7.0 (2026-10-21)
+
+Mascots are part of agents. This is a breaking change.
+
+Every agent now has exactly one mascot, shown in its `mascot` field. The
+separate mascot API is gone, so its tools are gone too.
+
+- Removed `list_mascots`, `get_mascot`, `generate_mascot`, `create_mascot`,
+  `update_mascot`, `delete_mascot`, `give_mascot_agent` and
+  `rotate_mascot_share_id`, and the `mascots:read` and `mascots:write`
+  scopes. Mascot tools now need `agents:write`.
+- `generate_agent` builds an agent from a website, a description, or both,
+  waits up to 90 seconds for its mascot, and returns the agent.
+- `update_agent_mascot` replaces a mascot's spec or changes its welcome
+  message. Sharing is still turned on in the console.
+- `generate_agent_mascot` gives an agent's mascot a new look and waits for
+  it the same way.
+- `rotate_agent_mascot_share_id` gives a mascot a new share link.
+- `create_agent` takes an optional `mascot` with `spec` and
+  `welcome_message`. Without it the agent gets the default green Wixzel
+  mascot.
+- `delete_agent` deletes the agent's mascot too.
+
 ## 0.6.0 (2026-10-20)
 
 Agents can give a business a mascot, wire their own tools in, and teach an

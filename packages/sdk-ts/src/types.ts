@@ -8,7 +8,7 @@
 import type { components, paths } from './generated/openapi.js';
 
 export type {
-    Agent, AgentList, CreateAgent, UpdateAgent,
+    Agent, AgentList,
     VoiceConfig, SttConfig, LlmConfig, TtsConfig, RealtimeConfig, TurnTaking,
     Lead, LeadList, CreateLead, UpdateLead, BulkCreateLeads, BulkLeadResult,
     Campaign, CampaignList, CreateCampaign,
@@ -19,7 +19,8 @@ export type {
     NumberType, AvailablePhoneNumber, AvailablePhoneNumberList, CarrierNumber, CarrierNumberList,
     PurchasePhoneNumber, PurchasedPhoneNumber,
     Appointment, AppointmentList, CreateAppointment, UpdateAppointment,
-    Call, CallDetail, CallList, CreateCall, CallError, TranscriptEntry,
+    Call, CallDetail, CallList, CreateCall, CallError, TranscriptEntry, CallCaller,
+    Caller, CallerList, UpdateCaller, CallerLocation, CallerPlatform,
     CreateRealtimeSession, RealtimeSession,
     UsageEvent, UsageEventList, UsageSummary,
     Balance, LedgerEntry, LedgerEntryList, Topup, CreateTopup,
@@ -28,10 +29,22 @@ export type {
     McpServer, McpServerList, CreateMcpServer, UpdateMcpServer, McpServerTool, McpServerAuth, McpServerHeader, McpServerOAuthStart,
     Tool, ToolList, CreateTool, UpdateTool, ToolParameters, ToolHeader, TestTool, ToolTestResult,
     Voice, VoiceList, CreateVoice, CreateVoiceMultipart, UpdateVoice,
-    Mascot, MascotList, MascotSpec, MascotSpecInput, MascotShape, MascotEyes, MascotEyesInput, MascotMouth, MascotPersonality,
-    MascotSource, CreateMascot, UpdateMascot, GenerateMascot,
-    MascotSharing, UpdateMascotSharing, MascotError, MascotKnowledgeInput, MascotAgentInput,
+    WhatsAppAccount, WhatsAppAccountList, WhatsAppAccountSettings, CreateWhatsAppAccount, CreatedWhatsAppAccount, UpdateWhatsAppAccount,
+    WhatsAppTemplate, WhatsAppTemplateList, SyncWhatsAppTemplates, CreateWhatsAppTemplate, WhatsAppTemplateSend,
+    SendWhatsAppMessage, WhatsAppSendResult, WhatsAppMessage,
+    WhatsAppConversation, WhatsAppConversationList, ScheduledWhatsAppMessage, ScheduledWhatsAppMessageList,
+    AgentWhatsApp, UpdateAgentWhatsApp,
+    AgentMascot, AgentMascotInput, UpdateAgentMascot, GenerateAgent, GenerateAgentMascot,
+    MascotSpec, MascotSpecInput, MascotShape, MascotEyes, MascotEyesInput, MascotMouth, MascotPersonality,
+    MascotSource, MascotSharing, UpdateMascotSharing, MascotError,
 } from './generated/openapi.js';
+
+// The spec gives `voice` as allOf [VoiceConfig, {type: object}], which the
+// generator turns into `VoiceConfig & Record<string, never>`: a type nothing
+// can satisfy. The API takes a plain VoiceConfig, so that is what these say.
+type Schemas = components['schemas'];
+export type CreateAgent = Omit<Schemas['CreateAgent'], 'voice'> & { voice: Schemas['VoiceConfig'] };
+export type UpdateAgent = Omit<Schemas['UpdateAgent'], 'voice'> & { voice?: Schemas['VoiceConfig'] };
 
 /** The error envelope the API returns on every failure. */
 export type ApiErrorBody = components['schemas']['Error']['error'];
@@ -51,12 +64,16 @@ type Query<P extends keyof paths> = paths[P] extends { get: { parameters: { quer
 
 export type PaginationQuery = Query<'/v1/agents'>;
 export type CallListQuery = Query<'/v1/calls'>;
+export type CallerListQuery = Query<'/v1/callers'>;
 export type LeadListQuery = Query<'/v1/leads'>;
 export type UsageEventsQuery = Query<'/v1/usage/events'>;
 export type UsageSummaryQuery = Query<'/v1/usage/summary'>;
 export type SipTrunkLogsQuery = Query<'/v1/sip-trunks/{id}/logs'>;
 export type AvailableNumbersQuery = Query<'/v1/sip-trunks/{id}/available-numbers'>;
 export type WebhookDeliveryQuery = Query<'/v1/webhook/deliveries'>;
+export type WhatsAppTemplatesQuery = Query<'/v1/whatsapp/templates'>;
+export type WhatsAppConversationsQuery = Query<'/v1/whatsapp/conversations'>;
+export type ScheduledWhatsAppMessagesQuery = Query<'/v1/whatsapp/scheduled-messages'>;
 
 export type CallStatus = NonNullable<CallListQuery['status']>;
 export type CallDirection = NonNullable<CallListQuery['direction']>;

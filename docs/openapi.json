@@ -26,7 +26,7 @@
     },
     {
       "name": "Agents",
-      "description": "The prompt, voice and behaviour of a caller."
+      "description": "The prompt, voice and behaviour of a caller, and its mascot: the animated face people see on your share link, your website and in your apps."
     },
     {
       "name": "Leads",
@@ -73,8 +73,8 @@
       "description": "Cloned voices, made from your own recordings, for your agents to speak in."
     },
     {
-      "name": "Mascots",
-      "description": "Animated characters for your agents, drawn live from a small spec."
+      "name": "Callers",
+      "description": "Who called your agents, where from and on what, and the blocklist."
     },
     {
       "name": "Webhooks",
@@ -87,6 +87,10 @@
     {
       "name": "Tools",
       "description": "Your own tools, for agents to use while they are on a call: a webhook to your server, or an action in the caller’s app."
+    },
+    {
+      "name": "WhatsApp",
+      "description": "WhatsApp business numbers, the agents that answer their chats, and messages agents send."
     }
   ],
   "components": {
@@ -351,6 +355,589 @@
         ],
         "description": "Hand a live caller to a person. Replaced as a whole on update, never merged."
       },
+      "MascotShape": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "circle",
+              "drop",
+              "triangle",
+              "cloud",
+              "pill",
+              "flower",
+              "squircle",
+              "blob",
+              "heart",
+              "custom"
+            ],
+            "description": "The body. `blob` is a random soft blob picked by `seed`; `custom` is your own outline in `points`.",
+            "example": "drop"
+          },
+          "rotation": {
+            "type": "number",
+            "description": "Degrees, + clockwise. Clamped to −45…45. A few degrees of tilt makes it feel alive.",
+            "example": -8
+          },
+          "aspect": {
+            "type": "number",
+            "description": "Width relative to height. Clamped to 0.6…1.6.",
+            "example": 1
+          },
+          "seed": {
+            "type": "number",
+            "description": "`blob` only: which blob.",
+            "example": 7
+          },
+          "points": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            },
+            "maxItems": 2000,
+            "description": "`custom` only: a closed outline as x,y pairs in −1…1 (at least three points)."
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "MascotEyes": {
+        "type": "object",
+        "properties": {
+          "style": {
+            "type": "string",
+            "enum": [
+              "pill",
+              "round",
+              "block",
+              "line"
+            ],
+            "description": "`pill` tall capsules, `round` dots, `block` big rounded rectangles, `line` sleepy dashes.",
+            "example": "pill"
+          },
+          "color": {
+            "type": "string",
+            "example": "#ffffff"
+          },
+          "width": {
+            "type": "number",
+            "description": "One eye, in body units (the body is 2 units tall). 0.05…0.6.",
+            "example": 0.2
+          },
+          "height": {
+            "type": "number",
+            "description": "0.05…0.8.",
+            "example": 0.42
+          },
+          "gap": {
+            "type": "number",
+            "description": "Centre to centre. 0.1…1.2.",
+            "example": 0.42
+          },
+          "x": {
+            "type": "number",
+            "description": "Where the pair sits, from the body’s centre. −0.6…0.6.",
+            "example": 0
+          },
+          "y": {
+            "type": "number",
+            "description": "Negative is up. −0.7…0.6.",
+            "example": -0.12
+          },
+          "tilt": {
+            "type": "number",
+            "description": "Degrees both eyes lean. −60…60.",
+            "example": 0
+          },
+          "turn": {
+            "type": "number",
+            "description": "Shrinks one eye so the face looks turned (+ shrinks the right). −0.6…0.6.",
+            "example": 0
+          }
+        },
+        "required": [
+          "style",
+          "color",
+          "width",
+          "height",
+          "gap",
+          "x",
+          "y",
+          "tilt"
+        ]
+      },
+      "MascotMouth": {
+        "type": "object",
+        "properties": {
+          "style": {
+            "type": "string",
+            "enum": [
+              "smile"
+            ]
+          },
+          "width": {
+            "type": "number",
+            "description": "Worked out from the eye width."
+          },
+          "y": {
+            "type": "number",
+            "description": "Below the body’s centre, worked out from the eyes."
+          }
+        },
+        "required": [
+          "style",
+          "width",
+          "y"
+        ],
+        "description": "Always a smile under the eyes, set by the server. It opens and closes with the voice."
+      },
+      "MascotSpec": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": [
+              "wixzel.mascot"
+            ]
+          },
+          "version": {
+            "type": "number",
+            "enum": [
+              1
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string",
+            "example": "#1388ff"
+          },
+          "shape": {
+            "$ref": "#/components/schemas/MascotShape"
+          },
+          "eyes": {
+            "$ref": "#/components/schemas/MascotEyes"
+          },
+          "mouth": {
+            "$ref": "#/components/schemas/MascotMouth"
+          },
+          "personality": {
+            "type": "object",
+            "properties": {
+              "bounce": {
+                "type": "number"
+              },
+              "energy": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "bounce",
+              "energy"
+            ]
+          }
+        },
+        "required": [
+          "format",
+          "version",
+          "name",
+          "color",
+          "shape",
+          "eyes",
+          "mouth",
+          "personality"
+        ],
+        "description": "The whole mascot. Draw it with the mascot runtime, or port the renderer: it is one shape and two eyes."
+      },
+      "MascotError": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "message": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "code",
+          "message"
+        ],
+        "description": "Why the last build failed."
+      },
+      "MascotSource": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "manual",
+              "description",
+              "website",
+              "surprise"
+            ],
+            "description": "How the mascot was first made. Editing it later does not change this."
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "description",
+          "url"
+        ]
+      },
+      "MascotSharing": {
+        "type": "object",
+        "properties": {
+          "link": {
+            "type": "boolean",
+            "description": "Anyone with the share link can see the mascot and call it. Calls are billed to you."
+          },
+          "embed": {
+            "type": "boolean",
+            "description": "The website widget works, on the domains in `embed_origins` only. Calls are billed to you."
+          },
+          "embed_origins": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Sites allowed to embed the mascot, as origins.",
+            "example": [
+              "https://example.com",
+              "https://www.example.com"
+            ]
+          },
+          "max_call_seconds": {
+            "type": "integer",
+            "description": "Longest public call.",
+            "example": 300
+          },
+          "daily_minutes": {
+            "type": "integer",
+            "description": "Public call minutes per day across everyone, after which calls are refused until midnight UTC.",
+            "example": 60
+          },
+          "calls_per_visitor_daily": {
+            "type": "integer",
+            "description": "Public calls one visitor (by IP address) may make per day.",
+            "example": 3
+          },
+          "max_concurrent_calls": {
+            "type": "integer",
+            "description": "Public calls at once, so a busy page cannot take every call slot your account has.",
+            "example": 2
+          },
+          "caller_info": {
+            "type": "string",
+            "enum": [
+              "none",
+              "contact",
+              "google"
+            ],
+            "description": "What a caller must give before a call through the share link or website widget: `none`, `contact` (a name and a phone number or email), or `google` (a Google sign-in, which identifies them to you and never creates a Wixzel account). Callers from the app are already signed in."
+          }
+        },
+        "required": [
+          "link",
+          "embed",
+          "embed_origins",
+          "max_call_seconds",
+          "daily_minutes",
+          "calls_per_visitor_daily",
+          "max_concurrent_calls",
+          "caller_info"
+        ]
+      },
+      "AgentMascot": {
+        "type": "object",
+        "properties": {
+          "spec": {
+            "$ref": "#/components/schemas/MascotSpec"
+          },
+          "welcome_message": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Shown in its speech bubble on the share page and the website widget before a call. Null uses the agent’s opening line.",
+            "example": "Hi! I’m Molly from Smile Dental. Tap Call to talk to me."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "ready",
+              "building",
+              "failed"
+            ],
+            "description": "`building` while a generation runs; poll the agent until it is `ready` or `failed`. A failed build leaves the agent working, with the look it had."
+          },
+          "status_detail": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "reading_website",
+              "designing",
+              "writing_knowledge",
+              "saving"
+            ],
+            "description": "While building: the step it is on."
+          },
+          "error": {
+            "$ref": "#/components/schemas/MascotError"
+          },
+          "source": {
+            "$ref": "#/components/schemas/MascotSource"
+          },
+          "brand": {
+            "type": "object",
+            "properties": {
+              "primary_color": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "site_name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "primary_color",
+              "site_name"
+            ],
+            "description": "What was read off the website, when it was made from one."
+          },
+          "public_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The id in its share link and embed code. Null until sharing is first turned on.",
+            "example": "m_4fT9qLx2Bv8K"
+          },
+          "sharing": {
+            "$ref": "#/components/schemas/MascotSharing"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "spec",
+          "welcome_message",
+          "status",
+          "status_detail",
+          "error",
+          "source",
+          "brand",
+          "public_id",
+          "sharing",
+          "updated_at"
+        ],
+        "description": "The agent’s animated face, for the share link, the website widget and your own apps. Every agent has one."
+      },
+      "AgentWhatsApp": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "The WhatsApp number this agent sends from during phone calls. In a WhatsApp chat it always replies from the number the chat is on.",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "tools": {
+            "type": "object",
+            "properties": {
+              "messages": {
+                "type": "boolean",
+                "description": "Send the caller free text on WhatsApp, inside their 24-hour window."
+              },
+              "templates": {
+                "type": "boolean",
+                "description": "Send approved templates from `allowed_templates` and the purpose templates."
+              },
+              "media": {
+                "type": "boolean",
+                "description": "Send knowledge-base files whose original was kept: brochures, photos, videos."
+              },
+              "schedule": {
+                "type": "boolean",
+                "description": "Schedule a reminder or follow-up template for later."
+              },
+              "interactive": {
+                "type": "boolean",
+                "description": "Offer reply buttons and lists, in a WhatsApp chat."
+              }
+            },
+            "required": [
+              "messages",
+              "templates",
+              "media",
+              "schedule",
+              "interactive"
+            ]
+          },
+          "templates": {
+            "type": "object",
+            "properties": {
+              "follow_up": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512
+                  },
+                  "language": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 20
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "reminder": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512
+                  },
+                  "language": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 20
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              },
+              "booking_confirmation": {
+                "type": [
+                  "object",
+                  "null"
+                ],
+                "properties": {
+                  "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 512
+                  },
+                  "language": {
+                    "type": [
+                      "string",
+                      "null"
+                    ],
+                    "maxLength": 20
+                  }
+                },
+                "required": [
+                  "name"
+                ]
+              }
+            },
+            "required": [
+              "follow_up",
+              "reminder",
+              "booking_confirmation"
+            ],
+            "description": "The template used for each purpose."
+          },
+          "allowed_templates": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 512
+            },
+            "maxItems": 20,
+            "description": "Template names the agent may send by its own choice, besides the purpose templates."
+          },
+          "auto_booking_confirmation": {
+            "type": "boolean",
+            "description": "Send `booking_confirmation` as soon as the agent books an appointment."
+          },
+          "auto_reminder_minutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10080,
+            "description": "Send `reminder` this many minutes before each appointment the agent books. 0 is off."
+          },
+          "chat_model": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 200,
+            "description": "The text model for WhatsApp chats. Null uses the agent’s own model on the classic engine, or the default.",
+            "example": "openrouter/openai/gpt-4o-mini"
+          },
+          "max_sends_per_call": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 10,
+            "description": "The most WhatsApp messages one call or chat turn may send through tools."
+          },
+          "allow_marketing": {
+            "type": "boolean",
+            "description": "Whether the agent may send marketing-category templates."
+          }
+        },
+        "required": [
+          "account_id",
+          "tools",
+          "templates",
+          "allowed_templates",
+          "auto_booking_confirmation",
+          "auto_reminder_minutes",
+          "chat_model",
+          "max_sends_per_call",
+          "allow_marketing"
+        ],
+        "description": "WhatsApp: the number it sends from on calls, and its WhatsApp tools."
+      },
       "Agent": {
         "type": "object",
         "properties": {
@@ -423,6 +1010,12 @@
             },
             "description": "Your own tools (webhook and client) this agent can use during a call."
           },
+          "mascot": {
+            "$ref": "#/components/schemas/AgentMascot"
+          },
+          "whatsapp": {
+            "$ref": "#/components/schemas/AgentWhatsApp"
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -444,6 +1037,8 @@
           "human_transfer",
           "mcp_server_ids",
           "tool_ids",
+          "mascot",
+          "whatsapp",
           "created_at"
         ]
       },
@@ -534,6 +1129,245 @@
           "error"
         ]
       },
+      "MascotEyesInput": {
+        "type": "object",
+        "properties": {
+          "style": {
+            "type": "string",
+            "enum": [
+              "pill",
+              "round",
+              "block",
+              "line"
+            ],
+            "description": "`pill` tall capsules, `round` dots, `block` big rounded rectangles, `line` sleepy dashes.",
+            "example": "pill"
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+            "example": "#ffffff"
+          },
+          "width": {
+            "type": "number",
+            "description": "Clamped to 0.05…0.6."
+          },
+          "height": {
+            "type": "number",
+            "description": "Clamped to 0.05…0.8."
+          },
+          "gap": {
+            "type": "number",
+            "description": "Clamped to 0.1…1.2."
+          },
+          "x": {
+            "type": "number",
+            "description": "Clamped to −0.6…0.6."
+          },
+          "y": {
+            "type": "number",
+            "description": "Clamped to −0.7…0.6."
+          },
+          "tilt": {
+            "type": "number",
+            "description": "Clamped to −60…60."
+          },
+          "turn": {
+            "type": "number",
+            "description": "Clamped to −0.6…0.6."
+          }
+        },
+        "required": [
+          "style"
+        ]
+      },
+      "MascotPersonality": {
+        "type": "object",
+        "properties": {
+          "bounce": {
+            "type": "number",
+            "description": "How springy and wobbly the body is, 0…1.",
+            "example": 0.6
+          },
+          "energy": {
+            "type": "number",
+            "description": "How much it moves on its own when idle, 0…1.",
+            "example": 0.5
+          }
+        }
+      },
+      "MascotSpecInput": {
+        "type": "object",
+        "properties": {
+          "format": {
+            "type": "string",
+            "enum": [
+              "wixzel.mascot"
+            ]
+          },
+          "version": {
+            "type": "number",
+            "enum": [
+              1
+            ]
+          },
+          "name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "color": {
+            "type": "string",
+            "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
+            "description": "The body’s fill.",
+            "example": "#1388ff"
+          },
+          "shape": {
+            "$ref": "#/components/schemas/MascotShape"
+          },
+          "eyes": {
+            "$ref": "#/components/schemas/MascotEyesInput"
+          },
+          "mouth": {
+            "description": "Ignored. Every mascot has a smile, placed from the eyes.",
+            "deprecated": true
+          },
+          "personality": {
+            "$ref": "#/components/schemas/MascotPersonality"
+          }
+        },
+        "required": [
+          "shape",
+          "eyes"
+        ],
+        "description": "Omit for the default green Wixzel mascot."
+      },
+      "AgentMascotInput": {
+        "type": "object",
+        "properties": {
+          "spec": {
+            "$ref": "#/components/schemas/MascotSpecInput"
+          },
+          "welcome_message": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300
+          }
+        },
+        "description": "Its look. Omit for the default green Wixzel mascot; change it later with `PATCH /v1/agents/{id}/mascot`."
+      },
+      "UpdateAgentWhatsApp": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/AgentWhatsApp"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "tools": {
+                "type": "object",
+                "properties": {
+                  "messages": {
+                    "type": "boolean",
+                    "description": "Send the caller free text on WhatsApp, inside their 24-hour window."
+                  },
+                  "templates": {
+                    "type": "boolean",
+                    "description": "Send approved templates from `allowed_templates` and the purpose templates."
+                  },
+                  "media": {
+                    "type": "boolean",
+                    "description": "Send knowledge-base files whose original was kept: brochures, photos, videos."
+                  },
+                  "schedule": {
+                    "type": "boolean",
+                    "description": "Schedule a reminder or follow-up template for later."
+                  },
+                  "interactive": {
+                    "type": "boolean",
+                    "description": "Offer reply buttons and lists, in a WhatsApp chat."
+                  }
+                }
+              },
+              "templates": {
+                "type": "object",
+                "properties": {
+                  "follow_up": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512
+                      },
+                      "language": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 20
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ]
+                  },
+                  "reminder": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512
+                      },
+                      "language": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 20
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ]
+                  },
+                  "booking_confirmation": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "properties": {
+                      "name": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 512
+                      },
+                      "language": {
+                        "type": [
+                          "string",
+                          "null"
+                        ],
+                        "maxLength": 20
+                      }
+                    },
+                    "required": [
+                      "name"
+                    ]
+                  }
+                },
+                "description": "The template used for each purpose."
+              }
+            }
+          }
+        ],
+        "description": "WhatsApp settings. Fields you leave out keep their value; every tool starts off."
+      },
       "CreateAgent": {
         "type": "object",
         "properties": {
@@ -611,6 +1445,12 @@
             },
             "maxItems": 20,
             "description": "Your own tools this agent may use (at most 20). Client tools are only offered on web and app sessions. Replaced as a whole when sent; send [] to remove all."
+          },
+          "mascot": {
+            "$ref": "#/components/schemas/AgentMascotInput"
+          },
+          "whatsapp": {
+            "$ref": "#/components/schemas/UpdateAgentWhatsApp"
           }
         },
         "required": [
@@ -701,8 +1541,164 @@
             },
             "maxItems": 20,
             "description": "Your own tools this agent may use (at most 20). Client tools are only offered on web and app sessions. Replaced as a whole when sent; send [] to remove all."
+          },
+          "whatsapp": {
+            "$ref": "#/components/schemas/UpdateAgentWhatsApp"
           }
         }
+      },
+      "CallerLocation": {
+        "type": "object",
+        "properties": {
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "region": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "country": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "ISO 3166 country code.",
+            "example": "IN"
+          }
+        },
+        "required": [
+          "city",
+          "region",
+          "country"
+        ],
+        "description": "Approximate, from the caller's address. Null for phone calls."
+      },
+      "CallerPlatform": {
+        "type": "object",
+        "properties": {
+          "source": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "share_link",
+              "website",
+              "app",
+              "phone"
+            ],
+            "description": "`share_link` the agent's share page, `website` its widget on your site, `app` the Wixzel Voice app, `phone` a call to one of your numbers."
+          },
+          "browser": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Chrome"
+          },
+          "os": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "Android 14"
+          },
+          "device": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "`mobile`, `tablet` or `desktop`, when known.",
+            "example": "mobile"
+          }
+        },
+        "required": [
+          "source",
+          "browser",
+          "os",
+          "device"
+        ]
+      },
+      "CallCaller": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "The caller, across all their calls to this agent.",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verified_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "google",
+              "app",
+              "form"
+            ],
+            "description": "How the name and contact were learned: a Google sign-in, the Wixzel account the caller was signed in to in the app, or a form the caller filled in (not checked). Null when the caller gave none."
+          },
+          "location": {
+            "$ref": "#/components/schemas/CallerLocation"
+          },
+          "platform": {
+            "$ref": "#/components/schemas/CallerPlatform"
+          },
+          "page_url": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The page a website widget call was made from."
+          },
+          "blocked": {
+            "type": "boolean",
+            "description": "Whether this caller is blocked now."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "email",
+          "phone",
+          "verified_by",
+          "location",
+          "platform",
+          "page_url",
+          "blocked"
+        ],
+        "description": "Who called: for inbound phone calls and calls through an agent's mascot (share link, website widget, app). Null for outbound calls and API sessions."
       },
       "Call": {
         "type": "object",
@@ -748,7 +1744,7 @@
               "phone",
               "web"
             ],
-            "description": "`phone` for a call over your SIP trunk; `web` for a realtime session from a browser or app (POST /v1/realtime/sessions). Web sessions are inbound and have no `from`/`to`."
+            "description": "`phone` for a call over your SIP trunk; `web` for a realtime session from a browser or app (POST /v1/realtime/sessions). Web sessions are inbound; their `from` is the caller's name or contact when known."
           },
           "agent_id": {
             "type": [
@@ -844,6 +1840,9 @@
             "description": "What to actually do about the failure, in plain language. Null if the call connected.",
             "example": "The provider rejected the call outright (403/407). In order of likelihood: your carrier account is suspended, closed, or out of balance; …"
           },
+          "caller": {
+            "$ref": "#/components/schemas/CallCaller"
+          },
           "started_at": {
             "type": [
               "string",
@@ -883,6 +1882,7 @@
           "metadata",
           "failure_code",
           "failure_reason",
+          "caller",
           "started_at",
           "ended_at"
         ]
@@ -913,6 +1913,140 @@
         "required": [
           "to"
         ]
+      },
+      "GenerateAgent": {
+        "type": "object",
+        "properties": {
+          "website_url": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri",
+            "description": "A website to take the business’s name, colour, tone and facts from. Read once, not stored.",
+            "example": "https://example.com"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "The business and how it should come across: the brand, its tone, a colour.",
+            "example": "A calm, friendly receptionist for a dental clinic in Kochi. Teal."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 40,
+            "description": "What the agent calls itself. Without it, the generator picks a name."
+          },
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 120,
+            "description": "`receptionist`, `support`, `sales`, `guide`, or your own words. Shapes what the agent does.",
+            "example": "receptionist"
+          }
+        },
+        "description": "Make an agent from a `website_url` (its content becomes the agent’s knowledge base, its colour and tone the mascot), a `description`, or both. The agent comes back at once with `mascot.status: building` and a generic prompt it can already talk with; poll it until the mascot is `ready`."
+      },
+      "UpdateMascotSharing": {
+        "type": "object",
+        "properties": {
+          "caller_info": {
+            "type": "string",
+            "enum": [
+              "none",
+              "contact",
+              "google"
+            ],
+            "description": "What a caller must give before a call through the share link or website widget: `none`, `contact` (a name and a phone number or email), or `google` (a Google sign-in, which identifies them to you and never creates a Wixzel account). Callers from the app are already signed in."
+          },
+          "link": {
+            "type": "boolean"
+          },
+          "embed": {
+            "type": "boolean"
+          },
+          "embed_origins": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 200,
+              "format": "uri"
+            },
+            "maxItems": 20,
+            "description": "Replaces the list. Each is reduced to its origin (scheme, host and port)."
+          },
+          "max_call_seconds": {
+            "type": "integer",
+            "minimum": 30,
+            "maximum": 1800
+          },
+          "daily_minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1440
+          },
+          "calls_per_visitor_daily": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "max_concurrent_calls": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 20
+          }
+        },
+        "description": "Public link and embed settings. Turning either on lets strangers call the agent on your credit, so this also needs `calls:write`."
+      },
+      "UpdateAgentMascot": {
+        "type": "object",
+        "properties": {
+          "spec": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/MascotSpecInput"
+              },
+              {
+                "description": "Replaces the whole spec. Send the full spec you want, not just the changed fields."
+              }
+            ]
+          },
+          "welcome_message": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 300,
+            "description": "What its speech bubble says before a call. Null or empty uses the agent’s opening line."
+          },
+          "sharing": {
+            "$ref": "#/components/schemas/UpdateMascotSharing"
+          }
+        }
+      },
+      "GenerateAgentMascot": {
+        "type": "object",
+        "properties": {
+          "website_url": {
+            "type": "string",
+            "maxLength": 2048,
+            "format": "uri",
+            "description": "A website to take the business’s name, colour, tone and facts from. Read once, not stored.",
+            "example": "https://example.com"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1000,
+            "description": "The business and how it should come across: the brand, its tone, a colour.",
+            "example": "A calm, friendly receptionist for a dental clinic in Kochi. Teal."
+          },
+          "refresh_knowledge": {
+            "type": "boolean",
+            "description": "With `website_url`: rewrite the agent’s knowledge base from the website. This also changes what it says on phone calls. Without it the website only sets the look (and gives the agent a knowledge base if it has none)."
+          }
+        },
+        "description": "A new look for the agent’s mascot from a website, a description, or both; send neither for a random one. The agent’s prompt is never changed."
       },
       "RealtimeSession": {
         "type": "object",
@@ -1663,8 +2797,11 @@
               "txt",
               "md",
               "csv",
-              "html"
-            ]
+              "html",
+              "image",
+              "video"
+            ],
+            "description": "`image` and `video` are for agents to send on WhatsApp; they are found by their `description`."
           },
           "bytes": {
             "type": "integer"
@@ -1705,6 +2842,20 @@
               "null"
             ]
           },
+          "description": {
+            "type": "string",
+            "description": "What the file is or shows. Required for images and videos."
+          },
+          "mime_type": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sendable": {
+            "type": "boolean",
+            "description": "Whether agents can send it on WhatsApp: its original was kept. Files added before WhatsApp sending was available are not."
+          },
           "created_at": {
             "type": "string",
             "format": "date-time",
@@ -1725,9 +2876,12 @@
           "status",
           "error",
           "source_url",
+          "description",
+          "mime_type",
+          "sendable",
           "created_at"
         ],
-        "description": "A document in a knowledge base. Its text is read and split into passages; an agent using the knowledge base searches them during a call with the built-in `search_knowledge` tool. The original file is not kept."
+        "description": "A file in a knowledge base. A document’s text is read and split into passages; an agent using the knowledge base searches them during a call with the built-in `search_knowledge` tool. An image or video is found by its `description`. The original is kept so agents can send it on WhatsApp."
       },
       "KnowledgeFileList": {
         "type": "object",
@@ -1774,7 +2928,12 @@
             },
             "minItems": 1,
             "maxItems": 5,
-            "description": "Up to 5 documents per request: PDF, DOCX, TXT, MD, CSV or HTML, up to 10 MB each. At most 20 files per knowledge base."
+            "description": "Up to 5 files per request. Documents: PDF, DOCX, TXT, MD, CSV or HTML, up to 10 MB each, at most 20 per knowledge base. To send on WhatsApp: JPEG or PNG images up to 5 MB and MP4 or 3GP videos up to 16 MB, at most 30 per knowledge base."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "What the files are or show. Required when sending an image or video."
           }
         },
         "required": [
@@ -1796,6 +2955,11 @@
             "minLength": 1,
             "maxLength": 200,
             "description": "What to call it. Defaults to the file name in the URL."
+          },
+          "description": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "What it is or shows. Required for an image or video."
           }
         },
         "required": [
@@ -3881,843 +5045,6 @@
           }
         }
       },
-      "MascotError": {
-        "type": [
-          "object",
-          "null"
-        ],
-        "properties": {
-          "code": {
-            "type": "string"
-          },
-          "message": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "code",
-          "message"
-        ],
-        "description": "Why a build failed."
-      },
-      "MascotShape": {
-        "type": "object",
-        "properties": {
-          "kind": {
-            "type": "string",
-            "enum": [
-              "circle",
-              "drop",
-              "triangle",
-              "cloud",
-              "pill",
-              "flower",
-              "squircle",
-              "blob",
-              "heart",
-              "custom"
-            ],
-            "description": "The body. `blob` is a random soft blob picked by `seed`; `custom` is your own outline in `points`.",
-            "example": "drop"
-          },
-          "rotation": {
-            "type": "number",
-            "description": "Degrees, + clockwise. Clamped to −45…45. A few degrees of tilt makes it feel alive.",
-            "example": -8
-          },
-          "aspect": {
-            "type": "number",
-            "description": "Width relative to height. Clamped to 0.6…1.6.",
-            "example": 1
-          },
-          "seed": {
-            "type": "number",
-            "description": "`blob` only: which blob.",
-            "example": 7
-          },
-          "points": {
-            "type": "array",
-            "items": {
-              "type": "number"
-            },
-            "maxItems": 2000,
-            "description": "`custom` only: a closed outline as x,y pairs in −1…1 (at least three points)."
-          }
-        },
-        "required": [
-          "kind"
-        ]
-      },
-      "MascotEyes": {
-        "type": "object",
-        "properties": {
-          "style": {
-            "type": "string",
-            "enum": [
-              "pill",
-              "round",
-              "block",
-              "line"
-            ],
-            "description": "`pill` tall capsules, `round` dots, `block` big rounded rectangles, `line` sleepy dashes.",
-            "example": "pill"
-          },
-          "color": {
-            "type": "string",
-            "example": "#ffffff"
-          },
-          "width": {
-            "type": "number",
-            "description": "One eye, in body units (the body is 2 units tall). 0.05…0.6.",
-            "example": 0.2
-          },
-          "height": {
-            "type": "number",
-            "description": "0.05…0.8.",
-            "example": 0.42
-          },
-          "gap": {
-            "type": "number",
-            "description": "Centre to centre. 0.1…1.2.",
-            "example": 0.42
-          },
-          "x": {
-            "type": "number",
-            "description": "Where the pair sits, from the body’s centre. −0.6…0.6.",
-            "example": 0
-          },
-          "y": {
-            "type": "number",
-            "description": "Negative is up. −0.7…0.6.",
-            "example": -0.12
-          },
-          "tilt": {
-            "type": "number",
-            "description": "Degrees both eyes lean. −60…60.",
-            "example": 0
-          },
-          "turn": {
-            "type": "number",
-            "description": "Shrinks one eye so the face looks turned (+ shrinks the right). −0.6…0.6.",
-            "example": 0
-          }
-        },
-        "required": [
-          "style",
-          "color",
-          "width",
-          "height",
-          "gap",
-          "x",
-          "y",
-          "tilt"
-        ]
-      },
-      "MascotMouth": {
-        "type": "object",
-        "properties": {
-          "style": {
-            "type": "string",
-            "enum": [
-              "smile"
-            ]
-          },
-          "width": {
-            "type": "number",
-            "description": "Worked out from the eye width."
-          },
-          "y": {
-            "type": "number",
-            "description": "Below the body’s centre, worked out from the eyes."
-          }
-        },
-        "required": [
-          "style",
-          "width",
-          "y"
-        ],
-        "description": "Always a smile under the eyes, set by the server. It opens and closes with the voice."
-      },
-      "MascotSpec": {
-        "type": "object",
-        "properties": {
-          "format": {
-            "type": "string",
-            "enum": [
-              "wixzel.mascot"
-            ]
-          },
-          "version": {
-            "type": "number",
-            "enum": [
-              1
-            ]
-          },
-          "name": {
-            "type": "string"
-          },
-          "color": {
-            "type": "string",
-            "example": "#1388ff"
-          },
-          "shape": {
-            "$ref": "#/components/schemas/MascotShape"
-          },
-          "eyes": {
-            "$ref": "#/components/schemas/MascotEyes"
-          },
-          "mouth": {
-            "$ref": "#/components/schemas/MascotMouth"
-          },
-          "personality": {
-            "type": "object",
-            "properties": {
-              "bounce": {
-                "type": "number"
-              },
-              "energy": {
-                "type": "number"
-              }
-            },
-            "required": [
-              "bounce",
-              "energy"
-            ]
-          }
-        },
-        "required": [
-          "format",
-          "version",
-          "name",
-          "color",
-          "shape",
-          "eyes",
-          "mouth",
-          "personality"
-        ],
-        "description": "The whole mascot. Draw it with the mascot runtime, or port the renderer: it is one shape and two eyes."
-      },
-      "MascotSource": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "manual",
-              "description",
-              "website",
-              "surprise"
-            ],
-            "description": "How the mascot was first made. Editing it later does not change this."
-          },
-          "description": {
-            "type": [
-              "string",
-              "null"
-            ]
-          },
-          "url": {
-            "type": [
-              "string",
-              "null"
-            ]
-          }
-        },
-        "required": [
-          "type",
-          "description",
-          "url"
-        ]
-      },
-      "MascotSharing": {
-        "type": "object",
-        "properties": {
-          "link": {
-            "type": "boolean",
-            "description": "Anyone with the share link can see the mascot and call it. Calls are billed to you."
-          },
-          "embed": {
-            "type": "boolean",
-            "description": "The website widget works, on the domains in `embed_origins` only. Calls are billed to you."
-          },
-          "embed_origins": {
-            "type": "array",
-            "items": {
-              "type": "string"
-            },
-            "description": "Sites allowed to embed the mascot, as origins.",
-            "example": [
-              "https://example.com",
-              "https://www.example.com"
-            ]
-          },
-          "max_call_seconds": {
-            "type": "integer",
-            "description": "Longest public call.",
-            "example": 300
-          },
-          "daily_minutes": {
-            "type": "integer",
-            "description": "Public call minutes per day across everyone, after which calls are refused until midnight UTC.",
-            "example": 60
-          },
-          "calls_per_visitor_daily": {
-            "type": "integer",
-            "description": "Public calls one visitor (by IP address) may make per day.",
-            "example": 3
-          },
-          "max_concurrent_calls": {
-            "type": "integer",
-            "description": "Public calls at once, so a busy page cannot take every call slot your account has.",
-            "example": 2
-          }
-        },
-        "required": [
-          "link",
-          "embed",
-          "embed_origins",
-          "max_call_seconds",
-          "daily_minutes",
-          "calls_per_visitor_daily",
-          "max_concurrent_calls"
-        ]
-      },
-      "Mascot": {
-        "type": "object",
-        "properties": {
-          "id": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{24}$",
-            "example": "6a96a3ead6e886d42462dd3e"
-          },
-          "object": {
-            "type": "string",
-            "enum": [
-              "mascot"
-            ]
-          },
-          "name": {
-            "type": "string",
-            "example": "Pebble"
-          },
-          "role": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "What it does for the business.",
-            "example": "receptionist"
-          },
-          "welcome_message": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "Shown in its speech bubble on the share page and the website widget before a call. Null uses the agent’s opening line.",
-            "example": "Hi! I’m Molly from Smile Dental. Tap Call to talk to me."
-          },
-          "status": {
-            "type": "string",
-            "enum": [
-              "ready",
-              "building",
-              "failed"
-            ],
-            "description": "`building` while a generation runs; poll until it is `ready` or `failed`."
-          },
-          "status_detail": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "enum": [
-              "reading_website",
-              "designing",
-              "writing_knowledge",
-              "saving"
-            ],
-            "description": "While building: the step it is on."
-          },
-          "error": {
-            "$ref": "#/components/schemas/MascotError"
-          },
-          "spec": {
-            "$ref": "#/components/schemas/MascotSpec"
-          },
-          "agent_id": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "pattern": "^[0-9a-f]{24}$",
-            "description": "The agent that talks for it. Start a call with `POST /v1/realtime/sessions` and this `agent_id`.",
-            "example": "6a96a3ead6e886d42462dd3e"
-          },
-          "knowledge_base_id": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "pattern": "^[0-9a-f]{24}$",
-            "description": "What it knows. Edit it with the knowledge base endpoints.",
-            "example": "6a96a3ead6e886d42462dd3e"
-          },
-          "source": {
-            "$ref": "#/components/schemas/MascotSource"
-          },
-          "brand": {
-            "type": "object",
-            "properties": {
-              "primary_color": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              },
-              "site_name": {
-                "type": [
-                  "string",
-                  "null"
-                ]
-              }
-            },
-            "required": [
-              "primary_color",
-              "site_name"
-            ],
-            "description": "What was read off the website, when it was made from one."
-          },
-          "public_id": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "The id in its share link and embed code. Null until sharing is first turned on.",
-            "example": "m_4fT9qLx2Bv8K"
-          },
-          "sharing": {
-            "$ref": "#/components/schemas/MascotSharing"
-          },
-          "created_at": {
-            "type": "string",
-            "format": "date-time",
-            "description": "ISO 8601, always UTC.",
-            "example": "2026-09-01T12:00:00.000Z"
-          },
-          "updated_at": {
-            "type": "string",
-            "format": "date-time",
-            "description": "ISO 8601, always UTC.",
-            "example": "2026-09-01T12:00:00.000Z"
-          }
-        },
-        "required": [
-          "id",
-          "object",
-          "name",
-          "role",
-          "welcome_message",
-          "status",
-          "status_detail",
-          "error",
-          "spec",
-          "agent_id",
-          "knowledge_base_id",
-          "source",
-          "brand",
-          "public_id",
-          "sharing",
-          "created_at",
-          "updated_at"
-        ]
-      },
-      "MascotList": {
-        "type": "object",
-        "properties": {
-          "object": {
-            "type": "string",
-            "enum": [
-              "list"
-            ]
-          },
-          "data": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/Mascot"
-            }
-          },
-          "has_more": {
-            "type": "boolean",
-            "description": "True when more records exist after this page."
-          },
-          "next_cursor": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "description": "Pass as starting_after to fetch the next page."
-          }
-        },
-        "required": [
-          "object",
-          "data",
-          "has_more",
-          "next_cursor"
-        ]
-      },
-      "MascotEyesInput": {
-        "type": "object",
-        "properties": {
-          "style": {
-            "type": "string",
-            "enum": [
-              "pill",
-              "round",
-              "block",
-              "line"
-            ],
-            "description": "`pill` tall capsules, `round` dots, `block` big rounded rectangles, `line` sleepy dashes.",
-            "example": "pill"
-          },
-          "color": {
-            "type": "string",
-            "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
-            "example": "#ffffff"
-          },
-          "width": {
-            "type": "number",
-            "description": "Clamped to 0.05…0.6."
-          },
-          "height": {
-            "type": "number",
-            "description": "Clamped to 0.05…0.8."
-          },
-          "gap": {
-            "type": "number",
-            "description": "Clamped to 0.1…1.2."
-          },
-          "x": {
-            "type": "number",
-            "description": "Clamped to −0.6…0.6."
-          },
-          "y": {
-            "type": "number",
-            "description": "Clamped to −0.7…0.6."
-          },
-          "tilt": {
-            "type": "number",
-            "description": "Clamped to −60…60."
-          },
-          "turn": {
-            "type": "number",
-            "description": "Clamped to −0.6…0.6."
-          }
-        },
-        "required": [
-          "style"
-        ]
-      },
-      "MascotPersonality": {
-        "type": "object",
-        "properties": {
-          "bounce": {
-            "type": "number",
-            "description": "How springy and wobbly the body is, 0…1.",
-            "example": 0.6
-          },
-          "energy": {
-            "type": "number",
-            "description": "How much it moves on its own when idle, 0…1.",
-            "example": 0.5
-          }
-        }
-      },
-      "MascotSpecInput": {
-        "type": "object",
-        "properties": {
-          "format": {
-            "type": "string",
-            "enum": [
-              "wixzel.mascot"
-            ]
-          },
-          "version": {
-            "type": "number",
-            "enum": [
-              1
-            ]
-          },
-          "name": {
-            "type": "string",
-            "maxLength": 200
-          },
-          "color": {
-            "type": "string",
-            "pattern": "^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$",
-            "description": "The body’s fill.",
-            "example": "#1388ff"
-          },
-          "shape": {
-            "$ref": "#/components/schemas/MascotShape"
-          },
-          "eyes": {
-            "$ref": "#/components/schemas/MascotEyesInput"
-          },
-          "mouth": {
-            "description": "Ignored. Every mascot has a smile, placed from the eyes.",
-            "deprecated": true
-          },
-          "personality": {
-            "$ref": "#/components/schemas/MascotPersonality"
-          }
-        },
-        "required": [
-          "shape",
-          "eyes"
-        ],
-        "description": "A mascot to draw. Unknown fields are dropped and numbers outside their range are clamped, so what is stored is always drawable; the response shows the spec as saved."
-      },
-      "MascotAgentInput": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 100,
-            "description": "What it calls itself. Defaults to the mascot’s name."
-          },
-          "opening_message": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 1000
-          },
-          "persona": {
-            "type": "string",
-            "maxLength": 1000,
-            "description": "A line or two on how it comes across."
-          },
-          "language": {
-            "type": "string",
-            "maxLength": 10,
-            "example": "en"
-          }
-        }
-      },
-      "MascotKnowledgeInput": {
-        "type": "object",
-        "properties": {
-          "business_name": {
-            "type": "string",
-            "maxLength": 200
-          },
-          "basic_info": {
-            "type": "string",
-            "maxLength": 20000,
-            "description": "What the business is, does, where and when."
-          },
-          "faqs": {
-            "type": "array",
-            "items": {
-              "type": "object",
-              "properties": {
-                "question": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 1000
-                },
-                "answer": {
-                  "type": "string",
-                  "minLength": 1,
-                  "maxLength": 5000
-                }
-              },
-              "required": [
-                "question",
-                "answer"
-              ]
-            },
-            "maxItems": 200
-          },
-          "other_info": {
-            "type": "string",
-            "maxLength": 20000
-          }
-        }
-      },
-      "CreateMascot": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 40,
-            "description": "Defaults to the spec’s own `name`.",
-            "example": "Pebble"
-          },
-          "spec": {
-            "$ref": "#/components/schemas/MascotSpecInput"
-          },
-          "role": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 120,
-            "description": "`receptionist`, `support`, `sales`, `guide`, or your own words. Shapes what the agent does.",
-            "example": "receptionist"
-          },
-          "welcome_message": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 300
-          },
-          "agent_id": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{24}$",
-            "description": "Talk through an agent you already have. Without it, a new agent and knowledge base are made for the mascot (needs `agents:write` and `knowledge_bases:write`).",
-            "example": "6a96a3ead6e886d42462dd3e"
-          },
-          "agent": {
-            "$ref": "#/components/schemas/MascotAgentInput"
-          },
-          "knowledge": {
-            "$ref": "#/components/schemas/MascotKnowledgeInput"
-          }
-        },
-        "required": [
-          "spec"
-        ]
-      },
-      "GenerateMascot": {
-        "type": "object",
-        "properties": {
-          "description": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 1000,
-            "description": "What the mascot should feel like: the brand, its tone, a colour.",
-            "example": "A calm, friendly receptionist for a dental clinic in Kochi. Teal."
-          },
-          "website_url": {
-            "type": "string",
-            "maxLength": 2048,
-            "format": "uri",
-            "description": "A website to take the brand’s name, colour and tone from. Read once, not stored.",
-            "example": "https://example.com"
-          },
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 40,
-            "description": "Overrides the name the generator picks."
-          },
-          "role": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 120,
-            "description": "`receptionist`, `support`, `sales`, `guide`, or your own words. Shapes what the agent does.",
-            "example": "receptionist"
-          },
-          "agent_id": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{24}$",
-            "description": "An agent of yours to talk for the mascot. It keeps its own knowledge base; the website only sets the look, unless `refresh_knowledge` is true. If the agent has no knowledge base, one is made from the website. Omit to get a new agent with a knowledge base made from the website.",
-            "example": "6a96a3ead6e886d42462dd3e"
-          },
-          "refresh_knowledge": {
-            "type": "boolean",
-            "description": "With `agent_id` and `website_url`: rewrite that agent’s knowledge base from the website. This also changes what the agent says on phone calls."
-          }
-        },
-        "description": "Send a `website_url` (its colour, name and content become the mascot’s look and knowledge), a `description`, or both, with the `role` it plays. Send neither for a random look. The answer comes back at once with `status: building`; poll the mascot until it is `ready`."
-      },
-      "UpdateMascotSharing": {
-        "type": "object",
-        "properties": {
-          "link": {
-            "type": "boolean"
-          },
-          "embed": {
-            "type": "boolean"
-          },
-          "embed_origins": {
-            "type": "array",
-            "items": {
-              "type": "string",
-              "maxLength": 200,
-              "format": "uri"
-            },
-            "maxItems": 20,
-            "description": "Replaces the list. Each is reduced to its origin (scheme, host and port)."
-          },
-          "max_call_seconds": {
-            "type": "integer",
-            "minimum": 30,
-            "maximum": 1800
-          },
-          "daily_minutes": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 1440
-          },
-          "calls_per_visitor_daily": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 100
-          },
-          "max_concurrent_calls": {
-            "type": "integer",
-            "minimum": 1,
-            "maximum": 20
-          }
-        },
-        "description": "Public link and embed settings. Turning either on lets strangers call it on your credit, so this also needs `calls:write`."
-      },
-      "UpdateMascot": {
-        "type": "object",
-        "properties": {
-          "name": {
-            "type": "string",
-            "minLength": 1,
-            "maxLength": 40
-          },
-          "role": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "minLength": 1,
-            "maxLength": 120,
-            "description": "`receptionist`, `support`, `sales`, `guide`, or your own words. Shapes what the agent does.",
-            "example": "receptionist"
-          },
-          "welcome_message": {
-            "type": [
-              "string",
-              "null"
-            ],
-            "maxLength": 300,
-            "description": "What its speech bubble says before a call. Null or empty uses the agent’s opening line."
-          },
-          "spec": {
-            "allOf": [
-              {
-                "$ref": "#/components/schemas/MascotSpecInput"
-              },
-              {
-                "description": "Replaces the whole spec. Send the full spec you want, not just the changed fields."
-              }
-            ]
-          },
-          "agent_id": {
-            "type": "string",
-            "pattern": "^[0-9a-f]{24}$",
-            "description": "Talk through this agent instead. The agent the mascot made is kept, not deleted.",
-            "example": "6a96a3ead6e886d42462dd3e"
-          },
-          "sharing": {
-            "$ref": "#/components/schemas/UpdateMascotSharing"
-          }
-        }
-      },
       "CampaignList": {
         "type": "object",
         "properties": {
@@ -4990,6 +5317,183 @@
             "example": "6a96a3ead6e886d42462dd3e"
           }
         }
+      },
+      "Caller": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "object": {
+            "type": "string",
+            "enum": [
+              "caller"
+            ]
+          },
+          "agent_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "web",
+              "app",
+              "phone"
+            ]
+          },
+          "name": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "email": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "phone": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verified_by": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "google",
+              "app",
+              "form"
+            ],
+            "description": "How the name and contact were learned: a Google sign-in, the Wixzel account the caller was signed in to in the app, or a form the caller filled in (not checked). Null when the caller gave none."
+          },
+          "location": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CallerLocation"
+              },
+              {
+                "description": "Where they last called from."
+              }
+            ]
+          },
+          "platform": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/CallerPlatform"
+              },
+              {
+                "description": "What they last called on."
+              }
+            ]
+          },
+          "page_url": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "call_count": {
+            "type": "integer"
+          },
+          "blocked": {
+            "type": "boolean",
+            "description": "A blocked caller cannot call this agent again: not from its share link, its website widget, the app, or by phone."
+          },
+          "blocked_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          },
+          "first_seen_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          },
+          "last_seen_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "agent_id",
+          "kind",
+          "name",
+          "email",
+          "phone",
+          "verified_by",
+          "location",
+          "platform",
+          "page_url",
+          "call_count",
+          "blocked",
+          "blocked_at",
+          "first_seen_at",
+          "last_seen_at"
+        ]
+      },
+      "CallerList": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "enum": [
+              "list"
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Caller"
+            }
+          },
+          "has_more": {
+            "type": "boolean",
+            "description": "True when more records exist after this page."
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as starting_after to fetch the next page."
+          }
+        },
+        "required": [
+          "object",
+          "data",
+          "has_more",
+          "next_cursor"
+        ]
+      },
+      "UpdateCaller": {
+        "type": "object",
+        "properties": {
+          "blocked": {
+            "type": "boolean",
+            "description": "Block or unblock this caller for its agent."
+          }
+        },
+        "required": [
+          "blocked"
+        ]
       },
       "CreateCall": {
         "type": "object",
@@ -5372,7 +5876,8 @@
               "telephony",
               "platform_fee",
               "platform_api",
-              "voice_clone"
+              "voice_clone",
+              "whatsapp"
             ]
           },
           "provider": {
@@ -5495,7 +6000,8 @@
                     "telephony",
                     "platform_fee",
                     "platform_api",
-                    "voice_clone"
+                    "voice_clone",
+                    "whatsapp"
                   ]
                 },
                 "provider": {
@@ -5804,8 +6310,8 @@
                 "tools:write",
                 "voices:read",
                 "voices:write",
-                "mascots:read",
-                "mascots:write",
+                "whatsapp:read",
+                "whatsapp:write",
                 "webhooks:read",
                 "webhooks:write",
                 "api_keys:read",
@@ -5953,8 +6459,8 @@
                 "tools:write",
                 "voices:read",
                 "voices:write",
-                "mascots:read",
-                "mascots:write",
+                "whatsapp:read",
+                "whatsapp:write",
                 "webhooks:read",
                 "webhooks:write",
                 "api_keys:read",
@@ -6344,6 +6850,1151 @@
             "type": "array",
             "items": {
               "$ref": "#/components/schemas/WebhookDelivery"
+            }
+          },
+          "has_more": {
+            "type": "boolean",
+            "description": "True when more records exist after this page."
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as starting_after to fetch the next page."
+          }
+        },
+        "required": [
+          "object",
+          "data",
+          "has_more",
+          "next_cursor"
+        ]
+      },
+      "WhatsAppAccountSettings": {
+        "type": "object",
+        "properties": {
+          "messaging_enabled": {
+            "type": "boolean",
+            "description": "Whether the agent answers messages. Off keeps the number connected for sending only."
+          },
+          "voice_note_replies": {
+            "type": "boolean",
+            "description": "Answer a voice note with a voice note in the agent’s voice, on engines that can (classic and sarvam). Otherwise replies are text."
+          },
+          "typing_indicator": {
+            "type": "boolean",
+            "description": "Mark messages read and show “typing…” while the agent works."
+          },
+          "inactivity_minutes": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 1440,
+            "description": "A conversation with no message for this long closes; the next message starts a new one.",
+            "example": 15
+          },
+          "offline_reply": {
+            "type": "string",
+            "maxLength": 1000,
+            "description": "Sent instead of an AI reply when your balance is too low to answer. Empty sends nothing."
+          },
+          "human_pause_minutes": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 1440,
+            "description": "On a number shared with the WhatsApp Business app: after a person replies from the app, the agent waits this long."
+          }
+        },
+        "required": [
+          "messaging_enabled",
+          "voice_note_replies",
+          "typing_indicator",
+          "inactivity_minutes",
+          "offline_reply",
+          "human_pause_minutes"
+        ]
+      },
+      "WhatsAppAccount": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "object": {
+            "type": "string",
+            "enum": [
+              "whatsapp_account"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "display_phone_number": {
+            "type": "string",
+            "example": "+91 98765 43210"
+          },
+          "verified_name": {
+            "type": "string",
+            "description": "The business name WhatsApp shows."
+          },
+          "phone_number_id": {
+            "type": "string",
+            "description": "Meta’s id for the number."
+          },
+          "waba_id": {
+            "type": "string",
+            "description": "Meta’s id for the WhatsApp Business Account the number belongs to."
+          },
+          "quality_rating": {
+            "type": "string",
+            "description": "GREEN, YELLOW, RED or UNKNOWN, as Meta rates the number.",
+            "example": "GREEN"
+          },
+          "messaging_limit_tier": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "How many people the number may start conversations with per day.",
+            "example": "TIER_1K"
+          },
+          "connection": {
+            "type": "string",
+            "enum": [
+              "embedded_signup",
+              "manual"
+            ],
+            "description": "`embedded_signup` when connected in the console with Meta’s sign-up; `manual` when connected with your own Meta app’s token."
+          },
+          "coexistence": {
+            "type": "boolean",
+            "description": "The number also stays on the WhatsApp Business app."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "connected",
+              "error",
+              "disconnected"
+            ]
+          },
+          "last_error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "webhook": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "ok",
+                  "error"
+                ],
+                "description": "`ok` once a webhook from Meta has arrived for this number."
+              },
+              "last_received_at": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "date-time",
+                "description": "ISO 8601, always UTC.",
+                "example": "2026-09-01T12:00:00.000Z"
+              },
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "description": "Where Meta sends this number’s webhooks. For a manual account, set it in your Meta app."
+              }
+            },
+            "required": [
+              "status",
+              "last_received_at",
+              "url"
+            ]
+          },
+          "inbound_agent_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "The agent that answers this number’s chats. With none, messages are stored and not answered.",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/WhatsAppAccountSettings"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "name",
+          "display_phone_number",
+          "verified_name",
+          "phone_number_id",
+          "waba_id",
+          "quality_rating",
+          "messaging_limit_tier",
+          "connection",
+          "coexistence",
+          "status",
+          "last_error",
+          "webhook",
+          "inbound_agent_id",
+          "settings",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "WhatsAppAccountList": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "enum": [
+              "list"
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WhatsAppAccount"
+            }
+          },
+          "has_more": {
+            "type": "boolean",
+            "description": "True when more records exist after this page."
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as starting_after to fetch the next page."
+          }
+        },
+        "required": [
+          "object",
+          "data",
+          "has_more",
+          "next_cursor"
+        ]
+      },
+      "CreatedWhatsAppAccount": {
+        "allOf": [
+          {
+            "$ref": "#/components/schemas/WhatsAppAccount"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "verify_token": {
+                "type": "string",
+                "description": "Shown once. Enter it with `webhook.url` in your Meta app’s WhatsApp webhook settings, and subscribe to the `messages` field. Empty when the number is in Wixzel Voice’s own Meta app, whose webhook is already set."
+              }
+            },
+            "required": [
+              "verify_token"
+            ]
+          }
+        ]
+      },
+      "CreateWhatsAppAccount": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "access_token": {
+            "type": "string",
+            "minLength": 20,
+            "maxLength": 1000,
+            "description": "A permanent access token from your Meta app (a system user token) with whatsapp_business_messaging and whatsapp_business_management."
+          },
+          "phone_number_id": {
+            "type": "string",
+            "pattern": "^\\d{5,30}$"
+          },
+          "waba_id": {
+            "type": "string",
+            "pattern": "^\\d{5,30}$"
+          },
+          "app_secret": {
+            "type": "string",
+            "minLength": 16,
+            "maxLength": 200,
+            "description": "Your Meta app’s secret, from App settings > Basic. Used only to check that webhooks really come from Meta."
+          },
+          "inbound_agent_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          }
+        },
+        "required": [
+          "access_token",
+          "phone_number_id",
+          "waba_id",
+          "app_secret"
+        ]
+      },
+      "UpdateWhatsAppAccount": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "inbound_agent_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "settings": {
+            "$ref": "#/components/schemas/WhatsAppAccountSettings"
+          }
+        }
+      },
+      "WhatsAppTemplate": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "object": {
+            "type": "string",
+            "enum": [
+              "whatsapp_template"
+            ]
+          },
+          "account_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "name": {
+            "type": "string"
+          },
+          "language": {
+            "type": "string",
+            "example": "en_US"
+          },
+          "category": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "MARKETING, UTILITY or AUTHENTICATION.",
+            "example": "UTILITY"
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "example": "APPROVED"
+          },
+          "body": {
+            "type": "string",
+            "example": "Hi {{1}}, your appointment is on {{2}} at {{3}}."
+          },
+          "parameter_count": {
+            "type": "integer",
+            "description": "How many values the body takes, in order."
+          },
+          "parameter_names": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The names of the values, for templates with named parameters."
+          },
+          "header_format": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "synced_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "account_id",
+          "name",
+          "language",
+          "category",
+          "status",
+          "body",
+          "parameter_count",
+          "parameter_names",
+          "header_format",
+          "synced_at"
+        ]
+      },
+      "WhatsAppTemplateList": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "enum": [
+              "list"
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WhatsAppTemplate"
+            }
+          },
+          "has_more": {
+            "type": "boolean",
+            "description": "True when more records exist after this page."
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as starting_after to fetch the next page."
+          }
+        },
+        "required": [
+          "object",
+          "data",
+          "has_more",
+          "next_cursor"
+        ]
+      },
+      "SyncWhatsAppTemplates": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          }
+        },
+        "required": [
+          "account_id"
+        ]
+      },
+      "CreateWhatsAppTemplate": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "name": {
+            "type": "string",
+            "pattern": "^[a-z0-9_]{1,512}$",
+            "description": "Lowercase letters, digits and underscores.",
+            "example": "visit_reminder"
+          },
+          "language": {
+            "type": "string",
+            "pattern": "^[a-z]{2,3}(_[A-Z]{2})?$",
+            "default": "en_US",
+            "description": "A WhatsApp language code, e.g. en_US, en, hi, ml.",
+            "example": "en_US"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "UTILITY",
+              "MARKETING"
+            ],
+            "description": "UTILITY for confirmations, reminders and updates; MARKETING for offers. Meta may re-categorise it."
+          },
+          "header": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "An optional bold first line, plain text, no placeholders."
+          },
+          "body": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 1024,
+            "description": "The message. Values go in as {{1}}, {{2}}, … in order.",
+            "example": "Hi {{1}}, a reminder of your visit on {{2}}."
+          },
+          "examples": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 200
+            },
+            "maxItems": 20,
+            "default": [],
+            "description": "One sample value per placeholder, in order. Meta needs them to review the template.",
+            "example": [
+              "Asha",
+              "Thursday at 4 pm"
+            ]
+          },
+          "footer": {
+            "type": "string",
+            "maxLength": 60,
+            "description": "An optional small grey last line."
+          }
+        },
+        "required": [
+          "account_id",
+          "name",
+          "category",
+          "body"
+        ]
+      },
+      "WhatsAppMessage": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "object": {
+            "type": "string",
+            "enum": [
+              "whatsapp_message"
+            ]
+          },
+          "account_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "conversation_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "wamid": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Meta’s message id."
+          },
+          "direction": {
+            "type": "string",
+            "enum": [
+              "in",
+              "out"
+            ]
+          },
+          "type": {
+            "type": "string",
+            "example": "text"
+          },
+          "text": {
+            "type": "string"
+          },
+          "transcript": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "A voice note’s transcript, or the option a person tapped."
+          },
+          "origin": {
+            "type": "string",
+            "enum": [
+              "contact",
+              "chat",
+              "agent_tool",
+              "api",
+              "scheduled",
+              "system",
+              "business_app"
+            ],
+            "description": "Who sent it: the person, the agent in a chat, an agent’s tool, the API, the scheduler, Wixzel Voice, or a person on the WhatsApp Business app."
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "received",
+              "accepted",
+              "sent",
+              "delivered",
+              "read",
+              "failed"
+            ]
+          },
+          "error": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "code": {
+                "type": [
+                  "number",
+                  "null"
+                ]
+              },
+              "message": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "code",
+              "message"
+            ]
+          },
+          "template": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "language": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "category": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "name",
+              "language",
+              "category"
+            ]
+          },
+          "pricing": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "category": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "billable": {
+                "type": [
+                  "boolean",
+                  "null"
+                ]
+              },
+              "type": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "category",
+              "billable",
+              "type"
+            ],
+            "description": "What Meta reported charging for this message, once delivered."
+          },
+          "meta_cost_micros": {
+            "type": "integer",
+            "description": "Meta’s list rate for this message, as an estimate. Meta bills it to the payment method in WhatsApp Manager.",
+            "example": 194000
+          },
+          "charged_micros": {
+            "type": "integer",
+            "description": "What was taken from your Wixzel Voice balance for this message.",
+            "example": 194000
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "account_id",
+          "conversation_id",
+          "wamid",
+          "direction",
+          "type",
+          "text",
+          "transcript",
+          "origin",
+          "status",
+          "error",
+          "template",
+          "pricing",
+          "meta_cost_micros",
+          "charged_micros",
+          "created_at"
+        ]
+      },
+      "ScheduledWhatsAppMessage": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "object": {
+            "type": "string",
+            "enum": [
+              "whatsapp_scheduled_message"
+            ]
+          },
+          "account_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "to": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string",
+            "enum": [
+              "reminder",
+              "follow_up",
+              "booking_confirmation",
+              "api"
+            ]
+          },
+          "send_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "sending",
+              "sent",
+              "failed",
+              "canceled"
+            ]
+          },
+          "attempts": {
+            "type": "integer"
+          },
+          "last_error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "text": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "template": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              },
+              "language": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "parameters": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "name",
+              "language",
+              "parameters"
+            ]
+          },
+          "knowledge_file_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "message_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "account_id",
+          "to",
+          "purpose",
+          "send_at",
+          "status",
+          "attempts",
+          "last_error",
+          "text",
+          "template",
+          "knowledge_file_id",
+          "message_id",
+          "created_at"
+        ]
+      },
+      "WhatsAppSendResult": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "enum": [
+              "whatsapp_send"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "sent",
+              "scheduled"
+            ]
+          },
+          "message": {
+            "$ref": "#/components/schemas/WhatsAppMessage"
+          },
+          "scheduled_message": {
+            "$ref": "#/components/schemas/ScheduledWhatsAppMessage"
+          }
+        },
+        "required": [
+          "object",
+          "status",
+          "message",
+          "scheduled_message"
+        ]
+      },
+      "WhatsAppTemplateSend": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "language": {
+            "type": "string",
+            "maxLength": 20,
+            "description": "The template’s language code exactly as in WhatsApp Manager. Optional when the template exists in one language."
+          },
+          "parameters": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "maxLength": 1024
+            },
+            "maxItems": 30,
+            "description": "Values for the body placeholders, in order."
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "SendWhatsAppMessage": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "to": {
+            "type": "string",
+            "pattern": "^\\+?\\d{8,15}$",
+            "example": "+14155550100"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 4096,
+            "description": "Free text. Only inside the 24-hour window."
+          },
+          "template": {
+            "$ref": "#/components/schemas/WhatsAppTemplateSend"
+          },
+          "knowledge_file_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "A knowledge-base file to send, uploaded with its original kept. Only inside the 24-hour window.",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "caption": {
+            "type": "string",
+            "maxLength": 1024
+          },
+          "send_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Send later instead of now, up to 30 days ahead.",
+            "example": "2026-09-01T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "account_id",
+          "to"
+        ]
+      },
+      "WhatsAppConversation": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "object": {
+            "type": "string",
+            "enum": [
+              "whatsapp_conversation"
+            ]
+          },
+          "account_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "agent_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "contact": {
+            "type": "object",
+            "properties": {
+              "wa_id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "lead_id": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "pattern": "^[0-9a-f]{24}$",
+                "example": "6a96a3ead6e886d42462dd3e"
+              },
+              "opted_out": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "wa_id",
+              "name",
+              "lead_id",
+              "opted_out"
+            ]
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "open",
+              "closed"
+            ]
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          },
+          "last_message_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          },
+          "closed_reason": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "message_count": {
+            "type": "integer"
+          },
+          "charged_micros": {
+            "type": "integer",
+            "description": "Micro-USD. 1_000_000 = $1.00.",
+            "example": 194000
+          },
+          "meta_cost_micros": {
+            "type": "integer",
+            "description": "Micro-USD. 1_000_000 = $1.00.",
+            "example": 194000
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/WhatsAppMessage"
+                },
+                {
+                  "type": "object"
+                }
+              ]
+            },
+            "description": "Returned when you get one conversation: up to its last 200 messages, oldest first."
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "account_id",
+          "agent_id",
+          "contact",
+          "status",
+          "started_at",
+          "last_message_at",
+          "closed_reason",
+          "message_count",
+          "charged_micros",
+          "meta_cost_micros"
+        ]
+      },
+      "WhatsAppConversationList": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "enum": [
+              "list"
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/WhatsAppConversation"
+            }
+          },
+          "has_more": {
+            "type": "boolean",
+            "description": "True when more records exist after this page."
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as starting_after to fetch the next page."
+          }
+        },
+        "required": [
+          "object",
+          "data",
+          "has_more",
+          "next_cursor"
+        ]
+      },
+      "ScheduledWhatsAppMessageList": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "enum": [
+              "list"
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "allOf": [
+                {
+                  "$ref": "#/components/schemas/ScheduledWhatsAppMessage"
+                },
+                {
+                  "type": "object"
+                }
+              ]
             }
           },
           "has_more": {
@@ -6844,6 +8495,413 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/Call"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agents/generate": {
+      "post": {
+        "tags": [
+          "Agents"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Generate an agent",
+        "description": "Makes an agent from a `website_url` (its pages become the agent's knowledge base, its colour and tone the mascot), a `description`, or both, and the `role` it plays. Answers at once with the agent, whose `mascot.status` is `building`; it can already talk, with a generic prompt. Poll `GET /v1/agents/{id}` until the mascot is `ready` (its name, prompt, opening line, language and knowledge base are written then) or `failed` (the agent stays as it was, with the default mascot), usually under a minute. Not charged. One build at a time per account, and builds from a website or description are limited (5, then one a minute). Requires `agents:write` and `knowledge_bases:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateAgent"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "The new agent, its mascot building",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Agent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A build is already running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Generation is not configured on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agents/{id}/mascot": {
+      "patch": {
+        "tags": [
+          "Agents"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Update an agent's mascot",
+        "description": "Replace its look with an edited spec (normalised like a new one), change its speech bubble, or change `sharing`. Turning on the share link or the website widget lets anyone talk to the agent on your credit, within the caps in `sharing`, so `sharing` also needs `calls:write`. Requires `agents:write`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateAgentMascot"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The agent, with its updated mascot",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Agent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The mascot is being built",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agents/{id}/mascot/generate": {
+      "post": {
+        "tags": [
+          "Agents"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Generate a new mascot look",
+        "description": "A new look for the agent's mascot from a `website_url`, a `description`, or both; send neither for a random one. The agent's prompt never changes. Its knowledge base is rewritten from the website only with `refresh_knowledge`, and one is made from the website only if it has none. Answers at once with `mascot.status: building`; poll the agent. The share link and widget keep working meanwhile, with the old look. Same limits as generating an agent. Requires `agents:write`, and `knowledge_bases:write` when a knowledge base is made or rewritten.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/GenerateAgentMascot"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "The agent, its mascot building",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Agent"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "A build is already running",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Generation is not configured on this server",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/agents/{id}/mascot/rotate-public-id": {
+      "post": {
+        "tags": [
+          "Agents"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Change a mascot's share id",
+        "description": "Gives the agent's mascot a new `public_id`. Its old share link and embed code stop working at once. Requires `agents:write` and `calls:write`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The agent, its mascot with a new id",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Agent"
                 }
               }
             }
@@ -11997,734 +14055,6 @@
         }
       }
     },
-    "/v1/mascots": {
-      "get": {
-        "tags": [
-          "Mascots"
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "List mascots",
-        "description": "Your mascots, newest first. Cursor-paginated. Requires `mascots:read`.",
-        "parameters": [
-          {
-            "schema": {
-              "type": "integer",
-              "minimum": 1,
-              "maximum": 100,
-              "default": 20,
-              "description": "How many records to return."
-            },
-            "required": false,
-            "name": "limit",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 512,
-              "description": "Return records after this cursor."
-            },
-            "required": false,
-            "name": "starting_after",
-            "in": "query"
-          },
-          {
-            "schema": {
-              "type": "string",
-              "minLength": 1,
-              "maxLength": 512,
-              "description": "Return records before this cursor."
-            },
-            "required": false,
-            "name": "ending_before",
-            "in": "query"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "A page of mascots",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/MascotList"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid API key",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Key lacks the required scope",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. Retry after the interval in `Retry-After`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      },
-      "post": {
-        "tags": [
-          "Mascots"
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "Save a mascot",
-        "description": "Saves a mascot from a spec you wrote or edited, such as a preset you customised. The spec is normalised before it is stored: unknown fields are dropped and out-of-range numbers clamped, and the response shows it as saved. A new agent and knowledge base are made for it (from `role`, `agent` and `knowledge`) unless you pass `agent_id`; that needs `agents:write` and `knowledge_bases:write` too. Not charged. Requires `mascots:write`.",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CreateMascot"
-              }
-            }
-          }
-        },
-        "responses": {
-          "201": {
-            "description": "The saved mascot",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Mascot"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid API key",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Key lacks the required scope",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The account already has its maximum number of mascots",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. Retry after the interval in `Retry-After`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/mascots/generate": {
-      "post": {
-        "tags": [
-          "Mascots"
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "Generate a mascot",
-        "description": "Builds a mascot on the server: give a `website_url` (its colour, name and pages become the look and the knowledge base), a `description`, or both, and the `role` it plays; give neither for a random look. Answers at once with `status: building`; poll `GET /v1/mascots/{id}` until it is `ready` (or `failed`, with `error`), usually under a minute. A new agent and knowledge base are made for it, unless you pass `agent_id` to use one of your agents (see `refresh_knowledge`). Not charged. One build at a time per account, and builds from a website or description are limited (5, then one a minute). Requires `mascots:write`, `agents:write` and `knowledge_bases:write`.",
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/GenerateMascot"
-              }
-            }
-          }
-        },
-        "responses": {
-          "202": {
-            "description": "The mascot, building",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Mascot"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid API key",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Key lacks the required scope",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "The account already has its maximum number of mascots",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. Retry after the interval in `Retry-After`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "503": {
-            "description": "Generation is not configured on this server",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/mascots/{id}": {
-      "get": {
-        "tags": [
-          "Mascots"
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "Retrieve a mascot",
-        "description": "Requires `mascots:read`.",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{24}$",
-              "example": "6a96a3ead6e886d42462dd3e"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The mascot",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Mascot"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid API key",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Key lacks the required scope",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such record",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. Retry after the interval in `Retry-After`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      },
-      "patch": {
-        "tags": [
-          "Mascots"
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "Update a mascot",
-        "description": "Rename it, change its role, replace its spec with an edited one (normalised like a new one), point it at another agent, or change `sharing`. Turning on the share link or embed lets anyone call it on your credit, within the caps in `sharing`, so `sharing` also needs `calls:write`. Requires `mascots:write`.",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{24}$",
-              "example": "6a96a3ead6e886d42462dd3e"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "requestBody": {
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/UpdateMascot"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "The updated mascot",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Mascot"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid API key",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Key lacks the required scope",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such record",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. Retry after the interval in `Retry-After`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      },
-      "delete": {
-        "tags": [
-          "Mascots"
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "Delete a mascot",
-        "description": "Also deletes the agent and knowledge base it made, unless a phone number or an unfinished campaign uses the agent, or another agent reads the knowledge base. An agent you linked yourself is never deleted. Requires `mascots:write`.",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{24}$",
-              "example": "6a96a3ead6e886d42462dd3e"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "204": {
-            "description": "Deleted"
-          },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid API key",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Key lacks the required scope",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such record",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. Retry after the interval in `Retry-After`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/mascots/{id}/agent": {
-      "post": {
-        "tags": [
-          "Mascots"
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "Give a mascot an agent",
-        "description": "Makes an agent and knowledge base for a mascot that has none (mascots made before they could talk). Requires `mascots:write`, `agents:write` and `knowledge_bases:write`.",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{24}$",
-              "example": "6a96a3ead6e886d42462dd3e"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "The mascot, with its agent",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Mascot"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid API key",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Key lacks the required scope",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such record",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "409": {
-            "description": "It already has an agent",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. Retry after the interval in `Retry-After`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
-    "/v1/mascots/{id}/rotate-public-id": {
-      "post": {
-        "tags": [
-          "Mascots"
-        ],
-        "security": [
-          {
-            "bearerAuth": []
-          }
-        ],
-        "summary": "Change a mascot's share id",
-        "description": "Gives it a new `public_id`. Its old share link and embed code stop working at once. Requires `mascots:write` and `calls:write`.",
-        "parameters": [
-          {
-            "schema": {
-              "type": "string",
-              "pattern": "^[0-9a-f]{24}$",
-              "example": "6a96a3ead6e886d42462dd3e"
-            },
-            "required": true,
-            "name": "id",
-            "in": "path"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "The mascot, with its new id",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Mascot"
-                }
-              }
-            }
-          },
-          "400": {
-            "description": "Invalid request",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "401": {
-            "description": "Missing or invalid API key",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "403": {
-            "description": "Key lacks the required scope",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "404": {
-            "description": "No such record",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          },
-          "429": {
-            "description": "Rate limited. Retry after the interval in `Retry-After`.",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/Error"
-                }
-              }
-            }
-          }
-        }
-      }
-    },
     "/v1/campaigns": {
       "get": {
         "tags": [
@@ -13500,6 +14830,314 @@
         }
       }
     },
+    "/v1/callers": {
+      "get": {
+        "tags": [
+          "Callers"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List callers",
+        "description": "Who has called your agents, newest first, one per person per agent: by Google sign-in, app account, phone number or browser. Filter by `agent_id`, or `blocked=true` for an agent's blocklist. Cursor-paginated. Requires `calls:read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "description": "How many records to return."
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "description": "Return records after this cursor."
+            },
+            "required": false,
+            "name": "starting_after",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "description": "Return records before this cursor."
+            },
+            "required": false,
+            "name": "ending_before",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": false,
+            "name": "agent_id",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "true",
+                "false"
+              ],
+              "description": "`true` for the blocklist."
+            },
+            "required": false,
+            "name": "blocked",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of callers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CallerList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/callers/{id}": {
+      "get": {
+        "tags": [
+          "Callers"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Retrieve a caller",
+        "description": "Their latest location and platform, and how many calls they made. Their calls: `GET /v1/calls?caller_id=`. Requires `calls:read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The caller",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Caller"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "Callers"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Block or unblock a caller",
+        "description": "A blocked caller cannot call that agent again: not from its share link, its website widget, the app, or by phone. They are told only that they cannot call. Requires `calls:write`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateCaller"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The caller",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Caller"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/calls": {
       "post": {
         "tags": [
@@ -13774,6 +15412,81 @@
             },
             "required": false,
             "name": "phone_number",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "description": "Only this caller's calls.",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": false,
+            "name": "caller_id",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "description": "Case-insensitive text matched against the caller's name, email and phone, the numbers on either end, the approximate place (city, region, country), and the browser, operating system and device."
+            },
+            "required": false,
+            "name": "search",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 64,
+              "description": "Where the call came from, comma-separated: `share_link` (the agent's share page), `website` (the website widget), `app` (the Wixzel Voice app) or `phone`."
+            },
+            "required": false,
+            "name": "source",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 100,
+              "description": "Matched against the caller's approximate city, region and country."
+            },
+            "required": false,
+            "name": "location",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "mobile",
+                "tablet",
+                "desktop"
+              ],
+              "description": "The caller's device type, for web and app calls."
+            },
+            "required": false,
+            "name": "device",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 60,
+              "description": "Matched against the caller's browser and operating system, such as `Chrome` or `Android`."
+            },
+            "required": false,
+            "name": "platform",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "description": "Matched against the email the caller gave or signed in with."
+            },
+            "required": false,
+            "name": "email",
             "in": "query"
           }
         ],
@@ -14267,7 +15980,8 @@
                 "telephony",
                 "platform_fee",
                 "platform_api",
-                "voice_clone"
+                "voice_clone",
+                "whatsapp"
               ]
             },
             "required": false,
@@ -15098,7 +16812,8 @@
                                     "telephony",
                                     "platform_fee",
                                     "platform_api",
-                                    "voice_clone"
+                                    "voice_clone",
+                                    "whatsapp"
                                   ]
                                 },
                                 "model": {
@@ -15771,6 +17486,1456 @@
           },
           "403": {
             "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/whatsapp/accounts": {
+      "get": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List WhatsApp numbers",
+        "description": "The WhatsApp business numbers connected to this account. Cursor-paginated. Requires `whatsapp:read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "description": "How many records to return."
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "description": "Return records after this cursor."
+            },
+            "required": false,
+            "name": "starting_after",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "description": "Return records before this cursor."
+            },
+            "required": false,
+            "name": "ending_before",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of WhatsApp numbers",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppAccountList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Connect a WhatsApp number",
+        "description": "Connect a number with a token from your own Meta app (WhatsApp > API Setup): its phone number id, its WhatsApp Business Account id, a permanent access token and the app secret. The number is checked with Meta, and your app is subscribed to its webhooks.\n\nThe response carries `webhook.url` and a `verify_token`, shown once: enter both in your Meta app under WhatsApp > Configuration and subscribe to the `messages` field. Set `inbound_agent_id` to have an agent answer the number.\n\nIn the console, Connect WhatsApp opens Meta’s own sign-up instead, with no app of your own needed. Connecting a number you already connected updates it (200). Requires `whatsapp:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWhatsAppAccount"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The connected number, with its webhook settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedWhatsAppAccount"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The number is connected to another account, or the account limit is reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/whatsapp/accounts/{id}": {
+      "get": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Retrieve a WhatsApp number",
+        "description": "Requires `whatsapp:read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The WhatsApp number",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppAccount"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Update a WhatsApp number",
+        "description": "Change which agent answers it (`inbound_agent_id`, or null for none) and how. Only the fields you send change. Requires `whatsapp:write`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateWhatsAppAccount"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The updated number",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppAccount"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Disconnect a WhatsApp number",
+        "description": "Stops Wixzel Voice using the number: its webhooks are unsubscribed, agents sending from it stop, and the chats, contacts and scheduled messages Wixzel Voice kept for it are deleted. The number itself stays yours in WhatsApp Manager. Requires `whatsapp:write`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Disconnected"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/whatsapp/accounts/{id}/refresh": {
+      "post": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Refresh a WhatsApp number",
+        "description": "Read the number’s name, quality rating and messaging limit from Meta again, and subscribe to its webhooks again. Requires `whatsapp:write`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The number, as Meta reports it now",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppAccount"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/whatsapp/templates": {
+      "get": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List message templates",
+        "description": "A number’s message templates, as last synced from WhatsApp Manager. Templates are written and approved there; only `APPROVED` ones can be sent. Requires `whatsapp:read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "account_id",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 30,
+              "example": "APPROVED"
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The templates",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppTemplateList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Create a message template",
+        "description": "Write a template and submit it to Meta for review. It starts `PENDING`; Meta approves or rejects it, usually within minutes, and the status updates by itself. Only an `APPROVED` template can be sent. Number the body’s values `{{1}}`, `{{2}}`, … and give one example value for each. Requires `whatsapp:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateWhatsAppTemplate"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The template, pending Meta’s review",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppTemplate"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "The number already has a template with this name and language",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/whatsapp/templates/sync": {
+      "post": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Sync message templates",
+        "description": "Copy the number’s templates from WhatsApp Manager now. Status changes also arrive by webhook. Requires `whatsapp:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SyncWhatsAppTemplates"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The templates after the sync",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppTemplateList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/whatsapp/templates/{id}": {
+      "delete": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Delete a message template",
+        "description": "Delete one template, in one language, from WhatsApp Manager and from Wixzel Voice. Agents that name it stop finding it. Requires `whatsapp:write`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Deleted"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/whatsapp/messages": {
+      "post": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Send a WhatsApp message",
+        "description": "Send one message from a connected number: `text`, a knowledge-base file (`knowledge_file_id`), or an approved `template`. Text and files can only be sent within 24 hours of the person’s last message to the number; outside that window, send a template. Set `send_at` to schedule it instead.\n\nA refusal by WhatsApp’s rules is a 400 whose `code` says which: `window_closed`, `opted_out`, `template_not_found`, `template_not_approved`, `template_params`. Each message costs the WhatsApp message fee from credit; Meta bills its own fee for templates to the payment method in WhatsApp Manager. Requires `whatsapp:write` and an `Idempotency-Key` header.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 255,
+              "description": "A unique value per message, e.g. a UUID. A retry with the same key returns the first result."
+            },
+            "required": true,
+            "name": "Idempotency-Key",
+            "in": "header"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SendWhatsAppMessage"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "Sent, or scheduled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppSendResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "The balance is too low for the message fee",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Idempotency-Key reused with a different body",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/whatsapp/conversations": {
+      "get": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List WhatsApp conversations",
+        "description": "Chats agents have had on your numbers, newest first. Cursor-paginated. Requires `whatsapp:read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "description": "How many records to return."
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "description": "Return records after this cursor."
+            },
+            "required": false,
+            "name": "starting_after",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "description": "Return records before this cursor."
+            },
+            "required": false,
+            "name": "ending_before",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": false,
+            "name": "account_id",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": false,
+            "name": "agent_id",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "open",
+                "closed"
+              ]
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of conversations",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppConversationList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/whatsapp/conversations/{id}": {
+      "get": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Retrieve a WhatsApp conversation",
+        "description": "One conversation with its messages, oldest first, and what it cost. Requires `whatsapp:read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The conversation",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WhatsAppConversation"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/whatsapp/scheduled-messages": {
+      "get": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List scheduled WhatsApp messages",
+        "description": "Reminders, follow-ups and scheduled sends, newest first. Cursor-paginated. Requires `whatsapp:read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "description": "How many records to return."
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "description": "Return records after this cursor."
+            },
+            "required": false,
+            "name": "starting_after",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "description": "Return records before this cursor."
+            },
+            "required": false,
+            "name": "ending_before",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": false,
+            "name": "account_id",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "pending",
+                "sending",
+                "sent",
+                "failed",
+                "canceled"
+              ]
+            },
+            "required": false,
+            "name": "status",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of scheduled messages",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ScheduledWhatsAppMessageList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/whatsapp/scheduled-messages/{id}": {
+      "delete": {
+        "tags": [
+          "WhatsApp"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Cancel a scheduled WhatsApp message",
+        "description": "Only a message that has not started sending can be canceled. Requires `whatsapp:write`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Canceled"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Already sent, sending, or canceled",
             "content": {
               "application/json": {
                 "schema": {

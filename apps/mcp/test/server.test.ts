@@ -89,12 +89,16 @@ describe('wixzel-voice-mcp', () => {
         // create_voice_clone charges the one-off cloning fee and sends the
         // recordings to the voice provider. purchase_phone_number buys a number
         // on the user's carrier account, charged to their carrier bill.
-        // generate_mascot spends nothing but reads the website it is given.
+        // generate_agent and generate_agent_mascot spend nothing but read the
+        // website they are given.
         // test_tool POSTs to the user's own webhook endpoint, spending nothing.
         // add_knowledge_file fetches the document at the link it is given.
+        // send_whatsapp_message messages a real person and charges the
+        // WhatsApp message fee.
         assert.deepEqual(spend.sort(), [
-            'add_knowledge_file', 'connect_mcp_server_oauth', 'create_topup', 'create_voice_clone', 'generate_mascot', 'place_call', 'purchase_phone_number',
-            'refresh_mcp_server', 'start_campaign', 'test_call_agent', 'test_sip_trunk', 'test_tool', 'test_webhook',
+            'add_knowledge_file', 'connect_mcp_server_oauth', 'create_topup', 'create_voice_clone', 'generate_agent', 'generate_agent_mascot',
+            'place_call', 'purchase_phone_number',
+            'refresh_mcp_server', 'send_whatsapp_message', 'start_campaign', 'test_call_agent', 'test_sip_trunk', 'test_tool', 'test_webhook',
         ]);
     });
 

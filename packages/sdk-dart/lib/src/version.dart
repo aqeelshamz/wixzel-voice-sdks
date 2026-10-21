@@ -1,5 +1,5 @@
 /// The package version. Kept in step with pubspec.yaml by a test.
-const String packageVersion = '0.6.0';
+const String packageVersion = '0.9.0';
 
 /// Sent as `User-Agent`.
 const String userAgent = 'wixzel-voice/$packageVersion';

@@ -59,6 +59,12 @@ ${intro}
 - A VOICE is a clone of one person's voice, made with create_voice_clone from
   recordings the user has permission to use. Put its provider_voice_id in an
   agent's voice.tts.voice, on one of the engines the voice lists.
+- A WHATSAPP ACCOUNT is a business number connected through Meta, best done in the
+  console (WhatsApp > Connect WhatsApp). Give it an inbound_agent_id and that agent
+  answers its chats and voice notes. An agent's whatsapp settings turn on tools to
+  send WhatsApp messages to the person it is talking to, on calls and in chats.
+  Free text only goes within 24 hours of the person's last message; otherwise send
+  an approved template (list_whatsapp_templates).
 ${money}
 
 ## The order things go in

@@ -258,6 +258,172 @@ class CallToolCall {
   final DateTime? at;
 }
 
+/// How a caller's name and contact were learned.
+enum CallerVerification {
+  /// A Google sign-in.
+  google('google'),
+
+  /// The Wixzel account the caller was signed in to in the app.
+  app('app'),
+
+  /// A form the caller filled in. Not checked.
+  form('form'),
+
+  /// A value this version of the SDK does not know.
+  unknown('unknown');
+
+  const CallerVerification(this.value);
+
+  /// The wire value.
+  final String value;
+
+  /// Maps a wire value. Null stays null; a value this SDK does not know
+  /// reads as [CallerVerification.unknown].
+  static CallerVerification? parse(String? raw) => raw == null
+      ? null
+      : CallerVerification.values.firstWhere((v) => v.value == raw,
+          orElse: () => CallerVerification.unknown);
+}
+
+/// Where a caller called from.
+enum CallerSource {
+  /// The agent's share page.
+  shareLink('share_link'),
+
+  /// The agent's widget on your website.
+  website('website'),
+
+  /// The Wixzel Voice app.
+  app('app'),
+
+  /// A call to one of your numbers.
+  phone('phone'),
+
+  /// A value this version of the SDK does not know.
+  unknown('unknown');
+
+  const CallerSource(this.value);
+
+  /// The wire value.
+  final String value;
+
+  /// Maps a wire value. Null stays null; a value this SDK does not know
+  /// reads as [CallerSource.unknown].
+  static CallerSource? parse(String? raw) => raw == null
+      ? null
+      : CallerSource.values.firstWhere((v) => v.value == raw,
+          orElse: () => CallerSource.unknown);
+}
+
+/// Roughly where a caller was, from their address. Empty for phone calls.
+class CallerLocation {
+  /// Builds a location.
+  const CallerLocation({this.city, this.region, this.country});
+
+  /// Parses the API's shape.
+  factory CallerLocation.fromJson(Json json) => CallerLocation(
+        city: readStringOrNull(json, 'city'),
+        region: readStringOrNull(json, 'region'),
+        country: readStringOrNull(json, 'country'),
+      );
+
+  /// The city.
+  final String? city;
+
+  /// The region or state.
+  final String? region;
+
+  /// The ISO 3166 country code, e.g. `IN`.
+  final String? country;
+}
+
+/// What a caller called on.
+class CallerPlatform {
+  /// Builds a platform.
+  const CallerPlatform({this.source, this.browser, this.os, this.device});
+
+  /// Parses the API's shape.
+  factory CallerPlatform.fromJson(Json json) => CallerPlatform(
+        source: CallerSource.parse(readStringOrNull(json, 'source')),
+        browser: readStringOrNull(json, 'browser'),
+        os: readStringOrNull(json, 'os'),
+        device: readStringOrNull(json, 'device'),
+      );
+
+  /// The share link, the website widget, the app, or a phone number.
+  final CallerSource? source;
+
+  /// The browser, e.g. `Chrome`.
+  final String? browser;
+
+  /// The operating system, e.g. `Android 14`.
+  final String? os;
+
+  /// `mobile`, `tablet` or `desktop`, when known.
+  final String? device;
+}
+
+/// Who made a call: for inbound phone calls and calls through an agent's
+/// mascot (share link, website widget, app). `Call.caller` is null for
+/// outbound calls and API sessions.
+class CallCaller {
+  /// Builds a call's caller.
+  const CallCaller({
+    this.id,
+    this.name,
+    this.email,
+    this.phone,
+    this.verifiedBy,
+    this.location = const CallerLocation(),
+    this.platform = const CallerPlatform(),
+    this.pageUrl,
+    this.blocked = false,
+  });
+
+  /// Parses the API's shape.
+  factory CallCaller.fromJson(Json json) => CallCaller(
+        id: readStringOrNull(json, 'id'),
+        name: readStringOrNull(json, 'name'),
+        email: readStringOrNull(json, 'email'),
+        phone: readStringOrNull(json, 'phone'),
+        verifiedBy:
+            CallerVerification.parse(readStringOrNull(json, 'verified_by')),
+        location: readObject(json, 'location', CallerLocation.fromJson) ??
+            const CallerLocation(),
+        platform: readObject(json, 'platform', CallerPlatform.fromJson) ??
+            const CallerPlatform(),
+        pageUrl: readStringOrNull(json, 'page_url'),
+        blocked: readBool(json, 'blocked'),
+      );
+
+  /// The caller, across all their calls to this agent. See `callers`.
+  final String? id;
+
+  /// Their name, when they gave one.
+  final String? name;
+
+  /// Their email, when they gave one.
+  final String? email;
+
+  /// Their phone number, when known.
+  final String? phone;
+
+  /// How the name and contact were learned. Null when they gave none.
+  final CallerVerification? verifiedBy;
+
+  /// Roughly where they were.
+  final CallerLocation location;
+
+  /// What they called on.
+  final CallerPlatform platform;
+
+  /// The page a website widget call was made from.
+  final String? pageUrl;
+
+  /// Whether this caller is blocked now.
+  final bool blocked;
+}
+
 /// A call, in summary. `calls.list` returns these.
 class Call {
   /// Builds a call record.
@@ -280,6 +446,7 @@ class Call {
     this.metadata,
     this.failureCode,
     this.failureReason,
+    this.caller,
     this.startedAt,
     this.endedAt,
   });
@@ -304,6 +471,7 @@ class Call {
         metadata: readMap(json, 'metadata'),
         failureCode: readIntOrNull(json, 'failure_code'),
         failureReason: readStringOrNull(json, 'failure_reason'),
+        caller: readObject(json, 'caller', CallCaller.fromJson),
         startedAt: readDateTime(json, 'started_at'),
         endedAt: readDateTime(json, 'ended_at'),
       );
@@ -366,6 +534,10 @@ class Call {
   /// What to do about the failure, in plain language.
   final String? failureReason;
 
+  /// Who called, for inbound phone calls and calls through an agent's
+  /// mascot. Null for outbound calls and API sessions.
+  final CallCaller? caller;
+
   /// When it started. UTC.
   final DateTime? startedAt;
 
@@ -400,6 +572,7 @@ class CallDetail extends Call {
     super.metadata,
     super.failureCode,
     super.failureReason,
+    super.caller,
     super.startedAt,
     super.endedAt,
   });
@@ -426,6 +599,7 @@ class CallDetail extends Call {
       metadata: base.metadata,
       failureCode: base.failureCode,
       failureReason: base.failureReason,
+      caller: base.caller,
       startedAt: base.startedAt,
       endedAt: base.endedAt,
       errors: readList(json, 'errors', CallError.fromJson),

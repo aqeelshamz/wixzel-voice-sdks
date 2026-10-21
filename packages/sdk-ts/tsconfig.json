@@ -17,5 +17,6 @@
     "moduleResolution": "NodeNext",
     "types": []
   },
-  "include": ["src"]
+  "include": ["src"],
+  "exclude": ["src/mascot"]
 }

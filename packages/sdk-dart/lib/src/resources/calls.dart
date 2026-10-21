@@ -39,12 +39,22 @@ class Calls {
       );
 
   /// Lists calls in summary form. Use [retrieve] for the transcript.
+  /// [callerId] gives one caller's calls; see `callers`.
+  ///
+  /// [search] matches the caller's name, email and phone, the numbers on
+  /// either end, the approximate place and the browser, OS and device, without
+  /// regard to case. [sources] keeps calls from those places (the share link,
+  /// the website widget, the app or a phone). [location] matches the city,
+  /// region or country, [platform] the browser or OS, and [email] the email
+  /// the caller gave. [channel] is `phone` for SIP calls or `web` for talks
+  /// from a browser or app.
   Future<Page<Call>> list({
     int? limit,
     String? startingAfter,
     String? endingBefore,
     CallStatus? status,
     CallDirection? direction,
+    String? channel,
     String? agentId,
     String? campaignId,
     String? engine,
@@ -52,6 +62,13 @@ class Calls {
     DateTime? startedBefore,
     bool? failedOnly,
     String? phoneNumber,
+    String? callerId,
+    String? search,
+    List<CallerSource>? sources,
+    String? location,
+    String? device,
+    String? platform,
+    String? email,
   }) =>
       _transport.list('/v1/calls', Call.fromJson, query: {
         'limit': limit,
@@ -59,6 +76,7 @@ class Calls {
         'ending_before': endingBefore,
         'status': status?.value,
         'direction': direction?.value,
+        'channel': channel,
         'agent_id': agentId,
         'campaign_id': campaignId,
         'engine': engine,
@@ -66,6 +84,13 @@ class Calls {
         'started_before': startedBefore,
         'failed_only': failedOnly,
         'phone_number': phoneNumber,
+        'caller_id': callerId,
+        'search': search,
+        'source': sources == null || sources.isEmpty ? null : sources.map((s) => s.value).join(','),
+        'location': location,
+        'device': device,
+        'platform': platform,
+        'email': email,
       });
 
   /// The full record: transcript, recording, transfers, provider errors,

@@ -5,6 +5,7 @@ import { apiKeyTools } from './api-keys.js';
 import { appointmentTools } from './appointments.js';
 import { billingTools } from './billing.js';
 import { callTools } from './calls.js';
+import { callerTools } from './callers.js';
 import { realtimeTools } from './realtime.js';
 import { campaignTools } from './campaigns.js';
 import { engineTools } from './engines.js';
@@ -15,14 +16,15 @@ import { toolTools } from './tools.js';
 import { phoneNumberTools } from './phone-numbers.js';
 import { sipTrunkTools } from './sip-trunks.js';
 import { voiceTools } from './voices.js';
-import { mascotTools } from './mascots.js';
 import { webhookTools } from './webhooks.js';
+import { whatsappTools } from './whatsapp.js';
 
 /** Every tool the server exposes, in the order a client lists them. */
 export const allTools: ToolDef<any>[] = [
     ...engineTools,
     ...agentTools,
     ...callTools,
+    ...callerTools,
     ...realtimeTools,
     ...sipTrunkTools,
     ...phoneNumberTools,
@@ -33,7 +35,7 @@ export const allTools: ToolDef<any>[] = [
     ...mcpServerTools,
     ...toolTools,
     ...voiceTools,
-    ...mascotTools,
+    ...whatsappTools,
     ...webhookTools,
     ...billingTools,
     ...apiKeyTools,

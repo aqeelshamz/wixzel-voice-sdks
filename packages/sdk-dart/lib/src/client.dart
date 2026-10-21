@@ -7,6 +7,7 @@ import 'resources/agents.dart';
 import 'resources/api_keys.dart';
 import 'resources/appointments.dart';
 import 'resources/billing.dart';
+import 'resources/callers.dart';
 import 'resources/calls.dart';
 import 'resources/campaigns.dart';
 import 'resources/engines.dart';
@@ -20,7 +21,7 @@ import 'resources/phone_numbers.dart';
 import 'resources/sip_trunks.dart';
 import 'resources/usage.dart';
 import 'resources/voices.dart';
-import 'resources/mascots.dart';
+import 'resources/whatsapp.dart';
 import 'response.dart';
 import 'transport.dart';
 
@@ -65,6 +66,7 @@ class WixzelVoice {
   WixzelVoice.fromTransport(this._transport)
       : agents = Agents(_transport),
         calls = Calls(_transport),
+        callers = Callers(_transport),
         leads = Leads(_transport),
         campaigns = Campaigns(_transport),
         knowledgeBases = KnowledgeBases(_transport),
@@ -79,7 +81,7 @@ class WixzelVoice {
         mcpServers = McpServers(_transport),
         tools = Tools(_transport),
         voices = Voices(_transport),
-        mascots = Mascots(_transport),
+        whatsapp = WhatsApp(_transport),
         realtime = Realtime(_transport);
 
   final Transport _transport;
@@ -89,6 +91,9 @@ class WixzelVoice {
 
   /// Placing, watching and reading calls.
   final Calls calls;
+
+  /// Who called your agents, and the blocklist.
+  final Callers callers;
 
   /// The contacts agents call.
   final Leads leads;
@@ -108,8 +113,8 @@ class WixzelVoice {
   /// Cloned voices, for an agent's `TtsConfig.voice`.
   final Voices voices;
 
-  /// Animated characters for agents, designed on the server.
-  final Mascots mascots;
+  /// WhatsApp numbers, their chats, and sending messages.
+  final WhatsApp whatsapp;
 
   /// Numbers you own at your carrier.
   final PhoneNumbers phoneNumbers;

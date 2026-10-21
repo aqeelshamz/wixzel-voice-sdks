@@ -71,11 +71,11 @@ enum ApiScope {
   /// Make, rename and delete cloned voices. Making one spends credit.
   voicesWrite('voices:write'),
 
-  /// Read mascots.
-  mascotsRead('mascots:read'),
+  /// Read WhatsApp numbers, templates and conversations.
+  whatsappRead('whatsapp:read'),
 
-  /// Save, edit, generate and delete mascots.
-  mascotsWrite('mascots:write'),
+  /// Connect WhatsApp numbers and send WhatsApp messages. Sending spends credit.
+  whatsappWrite('whatsapp:write'),
 
   /// Read the webhook endpoint and its delivery history.
   webhooksRead('webhooks:read'),

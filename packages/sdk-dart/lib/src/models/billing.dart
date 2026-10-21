@@ -26,6 +26,9 @@ enum UsageComponent {
   /// The one-off fee for making a cloned voice.
   voiceClone('voice_clone'),
 
+  /// A WhatsApp message fee.
+  whatsapp('whatsapp'),
+
   /// A value this version of the SDK does not know.
   unknown('unknown');
 

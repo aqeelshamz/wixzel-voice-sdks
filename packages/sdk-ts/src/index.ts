@@ -7,15 +7,16 @@ export { OPERATIONS, SCOPES, type Operation } from './operations.js';
 export { VERSION } from './version.js';
 export type * from './types.js';
 
-export { Agents } from './resources/agents.js';
+export { Agents, waitForAgent } from './resources/agents.js';
 export { Calls } from './resources/calls.js';
+export { Callers } from './resources/callers.js';
 export { Leads } from './resources/leads.js';
 export { Campaigns } from './resources/campaigns.js';
 export { KnowledgeBases, type KnowledgeDocument } from './resources/knowledge-bases.js';
 export { McpServers } from './resources/mcp-servers.js';
 export { Tools } from './resources/tools.js';
 export { Voices } from './resources/voices.js';
-export { Mascots, waitForMascot } from './resources/mascots.js';
+export { WhatsApp } from './resources/whatsapp.js';
 export { PhoneNumbers } from './resources/phone-numbers.js';
 export { SipTrunks } from './resources/sip-trunks.js';
 export { Appointments } from './resources/appointments.js';

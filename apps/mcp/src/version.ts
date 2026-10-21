@@ -4,4 +4,4 @@
  * User-Agent once said 0.2.1 through the 0.3.0 release because it was a second
  * literal nobody bumped.
  */
-export const VERSION = '0.6.0';
+export const VERSION = '0.9.0';

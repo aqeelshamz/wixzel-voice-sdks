@@ -19,7 +19,7 @@ export class Calls {
         return this.http.request<Call>('POST', '/v1/calls', { ...opts, body, idempotent: true });
     }
 
-    /** Summary records (no transcript). Filter by status, direction, agent, campaign, engine, number or time window. */
+    /** Summary records (no transcript). Filter by status, direction, agent, campaign, caller, engine, number or time window. */
     list(query: CallListQuery = {}, opts?: RequestOptions): Promise<Page<Call>> {
         return this.http.list<Call>('/v1/calls', query, opts);
     }

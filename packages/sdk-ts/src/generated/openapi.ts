@@ -462,6 +462,396 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/v1/agents/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate an agent
+         * @description Makes an agent from a `website_url` (its pages become the agent's knowledge base, its colour and tone the mascot), a `description`, or both, and the `role` it plays. Answers at once with the agent, whose `mascot.status` is `building`; it can already talk, with a generic prompt. Poll `GET /v1/agents/{id}` until the mascot is `ready` (its name, prompt, opening line, language and knowledge base are written then) or `failed` (the agent stays as it was, with the default mascot), usually under a minute. Not charged. One build at a time per account, and builds from a website or description are limited (5, then one a minute). Requires `agents:write` and `knowledge_bases:write`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["GenerateAgent"];
+                };
+            };
+            responses: {
+                /** @description The new agent, its mascot building */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Agent"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description A build is already running */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Generation is not configured on this server */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/agents/{id}/mascot": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Update an agent's mascot
+         * @description Replace its look with an edited spec (normalised like a new one), change its speech bubble, or change `sharing`. Turning on the share link or the website widget lets anyone talk to the agent on your credit, within the caps in `sharing`, so `sharing` also needs `calls:write`. Requires `agents:write`.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateAgentMascot"];
+                };
+            };
+            responses: {
+                /** @description The agent, with its updated mascot */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Agent"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The mascot is being built */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/v1/agents/{id}/mascot/generate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Generate a new mascot look
+         * @description A new look for the agent's mascot from a `website_url`, a `description`, or both; send neither for a random one. The agent's prompt never changes. Its knowledge base is rewritten from the website only with `refresh_knowledge`, and one is made from the website only if it has none. Answers at once with `mascot.status: building`; poll the agent. The share link and widget keep working meanwhile, with the old look. Same limits as generating an agent. Requires `agents:write`, and `knowledge_bases:write` when a knowledge base is made or rewritten.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["GenerateAgentMascot"];
+                };
+            };
+            responses: {
+                /** @description The agent, its mascot building */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Agent"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description A build is already running */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Generation is not configured on this server */
+                503: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/agents/{id}/mascot/rotate-public-id": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Change a mascot's share id
+         * @description Gives the agent's mascot a new `public_id`. Its old share link and embed code stop working at once. Requires `agents:write` and `calls:write`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The agent, its mascot with a new id */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Agent"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/v1/realtime/sessions": {
         parameters: {
             query?: never;
@@ -4874,663 +5264,6 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
-    "/v1/mascots": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * List mascots
-         * @description Your mascots, newest first. Cursor-paginated. Requires `mascots:read`.
-         */
-        get: {
-            parameters: {
-                query?: {
-                    limit?: number;
-                    starting_after?: string;
-                    ending_before?: string;
-                };
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description A page of mascots */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["MascotList"];
-                    };
-                };
-                /** @description Invalid request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid API key */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Key lacks the required scope */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Rate limited. Retry after the interval in `Retry-After`. */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        /**
-         * Save a mascot
-         * @description Saves a mascot from a spec you wrote or edited, such as a preset you customised. The spec is normalised before it is stored: unknown fields are dropped and out-of-range numbers clamped, and the response shows it as saved. A new agent and knowledge base are made for it (from `role`, `agent` and `knowledge`) unless you pass `agent_id`; that needs `agents:write` and `knowledge_bases:write` too. Not charged. Requires `mascots:write`.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": components["schemas"]["CreateMascot"];
-                };
-            };
-            responses: {
-                /** @description The saved mascot */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Mascot"];
-                    };
-                };
-                /** @description Invalid request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid API key */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Key lacks the required scope */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account already has its maximum number of mascots */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Rate limited. Retry after the interval in `Retry-After`. */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/mascots/generate": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Generate a mascot
-         * @description Builds a mascot on the server: give a `website_url` (its colour, name and pages become the look and the knowledge base), a `description`, or both, and the `role` it plays; give neither for a random look. Answers at once with `status: building`; poll `GET /v1/mascots/{id}` until it is `ready` (or `failed`, with `error`), usually under a minute. A new agent and knowledge base are made for it, unless you pass `agent_id` to use one of your agents (see `refresh_knowledge`). Not charged. One build at a time per account, and builds from a website or description are limited (5, then one a minute). Requires `mascots:write`, `agents:write` and `knowledge_bases:write`.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path?: never;
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": components["schemas"]["GenerateMascot"];
-                };
-            };
-            responses: {
-                /** @description The mascot, building */
-                202: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Mascot"];
-                    };
-                };
-                /** @description Invalid request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid API key */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Key lacks the required scope */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description The account already has its maximum number of mascots */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Rate limited. Retry after the interval in `Retry-After`. */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Generation is not configured on this server */
-                503: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/mascots/{id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /**
-         * Retrieve a mascot
-         * @description Requires `mascots:read`.
-         */
-        get: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The mascot */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Mascot"];
-                    };
-                };
-                /** @description Invalid request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid API key */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Key lacks the required scope */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such record */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Rate limited. Retry after the interval in `Retry-After`. */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        put?: never;
-        post?: never;
-        /**
-         * Delete a mascot
-         * @description Also deletes the agent and knowledge base it made, unless a phone number or an unfinished campaign uses the agent, or another agent reads the knowledge base. An agent you linked yourself is never deleted. Requires `mascots:write`.
-         */
-        delete: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description Deleted */
-                204: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content?: never;
-                };
-                /** @description Invalid request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid API key */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Key lacks the required scope */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such record */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Rate limited. Retry after the interval in `Retry-After`. */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        options?: never;
-        head?: never;
-        /**
-         * Update a mascot
-         * @description Rename it, change its role, replace its spec with an edited one (normalised like a new one), point it at another agent, or change `sharing`. Turning on the share link or embed lets anyone call it on your credit, within the caps in `sharing`, so `sharing` also needs `calls:write`. Requires `mascots:write`.
-         */
-        patch: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: {
-                content: {
-                    "application/json": components["schemas"]["UpdateMascot"];
-                };
-            };
-            responses: {
-                /** @description The updated mascot */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Mascot"];
-                    };
-                };
-                /** @description Invalid request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid API key */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Key lacks the required scope */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such record */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Rate limited. Retry after the interval in `Retry-After`. */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        trace?: never;
-    };
-    "/v1/mascots/{id}/agent": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Give a mascot an agent
-         * @description Makes an agent and knowledge base for a mascot that has none (mascots made before they could talk). Requires `mascots:write`, `agents:write` and `knowledge_bases:write`.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The mascot, with its agent */
-                201: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Mascot"];
-                    };
-                };
-                /** @description Invalid request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid API key */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Key lacks the required scope */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such record */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description It already has an agent */
-                409: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Rate limited. Retry after the interval in `Retry-After`. */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/v1/mascots/{id}/rotate-public-id": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Change a mascot's share id
-         * @description Gives it a new `public_id`. Its old share link and embed code stop working at once. Requires `mascots:write` and `calls:write`.
-         */
-        post: {
-            parameters: {
-                query?: never;
-                header?: never;
-                path: {
-                    id: string;
-                };
-                cookie?: never;
-            };
-            requestBody?: never;
-            responses: {
-                /** @description The mascot, with its new id */
-                200: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Mascot"];
-                    };
-                };
-                /** @description Invalid request */
-                400: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Missing or invalid API key */
-                401: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Key lacks the required scope */
-                403: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description No such record */
-                404: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-                /** @description Rate limited. Retry after the interval in `Retry-After`. */
-                429: {
-                    headers: {
-                        [name: string]: unknown;
-                    };
-                    content: {
-                        "application/json": components["schemas"]["Error"];
-                    };
-                };
-            };
-        };
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/v1/campaigns": {
         parameters: {
             query?: never;
@@ -6185,6 +5918,247 @@ export type paths = {
         };
         trace?: never;
     };
+    "/v1/callers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List callers
+         * @description Who has called your agents, newest first, one per person per agent: by Google sign-in, app account, phone number or browser. Filter by `agent_id`, or `blocked=true` for an agent's blocklist. Cursor-paginated. Requires `calls:read`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                    starting_after?: string;
+                    ending_before?: string;
+                    agent_id?: string;
+                    blocked?: "true" | "false";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description A page of callers */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CallerList"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/callers/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve a caller
+         * @description Their latest location and platform, and how many calls they made. Their calls: `GET /v1/calls?caller_id=`. Requires `calls:read`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The caller */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Caller"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        /**
+         * Block or unblock a caller
+         * @description A blocked caller cannot call that agent again: not from its share link, its website widget, the app, or by phone. They are told only that they cannot call. Requires `calls:write`.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateCaller"];
+                };
+            };
+            responses: {
+                /** @description The caller */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Caller"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
     "/v1/calls": {
         parameters: {
             query?: never;
@@ -6209,6 +6183,13 @@ export type paths = {
                     started_before?: string;
                     failed_only?: boolean | null;
                     phone_number?: string;
+                    caller_id?: string;
+                    search?: string;
+                    source?: string;
+                    location?: string;
+                    device?: "mobile" | "tablet" | "desktop";
+                    platform?: string;
+                    email?: string;
                 };
                 header?: never;
                 path?: never;
@@ -6716,7 +6697,7 @@ export type paths = {
                     starting_after?: string;
                     ending_before?: string;
                     session_id?: string;
-                    component?: "stt" | "llm" | "tts" | "realtime" | "telephony" | "platform_fee" | "platform_api" | "voice_clone";
+                    component?: "stt" | "llm" | "tts" | "realtime" | "telephony" | "platform_fee" | "platform_api" | "voice_clone" | "whatsapp";
                     start?: string;
                     end?: string;
                 };
@@ -7437,7 +7418,7 @@ export type paths = {
                                 available: boolean;
                                 models: {
                                     /** @enum {string} */
-                                    component: "stt" | "llm" | "tts" | "realtime" | "telephony" | "platform_fee" | "platform_api" | "voice_clone";
+                                    component: "stt" | "llm" | "tts" | "realtime" | "telephony" | "platform_fee" | "platform_api" | "voice_clone" | "whatsapp";
                                     /** @example openrouter/anthropic/claude-sonnet-4.5 */
                                     model: string;
                                     unit: string;
@@ -8042,6 +8023,1267 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/v1/whatsapp/accounts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List WhatsApp numbers
+         * @description The WhatsApp business numbers connected to this account. Cursor-paginated. Requires `whatsapp:read`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                    starting_after?: string;
+                    ending_before?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description A page of WhatsApp numbers */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WhatsAppAccountList"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Connect a WhatsApp number
+         * @description Connect a number with a token from your own Meta app (WhatsApp > API Setup): its phone number id, its WhatsApp Business Account id, a permanent access token and the app secret. The number is checked with Meta, and your app is subscribed to its webhooks.
+         *
+         *     The response carries `webhook.url` and a `verify_token`, shown once: enter both in your Meta app under WhatsApp > Configuration and subscribe to the `messages` field. Set `inbound_agent_id` to have an agent answer the number.
+         *
+         *     In the console, Connect WhatsApp opens Meta’s own sign-up instead, with no app of your own needed. Connecting a number you already connected updates it (200). Requires `whatsapp:write`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateWhatsAppAccount"];
+                };
+            };
+            responses: {
+                /** @description The connected number, with its webhook settings */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["CreatedWhatsAppAccount"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The number is connected to another account, or the account limit is reached */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/whatsapp/accounts/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve a WhatsApp number
+         * @description Requires `whatsapp:read`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The WhatsApp number */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WhatsAppAccount"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        /**
+         * Disconnect a WhatsApp number
+         * @description Stops Wixzel Voice using the number: its webhooks are unsubscribed, agents sending from it stop, and the chats, contacts and scheduled messages Wixzel Voice kept for it are deleted. The number itself stays yours in WhatsApp Manager. Requires `whatsapp:write`.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Disconnected */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        /**
+         * Update a WhatsApp number
+         * @description Change which agent answers it (`inbound_agent_id`, or null for none) and how. Only the fields you send change. Requires `whatsapp:write`.
+         */
+        patch: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["UpdateWhatsAppAccount"];
+                };
+            };
+            responses: {
+                /** @description The updated number */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WhatsAppAccount"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        trace?: never;
+    };
+    "/v1/whatsapp/accounts/{id}/refresh": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Refresh a WhatsApp number
+         * @description Read the number’s name, quality rating and messaging limit from Meta again, and subscribe to its webhooks again. Requires `whatsapp:write`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The number, as Meta reports it now */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WhatsAppAccount"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/whatsapp/templates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List message templates
+         * @description A number’s message templates, as last synced from WhatsApp Manager. Templates are written and approved there; only `APPROVED` ones can be sent. Requires `whatsapp:read`.
+         */
+        get: {
+            parameters: {
+                query: {
+                    account_id: string;
+                    status?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The templates */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WhatsAppTemplateList"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Create a message template
+         * @description Write a template and submit it to Meta for review. It starts `PENDING`; Meta approves or rejects it, usually within minutes, and the status updates by itself. Only an `APPROVED` template can be sent. Number the body’s values `{{1}}`, `{{2}}`, … and give one example value for each. Requires `whatsapp:write`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateWhatsAppTemplate"];
+                };
+            };
+            responses: {
+                /** @description The template, pending Meta’s review */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WhatsAppTemplate"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The number already has a template with this name and language */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/whatsapp/templates/sync": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Sync message templates
+         * @description Copy the number’s templates from WhatsApp Manager now. Status changes also arrive by webhook. Requires `whatsapp:write`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SyncWhatsAppTemplates"];
+                };
+            };
+            responses: {
+                /** @description The templates after the sync */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WhatsAppTemplateList"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/whatsapp/templates/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Delete a message template
+         * @description Delete one template, in one language, from WhatsApp Manager and from Wixzel Voice. Agents that name it stop finding it. Requires `whatsapp:write`.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Deleted */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/whatsapp/messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Send a WhatsApp message
+         * @description Send one message from a connected number: `text`, a knowledge-base file (`knowledge_file_id`), or an approved `template`. Text and files can only be sent within 24 hours of the person’s last message to the number; outside that window, send a template. Set `send_at` to schedule it instead.
+         *
+         *     A refusal by WhatsApp’s rules is a 400 whose `code` says which: `window_closed`, `opted_out`, `template_not_found`, `template_not_approved`, `template_params`. Each message costs the WhatsApp message fee from credit; Meta bills its own fee for templates to the payment method in WhatsApp Manager. Requires `whatsapp:write` and an `Idempotency-Key` header.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header: {
+                    "Idempotency-Key": string;
+                };
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["SendWhatsAppMessage"];
+                };
+            };
+            responses: {
+                /** @description Sent, or scheduled */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WhatsAppSendResult"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description The balance is too low for the message fee */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Idempotency-Key reused with a different body */
+                422: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/whatsapp/conversations": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List WhatsApp conversations
+         * @description Chats agents have had on your numbers, newest first. Cursor-paginated. Requires `whatsapp:read`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                    starting_after?: string;
+                    ending_before?: string;
+                    account_id?: string;
+                    agent_id?: string;
+                    status?: "open" | "closed";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description A page of conversations */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WhatsAppConversationList"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/whatsapp/conversations/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve a WhatsApp conversation
+         * @description One conversation with its messages, oldest first, and what it cost. Requires `whatsapp:read`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The conversation */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["WhatsAppConversation"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/whatsapp/scheduled-messages": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List scheduled WhatsApp messages
+         * @description Reminders, follow-ups and scheduled sends, newest first. Cursor-paginated. Requires `whatsapp:read`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                    starting_after?: string;
+                    ending_before?: string;
+                    account_id?: string;
+                    status?: "pending" | "sending" | "sent" | "failed" | "canceled";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description A page of scheduled messages */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["ScheduledWhatsAppMessageList"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/whatsapp/scheduled-messages/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        post?: never;
+        /**
+         * Cancel a scheduled WhatsApp message
+         * @description Only a message that has not started sending can be canceled. Requires `whatsapp:write`.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Canceled */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Already sent, sending, or canceled */
+                409: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 };
 export type webhooks = Record<string, never>;
 export type components = {
@@ -8053,7 +9295,7 @@ export type components = {
              * @description BCP-47 tag, or "multi" for automatic detection.
              * @default en-US
              */
-            language: string;
+            language?: string;
             /** @description Silence before a turn is considered finished, in milliseconds. Lower is snappier and more prone to cutting people off. Default 300. */
             endpointing_ms?: number;
         };
@@ -8082,7 +9324,7 @@ export type components = {
             /** @example Charon */
             voice?: string;
             /** @default auto */
-            language: string;
+            language?: string;
         };
         TurnTaking: {
             /**
@@ -8090,7 +9332,7 @@ export type components = {
              * @default normal
              * @enum {string}
              */
-            interrupt_sensitivity: "low" | "normal" | "high";
+            interrupt_sensitivity?: "low" | "normal" | "high";
             /** @description Extra silence tolerated after an utterance that sounded unfinished, in milliseconds. Default 500. */
             silence_wait_ms?: number;
         };
@@ -8118,43 +9360,280 @@ export type components = {
              * @default phone
              * @enum {string}
              */
-            type: "phone";
+            type?: "phone";
             /**
              * @description Dialled server-side. Never sent to the model.
              * @example +14155550100
              */
             phone_number: string;
             /** @default true */
-            enabled: boolean;
+            enabled?: boolean;
             /** @description Overrides the transfer-wide timeout for this destination. Null inherits it. */
             ring_timeout_seconds?: number | null;
         };
         /** @description Hand a live caller to a person. Replaced as a whole on update, never merged. */
         HumanTransfer: {
             /** @default false */
-            enabled: boolean;
+            enabled?: boolean;
             /**
              * @description The caller is handed straight over. Attended transfer, where the agent speaks to the human first, is not built yet.
              * @default blind
              * @enum {string}
              */
-            mode: "blind";
+            mode?: "blind";
             /** @description Used when the caller asks for "a person" without naming one. Must be an enabled destination. */
             default_destination_id?: string | null;
             /**
              * @description How long a destination may ring before the caller is handed back to the agent.
              * @default 20
              */
-            ring_timeout_seconds: number;
+            ring_timeout_seconds?: number;
             /**
              * @description Stops a loop where the agent keeps re-dialling an unreachable human.
              * @default 3
              */
-            max_transfers_per_call: number;
+            max_transfers_per_call?: number;
             /** @default true */
-            return_to_agent_on_failure: boolean;
+            return_to_agent_on_failure?: boolean;
             /** @description Replaced as a whole on update, so send the complete list every time. */
             destinations: components["schemas"]["HumanTransferDestination"][];
+        };
+        MascotShape: {
+            /**
+             * @description The body. `blob` is a random soft blob picked by `seed`; `custom` is your own outline in `points`.
+             * @example drop
+             * @enum {string}
+             */
+            kind: "circle" | "drop" | "triangle" | "cloud" | "pill" | "flower" | "squircle" | "blob" | "heart" | "custom";
+            /**
+             * @description Degrees, + clockwise. Clamped to −45…45. A few degrees of tilt makes it feel alive.
+             * @example -8
+             */
+            rotation?: number;
+            /**
+             * @description Width relative to height. Clamped to 0.6…1.6.
+             * @example 1
+             */
+            aspect?: number;
+            /**
+             * @description `blob` only: which blob.
+             * @example 7
+             */
+            seed?: number;
+            /** @description `custom` only: a closed outline as x,y pairs in −1…1 (at least three points). */
+            points?: number[];
+        };
+        MascotEyes: {
+            /**
+             * @description `pill` tall capsules, `round` dots, `block` big rounded rectangles, `line` sleepy dashes.
+             * @example pill
+             * @enum {string}
+             */
+            style: "pill" | "round" | "block" | "line";
+            /** @example #ffffff */
+            color: string;
+            /**
+             * @description One eye, in body units (the body is 2 units tall). 0.05…0.6.
+             * @example 0.2
+             */
+            width: number;
+            /**
+             * @description 0.05…0.8.
+             * @example 0.42
+             */
+            height: number;
+            /**
+             * @description Centre to centre. 0.1…1.2.
+             * @example 0.42
+             */
+            gap: number;
+            /**
+             * @description Where the pair sits, from the body’s centre. −0.6…0.6.
+             * @example 0
+             */
+            x: number;
+            /**
+             * @description Negative is up. −0.7…0.6.
+             * @example -0.12
+             */
+            y: number;
+            /**
+             * @description Degrees both eyes lean. −60…60.
+             * @example 0
+             */
+            tilt: number;
+            /**
+             * @description Shrinks one eye so the face looks turned (+ shrinks the right). −0.6…0.6.
+             * @example 0
+             */
+            turn?: number;
+        };
+        /** @description Always a smile under the eyes, set by the server. It opens and closes with the voice. */
+        MascotMouth: {
+            /** @enum {string} */
+            style: "smile";
+            /** @description Worked out from the eye width. */
+            width: number;
+            /** @description Below the body’s centre, worked out from the eyes. */
+            y: number;
+        };
+        /** @description The whole mascot. Draw it with the mascot runtime, or port the renderer: it is one shape and two eyes. */
+        MascotSpec: {
+            /** @enum {string} */
+            format: "wixzel.mascot";
+            /** @enum {number} */
+            version: 1;
+            name: string;
+            /** @example #1388ff */
+            color: string;
+            shape: components["schemas"]["MascotShape"];
+            eyes: components["schemas"]["MascotEyes"];
+            mouth: components["schemas"]["MascotMouth"];
+            personality: {
+                bounce: number;
+                energy: number;
+            };
+        };
+        /** @description Why the last build failed. */
+        MascotError: {
+            code: string;
+            message: string;
+        } | null;
+        MascotSource: {
+            /**
+             * @description How the mascot was first made. Editing it later does not change this.
+             * @enum {string}
+             */
+            type: "manual" | "description" | "website" | "surprise";
+            description: string | null;
+            url: string | null;
+        };
+        MascotSharing: {
+            /** @description Anyone with the share link can see the mascot and call it. Calls are billed to you. */
+            link: boolean;
+            /** @description The website widget works, on the domains in `embed_origins` only. Calls are billed to you. */
+            embed: boolean;
+            /**
+             * @description Sites allowed to embed the mascot, as origins.
+             * @example [
+             *       "https://example.com",
+             *       "https://www.example.com"
+             *     ]
+             */
+            embed_origins: string[];
+            /**
+             * @description Longest public call.
+             * @example 300
+             */
+            max_call_seconds: number;
+            /**
+             * @description Public call minutes per day across everyone, after which calls are refused until midnight UTC.
+             * @example 60
+             */
+            daily_minutes: number;
+            /**
+             * @description Public calls one visitor (by IP address) may make per day.
+             * @example 3
+             */
+            calls_per_visitor_daily: number;
+            /**
+             * @description Public calls at once, so a busy page cannot take every call slot your account has.
+             * @example 2
+             */
+            max_concurrent_calls: number;
+            /**
+             * @description What a caller must give before a call through the share link or website widget: `none`, `contact` (a name and a phone number or email), or `google` (a Google sign-in, which identifies them to you and never creates a Wixzel account). Callers from the app are already signed in.
+             * @enum {string}
+             */
+            caller_info: "none" | "contact" | "google";
+        };
+        /** @description The agent’s animated face, for the share link, the website widget and your own apps. Every agent has one. */
+        AgentMascot: {
+            spec: components["schemas"]["MascotSpec"];
+            /**
+             * @description Shown in its speech bubble on the share page and the website widget before a call. Null uses the agent’s opening line.
+             * @example Hi! I’m Molly from Smile Dental. Tap Call to talk to me.
+             */
+            welcome_message: string | null;
+            /**
+             * @description `building` while a generation runs; poll the agent until it is `ready` or `failed`. A failed build leaves the agent working, with the look it had.
+             * @enum {string}
+             */
+            status: "ready" | "building" | "failed";
+            /**
+             * @description While building: the step it is on.
+             * @enum {string|null}
+             */
+            status_detail: "reading_website" | "designing" | "writing_knowledge" | "saving" | null;
+            error: components["schemas"]["MascotError"];
+            source: components["schemas"]["MascotSource"];
+            /** @description What was read off the website, when it was made from one. */
+            brand: {
+                primary_color: string | null;
+                site_name: string | null;
+            };
+            /**
+             * @description The id in its share link and embed code. Null until sharing is first turned on.
+             * @example m_4fT9qLx2Bv8K
+             */
+            public_id: string | null;
+            sharing: components["schemas"]["MascotSharing"];
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            updated_at: string;
+        };
+        /** @description WhatsApp: the number it sends from on calls, and its WhatsApp tools. */
+        AgentWhatsApp: {
+            /**
+             * @description The WhatsApp number this agent sends from during phone calls. In a WhatsApp chat it always replies from the number the chat is on.
+             * @example 6a96a3ead6e886d42462dd3e
+             */
+            account_id: string | null;
+            tools: {
+                /** @description Send the caller free text on WhatsApp, inside their 24-hour window. */
+                messages: boolean;
+                /** @description Send approved templates from `allowed_templates` and the purpose templates. */
+                templates: boolean;
+                /** @description Send knowledge-base files whose original was kept: brochures, photos, videos. */
+                media: boolean;
+                /** @description Schedule a reminder or follow-up template for later. */
+                schedule: boolean;
+                /** @description Offer reply buttons and lists, in a WhatsApp chat. */
+                interactive: boolean;
+            };
+            /** @description The template used for each purpose. */
+            templates: {
+                follow_up: {
+                    name: string;
+                    language?: string | null;
+                } | null;
+                reminder: {
+                    name: string;
+                    language?: string | null;
+                } | null;
+                booking_confirmation: {
+                    name: string;
+                    language?: string | null;
+                } | null;
+            };
+            /** @description Template names the agent may send by its own choice, besides the purpose templates. */
+            allowed_templates: string[];
+            /** @description Send `booking_confirmation` as soon as the agent books an appointment. */
+            auto_booking_confirmation: boolean;
+            /** @description Send `reminder` this many minutes before each appointment the agent books. 0 is off. */
+            auto_reminder_minutes: number;
+            /**
+             * @description The text model for WhatsApp chats. Null uses the agent’s own model on the classic engine, or the default.
+             * @example openrouter/openai/gpt-4o-mini
+             */
+            chat_model: string | null;
+            /** @description The most WhatsApp messages one call or chat turn may send through tools. */
+            max_sends_per_call: number;
+            /** @description Whether the agent may send marketing-category templates. */
+            allow_marketing: boolean;
         };
         Agent: {
             /** @example 6a96a3ead6e886d42462dd3e */
@@ -8176,6 +9655,8 @@ export type components = {
             mcp_server_ids: string[];
             /** @description Your own tools (webhook and client) this agent can use during a call. */
             tool_ids: string[];
+            mascot: components["schemas"]["AgentMascot"];
+            whatsapp: components["schemas"]["AgentWhatsApp"];
             /**
              * Format: date-time
              * @description ISO 8601, always UTC.
@@ -8213,6 +9694,98 @@ export type components = {
                 request_id: string;
             };
         };
+        MascotEyesInput: {
+            /**
+             * @description `pill` tall capsules, `round` dots, `block` big rounded rectangles, `line` sleepy dashes.
+             * @example pill
+             * @enum {string}
+             */
+            style: "pill" | "round" | "block" | "line";
+            /** @example #ffffff */
+            color?: string;
+            /** @description Clamped to 0.05…0.6. */
+            width?: number;
+            /** @description Clamped to 0.05…0.8. */
+            height?: number;
+            /** @description Clamped to 0.1…1.2. */
+            gap?: number;
+            /** @description Clamped to −0.6…0.6. */
+            x?: number;
+            /** @description Clamped to −0.7…0.6. */
+            y?: number;
+            /** @description Clamped to −60…60. */
+            tilt?: number;
+            /** @description Clamped to −0.6…0.6. */
+            turn?: number;
+        };
+        MascotPersonality: {
+            /**
+             * @description How springy and wobbly the body is, 0…1.
+             * @example 0.6
+             */
+            bounce?: number;
+            /**
+             * @description How much it moves on its own when idle, 0…1.
+             * @example 0.5
+             */
+            energy?: number;
+        };
+        /** @description Omit for the default green Wixzel mascot. */
+        MascotSpecInput: {
+            /** @enum {string} */
+            format?: "wixzel.mascot";
+            /** @enum {number} */
+            version?: 1;
+            name?: string;
+            /**
+             * @description The body’s fill.
+             * @example #1388ff
+             */
+            color?: string;
+            shape: components["schemas"]["MascotShape"];
+            eyes: components["schemas"]["MascotEyesInput"];
+            /**
+             * @deprecated
+             * @description Ignored. Every mascot has a smile, placed from the eyes.
+             */
+            mouth?: unknown;
+            personality?: components["schemas"]["MascotPersonality"];
+        };
+        /** @description Its look. Omit for the default green Wixzel mascot; change it later with `PATCH /v1/agents/{id}/mascot`. */
+        AgentMascotInput: {
+            spec?: components["schemas"]["MascotSpecInput"];
+            welcome_message?: string;
+        };
+        /** @description WhatsApp settings. Fields you leave out keep their value; every tool starts off. */
+        UpdateAgentWhatsApp: components["schemas"]["AgentWhatsApp"] & {
+            tools?: {
+                /** @description Send the caller free text on WhatsApp, inside their 24-hour window. */
+                messages?: boolean;
+                /** @description Send approved templates from `allowed_templates` and the purpose templates. */
+                templates?: boolean;
+                /** @description Send knowledge-base files whose original was kept: brochures, photos, videos. */
+                media?: boolean;
+                /** @description Schedule a reminder or follow-up template for later. */
+                schedule?: boolean;
+                /** @description Offer reply buttons and lists, in a WhatsApp chat. */
+                interactive?: boolean;
+            };
+            /** @description The template used for each purpose. */
+            templates?: {
+                follow_up?: {
+                    name: string;
+                    language?: string | null;
+                } | null;
+                reminder?: {
+                    name: string;
+                    language?: string | null;
+                } | null;
+                booking_confirmation?: {
+                    name: string;
+                    language?: string | null;
+                } | null;
+            };
+        };
         CreateAgent: {
             name: string;
             /** @description The agent's instructions. Spoken conversation, so keep it short and concrete. */
@@ -8221,18 +9794,20 @@ export type components = {
             opening_message: string;
             voice: components["schemas"]["VoiceConfig"] & Record<string, never>;
             /** @default en-US */
-            language: string;
+            language?: string;
             /** @example 6a96a3ead6e886d42462dd3e */
             knowledge_base_id?: string;
             /** @example 6a96a3ead6e886d42462dd3e */
             outbound_phone_number_id?: string;
             /** @default false */
-            appointment_booking_enabled: boolean;
+            appointment_booking_enabled?: boolean;
             human_transfer?: components["schemas"]["HumanTransfer"] & unknown;
             /** @description MCP servers this agent may use during a call (at most 5). Only each server’s enabled tools are offered, and only while the server is `ready`. Replaced as a whole when sent; send [] to remove all. */
             mcp_server_ids?: string[];
             /** @description Your own tools this agent may use (at most 20). Client tools are only offered on web and app sessions. Replaced as a whole when sent; send [] to remove all. */
             tool_ids?: string[];
+            mascot?: components["schemas"]["AgentMascotInput"];
+            whatsapp?: components["schemas"]["UpdateAgentWhatsApp"];
         };
         UpdateAgent: {
             name?: string;
@@ -8242,7 +9817,7 @@ export type components = {
             opening_message?: string;
             voice?: components["schemas"]["VoiceConfig"] & Record<string, never>;
             /** @default en-US */
-            language: string;
+            language?: string;
             /**
              * @description Send null to stop the agent using a knowledge base.
              * @example 6a96a3ead6e886d42462dd3e
@@ -8251,13 +9826,62 @@ export type components = {
             /** @example 6a96a3ead6e886d42462dd3e */
             outbound_phone_number_id?: string;
             /** @default false */
-            appointment_booking_enabled: boolean;
+            appointment_booking_enabled?: boolean;
             human_transfer?: components["schemas"]["HumanTransfer"] & unknown;
             /** @description MCP servers this agent may use during a call (at most 5). Only each server’s enabled tools are offered, and only while the server is `ready`. Replaced as a whole when sent; send [] to remove all. */
             mcp_server_ids?: string[];
             /** @description Your own tools this agent may use (at most 20). Client tools are only offered on web and app sessions. Replaced as a whole when sent; send [] to remove all. */
             tool_ids?: string[];
+            whatsapp?: components["schemas"]["UpdateAgentWhatsApp"];
         };
+        /** @description Approximate, from the caller's address. Null for phone calls. */
+        CallerLocation: {
+            city: string | null;
+            region: string | null;
+            /**
+             * @description ISO 3166 country code.
+             * @example IN
+             */
+            country: string | null;
+        };
+        CallerPlatform: {
+            /**
+             * @description `share_link` the agent's share page, `website` its widget on your site, `app` the Wixzel Voice app, `phone` a call to one of your numbers.
+             * @enum {string|null}
+             */
+            source: "share_link" | "website" | "app" | "phone" | null;
+            /** @example Chrome */
+            browser: string | null;
+            /** @example Android 14 */
+            os: string | null;
+            /**
+             * @description `mobile`, `tablet` or `desktop`, when known.
+             * @example mobile
+             */
+            device: string | null;
+        };
+        /** @description Who called: for inbound phone calls and calls through an agent's mascot (share link, website widget, app). Null for outbound calls and API sessions. */
+        CallCaller: {
+            /**
+             * @description The caller, across all their calls to this agent.
+             * @example 6a96a3ead6e886d42462dd3e
+             */
+            id: string | null;
+            name: string | null;
+            email: string | null;
+            phone: string | null;
+            /**
+             * @description How the name and contact were learned: a Google sign-in, the Wixzel account the caller was signed in to in the app, or a form the caller filled in (not checked). Null when the caller gave none.
+             * @enum {string|null}
+             */
+            verified_by: "google" | "app" | "form" | null;
+            location: components["schemas"]["CallerLocation"];
+            platform: components["schemas"]["CallerPlatform"];
+            /** @description The page a website widget call was made from. */
+            page_url: string | null;
+            /** @description Whether this caller is blocked now. */
+            blocked: boolean;
+        } | null;
         Call: {
             /** @example 6a96a3ead6e886d42462dd3e */
             id: string;
@@ -8270,7 +9894,7 @@ export type components = {
             /** @enum {string} */
             direction: "inbound" | "outbound";
             /**
-             * @description `phone` for a call over your SIP trunk; `web` for a realtime session from a browser or app (POST /v1/realtime/sessions). Web sessions are inbound and have no `from`/`to`.
+             * @description `phone` for a call over your SIP trunk; `web` for a realtime session from a browser or app (POST /v1/realtime/sessions). Web sessions are inbound; their `from` is the caller's name or contact when known.
              * @enum {string}
              */
             channel: "phone" | "web";
@@ -8305,6 +9929,7 @@ export type components = {
              * @example The provider rejected the call outright (403/407). In order of likelihood: your carrier account is suspended, closed, or out of balance; …
              */
             failure_reason: string | null;
+            caller: components["schemas"]["CallCaller"];
             /**
              * Format: date-time
              * @description ISO 8601, always UTC.
@@ -8334,6 +9959,65 @@ export type components = {
              * @example This is a test call from Wixzel Voice. Goodbye.
              */
             phrase?: string;
+        };
+        /** @description Make an agent from a `website_url` (its content becomes the agent’s knowledge base, its colour and tone the mascot), a `description`, or both. The agent comes back at once with `mascot.status: building` and a generic prompt it can already talk with; poll it until the mascot is `ready`. */
+        GenerateAgent: {
+            /**
+             * Format: uri
+             * @description A website to take the business’s name, colour, tone and facts from. Read once, not stored.
+             * @example https://example.com
+             */
+            website_url?: string;
+            /**
+             * @description The business and how it should come across: the brand, its tone, a colour.
+             * @example A calm, friendly receptionist for a dental clinic in Kochi. Teal.
+             */
+            description?: string;
+            /** @description What the agent calls itself. Without it, the generator picks a name. */
+            name?: string;
+            /**
+             * @description `receptionist`, `support`, `sales`, `guide`, or your own words. Shapes what the agent does.
+             * @example receptionist
+             */
+            role?: string;
+        };
+        /** @description Public link and embed settings. Turning either on lets strangers call the agent on your credit, so this also needs `calls:write`. */
+        UpdateMascotSharing: {
+            /**
+             * @description What a caller must give before a call through the share link or website widget: `none`, `contact` (a name and a phone number or email), or `google` (a Google sign-in, which identifies them to you and never creates a Wixzel account). Callers from the app are already signed in.
+             * @enum {string}
+             */
+            caller_info?: "none" | "contact" | "google";
+            link?: boolean;
+            embed?: boolean;
+            /** @description Replaces the list. Each is reduced to its origin (scheme, host and port). */
+            embed_origins?: string[];
+            max_call_seconds?: number;
+            daily_minutes?: number;
+            calls_per_visitor_daily?: number;
+            max_concurrent_calls?: number;
+        };
+        UpdateAgentMascot: {
+            spec?: components["schemas"]["MascotSpecInput"] & unknown;
+            /** @description What its speech bubble says before a call. Null or empty uses the agent’s opening line. */
+            welcome_message?: string | null;
+            sharing?: components["schemas"]["UpdateMascotSharing"];
+        };
+        /** @description A new look for the agent’s mascot from a website, a description, or both; send neither for a random one. The agent’s prompt is never changed. */
+        GenerateAgentMascot: {
+            /**
+             * Format: uri
+             * @description A website to take the business’s name, colour, tone and facts from. Read once, not stored.
+             * @example https://example.com
+             */
+            website_url?: string;
+            /**
+             * @description The business and how it should come across: the brand, its tone, a colour.
+             * @example A calm, friendly receptionist for a dental clinic in Kochi. Teal.
+             */
+            description?: string;
+            /** @description With `website_url`: rewrite the agent’s knowledge base from the website. This also changes what it says on phone calls. Without it the website only sets the look (and gives the agent a knowledge base if it has none). */
+            refresh_knowledge?: boolean;
         };
         RealtimeSession: {
             /**
@@ -8397,7 +10081,7 @@ export type components = {
              * @description Arbitrary key/value data, usable as merge fields in prompts.
              * @default {}
              */
-            fields: {
+            fields?: {
                 [key: string]: string;
             };
             tags: string[];
@@ -8580,7 +10264,7 @@ export type components = {
              */
             url: string;
         };
-        /** @description A document in a knowledge base. Its text is read and split into passages; an agent using the knowledge base searches them during a call with the built-in `search_knowledge` tool. The original file is not kept. */
+        /** @description A file in a knowledge base. A document’s text is read and split into passages; an agent using the knowledge base searches them during a call with the built-in `search_knowledge` tool. An image or video is found by its `description`. The original is kept so agents can send it on WhatsApp. */
         KnowledgeFile: {
             /** @example 6a96a3ead6e886d42462dd3e */
             id: string;
@@ -8589,8 +10273,11 @@ export type components = {
             /** @example 6a96a3ead6e886d42462dd3e */
             knowledge_base_id: string;
             name: string;
-            /** @enum {string} */
-            kind: "pdf" | "docx" | "txt" | "md" | "csv" | "html";
+            /**
+             * @description `image` and `video` are for agents to send on WhatsApp; they are found by their `description`.
+             * @enum {string}
+             */
+            kind: "pdf" | "docx" | "txt" | "md" | "csv" | "html" | "image" | "video";
             bytes: number;
             pages: number | null;
             /** @description Characters of text read from it. */
@@ -8605,6 +10292,11 @@ export type components = {
             /** @description Why it failed, or a note on a ready file (such as only part of it being kept). */
             error: string | null;
             source_url: string | null;
+            /** @description What the file is or shows. Required for images and videos. */
+            description: string;
+            mime_type: string | null;
+            /** @description Whether agents can send it on WhatsApp: its original was kept. Files added before WhatsApp sending was available are not. */
+            sendable: boolean;
             /**
              * Format: date-time
              * @description ISO 8601, always UTC.
@@ -8622,8 +10314,10 @@ export type components = {
             next_cursor: string | null;
         };
         AddKnowledgeFileMultipart: {
-            /** @description Up to 5 documents per request: PDF, DOCX, TXT, MD, CSV or HTML, up to 10 MB each. At most 20 files per knowledge base. */
+            /** @description Up to 5 files per request. Documents: PDF, DOCX, TXT, MD, CSV or HTML, up to 10 MB each, at most 20 per knowledge base. To send on WhatsApp: JPEG or PNG images up to 5 MB and MP4 or 3GP videos up to 16 MB, at most 30 per knowledge base. */
             files: string[];
+            /** @description What the files are or show. Required when sending an image or video. */
+            description?: string;
         };
         AddKnowledgeFile: {
             /**
@@ -8634,6 +10328,8 @@ export type components = {
             url: string;
             /** @description What to call it. Defaults to the file name in the URL. */
             name?: string;
+            /** @description What it is or shows. Required for an image or video. */
+            description?: string;
         };
         PhoneNumber: {
             /** @example 6a96a3ead6e886d42462dd3e */
@@ -8738,12 +10434,12 @@ export type components = {
             name: string;
             host: string;
             /** @default 5060 */
-            port: number;
+            port?: number;
             /**
              * @default udp
              * @enum {string}
              */
-            transport: "udp" | "tcp" | "tls";
+            transport?: "udp" | "tcp" | "tls";
             username?: string;
             password?: string;
             auth_realm?: string;
@@ -8753,19 +10449,19 @@ export type components = {
              * @description Whether to keep the leading "+" when dialling, so the request URI reads sip:+15551234567@host. Twilio and Telnyx expect it. Many wholesale carriers cannot parse it and answer 408 Request Timeout after a few seconds, with the call showing in their portal as received but never answered. Set false to send bare digits instead.
              * @default true
              */
-            send_plus: boolean;
+            send_plus?: boolean;
             provider_name?: string;
         };
         UpdateSipTrunk: {
             name?: string;
             host?: string;
             /** @default 5060 */
-            port: number;
+            port?: number;
             /**
              * @default udp
              * @enum {string}
              */
-            transport: "udp" | "tcp" | "tls";
+            transport?: "udp" | "tcp" | "tls";
             username?: string;
             password?: string;
             auth_realm?: string;
@@ -8775,7 +10471,7 @@ export type components = {
              * @description Whether to keep the leading "+" when dialling, so the request URI reads sip:+15551234567@host. Twilio and Telnyx expect it. Many wholesale carriers cannot parse it and answer 408 Request Timeout after a few seconds, with the call showing in their portal as received but never answered. Set false to send bare digits instead.
              * @default true
              */
-            send_plus: boolean;
+            send_plus?: boolean;
             provider_name?: string;
         };
         SipTrunkStatus: {
@@ -9008,7 +10704,7 @@ export type components = {
              * @default none
              * @enum {string}
              */
-            type: "none" | "headers" | "oauth";
+            type?: "none" | "headers" | "oauth";
             /** @description Used when `type` is `headers`. Replaced as a whole when sent. */
             headers?: components["schemas"]["McpServerHeader"][];
             oauth?: {
@@ -9037,7 +10733,7 @@ export type components = {
              * @default auto
              * @enum {string}
              */
-            transport: "auto" | "streamable_http" | "sse";
+            transport?: "auto" | "streamable_http" | "sse";
             auth?: components["schemas"]["McpServerAuth"];
             /** @description Names of the tools agents may call. Replaced as a whole when sent. When never set, the first discovery enables only the tools the server marks read-only; anything that writes has to be switched on deliberately. */
             enabled_tools?: string[];
@@ -9059,7 +10755,7 @@ export type components = {
              * @default auto
              * @enum {string}
              */
-            transport: "auto" | "streamable_http" | "sse";
+            transport?: "auto" | "streamable_http" | "sse";
             auth?: components["schemas"]["McpServerAuth"];
             /** @description Names of the tools agents may call. Replaced as a whole when sent. When never set, the first discovery enables only the tools the server marks read-only; anything that writes has to be switched on deliberately. */
             enabled_tools?: string[];
@@ -9143,7 +10839,7 @@ export type components = {
             /** @enum {string} */
             type: "object";
             /** @default {} */
-            properties: {
+            properties?: {
                 [key: string]: {
                     /** @enum {string} */
                     type: "string" | "number" | "integer" | "boolean" | "array" | "object";
@@ -9198,14 +10894,14 @@ export type components = {
                  * @default POST
                  * @enum {string}
                  */
-                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+                method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
                 /** @description Sent with every request, such as an API key. Replaced as a whole when sent. */
                 headers?: components["schemas"]["ToolHeader"][];
                 /**
                  * @description How long the agent waits for the answer. The caller hears silence meanwhile, so keep it short.
                  * @default 10000
                  */
-                timeout_ms: number;
+                timeout_ms?: number;
             };
         } | {
             /**
@@ -9226,9 +10922,9 @@ export type components = {
                  * @description Wait for the app to answer (it can return data to the agent), or tell the agent it is done at once, for actions such as opening a page.
                  * @default true
                  */
-                wait_for_result: boolean;
+                wait_for_result?: boolean;
                 /** @default 10000 */
-                timeout_ms: number;
+                timeout_ms?: number;
             };
         };
         UpdateTool: {
@@ -9255,23 +10951,23 @@ export type components = {
                  * @default POST
                  * @enum {string}
                  */
-                method: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
+                method?: "GET" | "POST" | "PUT" | "PATCH" | "DELETE";
                 /** @description Sent with every request, such as an API key. Replaced as a whole when sent. */
                 headers?: components["schemas"]["ToolHeader"][];
                 /**
                  * @description How long the agent waits for the answer. The caller hears silence meanwhile, so keep it short.
                  * @default 10000
                  */
-                timeout_ms: number;
+                timeout_ms?: number;
             };
             client?: {
                 /**
                  * @description Wait for the app to answer (it can return data to the agent), or tell the agent it is done at once, for actions such as opening a page.
                  * @default true
                  */
-                wait_for_result: boolean;
+                wait_for_result?: boolean;
                 /** @default 10000 */
-                timeout_ms: number;
+                timeout_ms?: number;
             };
         };
         ToolTestResult: {
@@ -9292,7 +10988,7 @@ export type components = {
              *       "order_id": "A-1042"
              *     }
              */
-            arguments: {
+            arguments?: {
                 [key: string]: unknown;
             };
         };
@@ -9354,7 +11050,7 @@ export type components = {
              * @default elevenlabs
              * @enum {string}
              */
-            provider: "elevenlabs" | "sarvam";
+            provider?: "elevenlabs" | "sarvam";
             /**
              * @description The language spoken in the recording. Required for `sarvam`.
              * @example ml-IN
@@ -9376,7 +11072,7 @@ export type components = {
              * @default elevenlabs
              * @enum {string}
              */
-            provider: "elevenlabs" | "sarvam";
+            provider?: "elevenlabs" | "sarvam";
             /**
              * @description The language spoken in the recording. Required for `sarvam`.
              * @example ml-IN
@@ -9392,376 +11088,6 @@ export type components = {
         UpdateVoice: {
             name?: string;
             description?: string | null;
-        };
-        /** @description Why a build failed. */
-        MascotError: {
-            code: string;
-            message: string;
-        } | null;
-        MascotShape: {
-            /**
-             * @description The body. `blob` is a random soft blob picked by `seed`; `custom` is your own outline in `points`.
-             * @example drop
-             * @enum {string}
-             */
-            kind: "circle" | "drop" | "triangle" | "cloud" | "pill" | "flower" | "squircle" | "blob" | "heart" | "custom";
-            /**
-             * @description Degrees, + clockwise. Clamped to −45…45. A few degrees of tilt makes it feel alive.
-             * @example -8
-             */
-            rotation?: number;
-            /**
-             * @description Width relative to height. Clamped to 0.6…1.6.
-             * @example 1
-             */
-            aspect?: number;
-            /**
-             * @description `blob` only: which blob.
-             * @example 7
-             */
-            seed?: number;
-            /** @description `custom` only: a closed outline as x,y pairs in −1…1 (at least three points). */
-            points?: number[];
-        };
-        MascotEyes: {
-            /**
-             * @description `pill` tall capsules, `round` dots, `block` big rounded rectangles, `line` sleepy dashes.
-             * @example pill
-             * @enum {string}
-             */
-            style: "pill" | "round" | "block" | "line";
-            /** @example #ffffff */
-            color: string;
-            /**
-             * @description One eye, in body units (the body is 2 units tall). 0.05…0.6.
-             * @example 0.2
-             */
-            width: number;
-            /**
-             * @description 0.05…0.8.
-             * @example 0.42
-             */
-            height: number;
-            /**
-             * @description Centre to centre. 0.1…1.2.
-             * @example 0.42
-             */
-            gap: number;
-            /**
-             * @description Where the pair sits, from the body’s centre. −0.6…0.6.
-             * @example 0
-             */
-            x: number;
-            /**
-             * @description Negative is up. −0.7…0.6.
-             * @example -0.12
-             */
-            y: number;
-            /**
-             * @description Degrees both eyes lean. −60…60.
-             * @example 0
-             */
-            tilt: number;
-            /**
-             * @description Shrinks one eye so the face looks turned (+ shrinks the right). −0.6…0.6.
-             * @example 0
-             */
-            turn?: number;
-        };
-        /** @description Always a smile under the eyes, set by the server. It opens and closes with the voice. */
-        MascotMouth: {
-            /** @enum {string} */
-            style: "smile";
-            /** @description Worked out from the eye width. */
-            width: number;
-            /** @description Below the body’s centre, worked out from the eyes. */
-            y: number;
-        };
-        /** @description The whole mascot. Draw it with the mascot runtime, or port the renderer: it is one shape and two eyes. */
-        MascotSpec: {
-            /** @enum {string} */
-            format: "wixzel.mascot";
-            /** @enum {number} */
-            version: 1;
-            name: string;
-            /** @example #1388ff */
-            color: string;
-            shape: components["schemas"]["MascotShape"];
-            eyes: components["schemas"]["MascotEyes"];
-            mouth: components["schemas"]["MascotMouth"];
-            personality: {
-                bounce: number;
-                energy: number;
-            };
-        };
-        MascotSource: {
-            /**
-             * @description How the mascot was first made. Editing it later does not change this.
-             * @enum {string}
-             */
-            type: "manual" | "description" | "website" | "surprise";
-            description: string | null;
-            url: string | null;
-        };
-        MascotSharing: {
-            /** @description Anyone with the share link can see the mascot and call it. Calls are billed to you. */
-            link: boolean;
-            /** @description The website widget works, on the domains in `embed_origins` only. Calls are billed to you. */
-            embed: boolean;
-            /**
-             * @description Sites allowed to embed the mascot, as origins.
-             * @example [
-             *       "https://example.com",
-             *       "https://www.example.com"
-             *     ]
-             */
-            embed_origins: string[];
-            /**
-             * @description Longest public call.
-             * @example 300
-             */
-            max_call_seconds: number;
-            /**
-             * @description Public call minutes per day across everyone, after which calls are refused until midnight UTC.
-             * @example 60
-             */
-            daily_minutes: number;
-            /**
-             * @description Public calls one visitor (by IP address) may make per day.
-             * @example 3
-             */
-            calls_per_visitor_daily: number;
-            /**
-             * @description Public calls at once, so a busy page cannot take every call slot your account has.
-             * @example 2
-             */
-            max_concurrent_calls: number;
-        };
-        Mascot: {
-            /** @example 6a96a3ead6e886d42462dd3e */
-            id: string;
-            /** @enum {string} */
-            object: "mascot";
-            /** @example Pebble */
-            name: string;
-            /**
-             * @description What it does for the business.
-             * @example receptionist
-             */
-            role: string | null;
-            /**
-             * @description Shown in its speech bubble on the share page and the website widget before a call. Null uses the agent’s opening line.
-             * @example Hi! I’m Molly from Smile Dental. Tap Call to talk to me.
-             */
-            welcome_message: string | null;
-            /**
-             * @description `building` while a generation runs; poll until it is `ready` or `failed`.
-             * @enum {string}
-             */
-            status: "ready" | "building" | "failed";
-            /**
-             * @description While building: the step it is on.
-             * @enum {string|null}
-             */
-            status_detail: "reading_website" | "designing" | "writing_knowledge" | "saving" | null;
-            error: components["schemas"]["MascotError"];
-            spec: components["schemas"]["MascotSpec"];
-            /**
-             * @description The agent that talks for it. Start a call with `POST /v1/realtime/sessions` and this `agent_id`.
-             * @example 6a96a3ead6e886d42462dd3e
-             */
-            agent_id: string | null;
-            /**
-             * @description What it knows. Edit it with the knowledge base endpoints.
-             * @example 6a96a3ead6e886d42462dd3e
-             */
-            knowledge_base_id: string | null;
-            source: components["schemas"]["MascotSource"];
-            /** @description What was read off the website, when it was made from one. */
-            brand: {
-                primary_color: string | null;
-                site_name: string | null;
-            };
-            /**
-             * @description The id in its share link and embed code. Null until sharing is first turned on.
-             * @example m_4fT9qLx2Bv8K
-             */
-            public_id: string | null;
-            sharing: components["schemas"]["MascotSharing"];
-            /**
-             * Format: date-time
-             * @description ISO 8601, always UTC.
-             * @example 2026-09-01T12:00:00.000Z
-             */
-            created_at: string;
-            /**
-             * Format: date-time
-             * @description ISO 8601, always UTC.
-             * @example 2026-09-01T12:00:00.000Z
-             */
-            updated_at: string;
-        };
-        MascotList: {
-            /** @enum {string} */
-            object: "list";
-            data: components["schemas"]["Mascot"][];
-            /** @description True when more records exist after this page. */
-            has_more: boolean;
-            /** @description Pass as starting_after to fetch the next page. */
-            next_cursor: string | null;
-        };
-        MascotEyesInput: {
-            /**
-             * @description `pill` tall capsules, `round` dots, `block` big rounded rectangles, `line` sleepy dashes.
-             * @example pill
-             * @enum {string}
-             */
-            style: "pill" | "round" | "block" | "line";
-            /** @example #ffffff */
-            color?: string;
-            /** @description Clamped to 0.05…0.6. */
-            width?: number;
-            /** @description Clamped to 0.05…0.8. */
-            height?: number;
-            /** @description Clamped to 0.1…1.2. */
-            gap?: number;
-            /** @description Clamped to −0.6…0.6. */
-            x?: number;
-            /** @description Clamped to −0.7…0.6. */
-            y?: number;
-            /** @description Clamped to −60…60. */
-            tilt?: number;
-            /** @description Clamped to −0.6…0.6. */
-            turn?: number;
-        };
-        MascotPersonality: {
-            /**
-             * @description How springy and wobbly the body is, 0…1.
-             * @example 0.6
-             */
-            bounce?: number;
-            /**
-             * @description How much it moves on its own when idle, 0…1.
-             * @example 0.5
-             */
-            energy?: number;
-        };
-        /** @description A mascot to draw. Unknown fields are dropped and numbers outside their range are clamped, so what is stored is always drawable; the response shows the spec as saved. */
-        MascotSpecInput: {
-            /** @enum {string} */
-            format?: "wixzel.mascot";
-            /** @enum {number} */
-            version?: 1;
-            name?: string;
-            /**
-             * @description The body’s fill.
-             * @example #1388ff
-             */
-            color?: string;
-            shape: components["schemas"]["MascotShape"];
-            eyes: components["schemas"]["MascotEyesInput"];
-            /**
-             * @deprecated
-             * @description Ignored. Every mascot has a smile, placed from the eyes.
-             */
-            mouth?: unknown;
-            personality?: components["schemas"]["MascotPersonality"];
-        };
-        MascotAgentInput: {
-            /** @description What it calls itself. Defaults to the mascot’s name. */
-            name?: string;
-            opening_message?: string;
-            /** @description A line or two on how it comes across. */
-            persona?: string;
-            /** @example en */
-            language?: string;
-        };
-        MascotKnowledgeInput: {
-            business_name?: string;
-            /** @description What the business is, does, where and when. */
-            basic_info?: string;
-            faqs?: {
-                question: string;
-                answer: string;
-            }[];
-            other_info?: string;
-        };
-        CreateMascot: {
-            /**
-             * @description Defaults to the spec’s own `name`.
-             * @example Pebble
-             */
-            name?: string;
-            spec: components["schemas"]["MascotSpecInput"];
-            /**
-             * @description `receptionist`, `support`, `sales`, `guide`, or your own words. Shapes what the agent does.
-             * @example receptionist
-             */
-            role?: string;
-            welcome_message?: string;
-            /**
-             * @description Talk through an agent you already have. Without it, a new agent and knowledge base are made for the mascot (needs `agents:write` and `knowledge_bases:write`).
-             * @example 6a96a3ead6e886d42462dd3e
-             */
-            agent_id?: string;
-            agent?: components["schemas"]["MascotAgentInput"];
-            knowledge?: components["schemas"]["MascotKnowledgeInput"];
-        };
-        /** @description Send a `website_url` (its colour, name and content become the mascot’s look and knowledge), a `description`, or both, with the `role` it plays. Send neither for a random look. The answer comes back at once with `status: building`; poll the mascot until it is `ready`. */
-        GenerateMascot: {
-            /**
-             * @description What the mascot should feel like: the brand, its tone, a colour.
-             * @example A calm, friendly receptionist for a dental clinic in Kochi. Teal.
-             */
-            description?: string;
-            /**
-             * Format: uri
-             * @description A website to take the brand’s name, colour and tone from. Read once, not stored.
-             * @example https://example.com
-             */
-            website_url?: string;
-            /** @description Overrides the name the generator picks. */
-            name?: string;
-            /**
-             * @description `receptionist`, `support`, `sales`, `guide`, or your own words. Shapes what the agent does.
-             * @example receptionist
-             */
-            role?: string;
-            /**
-             * @description An agent of yours to talk for the mascot. It keeps its own knowledge base; the website only sets the look, unless `refresh_knowledge` is true. If the agent has no knowledge base, one is made from the website. Omit to get a new agent with a knowledge base made from the website.
-             * @example 6a96a3ead6e886d42462dd3e
-             */
-            agent_id?: string;
-            /** @description With `agent_id` and `website_url`: rewrite that agent’s knowledge base from the website. This also changes what the agent says on phone calls. */
-            refresh_knowledge?: boolean;
-        };
-        /** @description Public link and embed settings. Turning either on lets strangers call it on your credit, so this also needs `calls:write`. */
-        UpdateMascotSharing: {
-            link?: boolean;
-            embed?: boolean;
-            /** @description Replaces the list. Each is reduced to its origin (scheme, host and port). */
-            embed_origins?: string[];
-            max_call_seconds?: number;
-            daily_minutes?: number;
-            calls_per_visitor_daily?: number;
-            max_concurrent_calls?: number;
-        };
-        UpdateMascot: {
-            name?: string;
-            /**
-             * @description `receptionist`, `support`, `sales`, `guide`, or your own words. Shapes what the agent does.
-             * @example receptionist
-             */
-            role?: string | null;
-            /** @description What its speech bubble says before a call. Null or empty uses the agent’s opening line. */
-            welcome_message?: string | null;
-            spec?: components["schemas"]["MascotSpecInput"] & unknown;
-            /**
-             * @description Talk through this agent instead. The agent the mascot made is kept, not deleted.
-             * @example 6a96a3ead6e886d42462dd3e
-             */
-            agent_id?: string;
-            sharing?: components["schemas"]["UpdateMascotSharing"];
         };
         CampaignList: {
             /** @enum {string} */
@@ -9832,7 +11158,7 @@ export type components = {
              */
             date_time: string;
             /** @default 30 */
-            duration_minutes: number;
+            duration_minutes?: number;
             notes?: string;
             /** @example 6a96a3ead6e886d42462dd3e */
             agent_id: string;
@@ -9850,12 +11176,67 @@ export type components = {
              */
             date_time?: string;
             /** @default 30 */
-            duration_minutes: number;
+            duration_minutes?: number;
             notes?: string;
             /** @example 6a96a3ead6e886d42462dd3e */
             agent_id?: string;
             /** @example 6a96a3ead6e886d42462dd3e */
             lead_id?: string;
+        };
+        Caller: {
+            /** @example 6a96a3ead6e886d42462dd3e */
+            id: string;
+            /** @enum {string} */
+            object: "caller";
+            /** @example 6a96a3ead6e886d42462dd3e */
+            agent_id: string;
+            /** @enum {string} */
+            kind: "web" | "app" | "phone";
+            name: string | null;
+            email: string | null;
+            phone: string | null;
+            /**
+             * @description How the name and contact were learned: a Google sign-in, the Wixzel account the caller was signed in to in the app, or a form the caller filled in (not checked). Null when the caller gave none.
+             * @enum {string|null}
+             */
+            verified_by: "google" | "app" | "form" | null;
+            location: components["schemas"]["CallerLocation"] & unknown;
+            platform: components["schemas"]["CallerPlatform"] & unknown;
+            page_url: string | null;
+            call_count: number;
+            /** @description A blocked caller cannot call this agent again: not from its share link, its website widget, the app, or by phone. */
+            blocked: boolean;
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            blocked_at: string | null;
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            first_seen_at: string;
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            last_seen_at: string;
+        };
+        CallerList: {
+            /** @enum {string} */
+            object: "list";
+            data: components["schemas"]["Caller"][];
+            /** @description True when more records exist after this page. */
+            has_more: boolean;
+            /** @description Pass as starting_after to fetch the next page. */
+            next_cursor: string | null;
+        };
+        UpdateCaller: {
+            /** @description Block or unblock this caller for its agent. */
+            blocked: boolean;
         };
         CreateCall: {
             /** @example +14155550100 */
@@ -9983,7 +11364,7 @@ export type components = {
             object: "usage_event";
             session_id: string | null;
             /** @enum {string} */
-            component: "stt" | "llm" | "tts" | "realtime" | "telephony" | "platform_fee" | "platform_api" | "voice_clone";
+            component: "stt" | "llm" | "tts" | "realtime" | "telephony" | "platform_fee" | "platform_api" | "voice_clone" | "whatsapp";
             provider: string;
             model: string;
             /** @example second */
@@ -10035,7 +11416,7 @@ export type components = {
             total_display: string;
             by_component: {
                 /** @enum {string} */
-                component: "stt" | "llm" | "tts" | "realtime" | "telephony" | "platform_fee" | "platform_api" | "voice_clone";
+                component: "stt" | "llm" | "tts" | "realtime" | "telephony" | "platform_fee" | "platform_api" | "voice_clone" | "whatsapp";
                 provider: string;
                 model: string;
                 quantity: number;
@@ -10149,7 +11530,7 @@ export type components = {
             /** @example wv_live_ */
             prefix: string;
             last4: string;
-            scopes: ("agents:read" | "agents:write" | "calls:read" | "calls:write" | "leads:read" | "leads:write" | "campaigns:read" | "campaigns:write" | "knowledge_bases:read" | "knowledge_bases:write" | "phone_numbers:read" | "phone_numbers:write" | "phone_numbers:purchase" | "sip_trunks:read" | "sip_trunks:write" | "appointments:read" | "appointments:write" | "mcp_servers:read" | "mcp_servers:write" | "tools:read" | "tools:write" | "voices:read" | "voices:write" | "mascots:read" | "mascots:write" | "webhooks:read" | "webhooks:write" | "api_keys:read" | "api_keys:write" | "usage:read" | "billing:read" | "billing:write")[];
+            scopes: ("agents:read" | "agents:write" | "calls:read" | "calls:write" | "leads:read" | "leads:write" | "campaigns:read" | "campaigns:write" | "knowledge_bases:read" | "knowledge_bases:write" | "phone_numbers:read" | "phone_numbers:write" | "phone_numbers:purchase" | "sip_trunks:read" | "sip_trunks:write" | "appointments:read" | "appointments:write" | "mcp_servers:read" | "mcp_servers:write" | "tools:read" | "tools:write" | "voices:read" | "voices:write" | "whatsapp:read" | "whatsapp:write" | "webhooks:read" | "webhooks:write" | "api_keys:read" | "api_keys:write" | "usage:read" | "billing:read" | "billing:write")[];
             /**
              * @description Guardrail, enforced within about a minute. Not a hard cap.
              * @example 194000
@@ -10194,7 +11575,7 @@ export type components = {
             /** @description For your own reference, e.g. "production backend". */
             name: string;
             /** @description Grant only what the key needs. There is no admin scope. */
-            scopes: ("agents:read" | "agents:write" | "calls:read" | "calls:write" | "leads:read" | "leads:write" | "campaigns:read" | "campaigns:write" | "knowledge_bases:read" | "knowledge_bases:write" | "phone_numbers:read" | "phone_numbers:write" | "phone_numbers:purchase" | "sip_trunks:read" | "sip_trunks:write" | "appointments:read" | "appointments:write" | "mcp_servers:read" | "mcp_servers:write" | "tools:read" | "tools:write" | "voices:read" | "voices:write" | "mascots:read" | "mascots:write" | "webhooks:read" | "webhooks:write" | "api_keys:read" | "api_keys:write" | "usage:read" | "billing:read" | "billing:write")[];
+            scopes: ("agents:read" | "agents:write" | "calls:read" | "calls:write" | "leads:read" | "leads:write" | "campaigns:read" | "campaigns:write" | "knowledge_bases:read" | "knowledge_bases:write" | "phone_numbers:read" | "phone_numbers:write" | "phone_numbers:purchase" | "sip_trunks:read" | "sip_trunks:write" | "appointments:read" | "appointments:write" | "mcp_servers:read" | "mcp_servers:write" | "tools:read" | "tools:write" | "voices:read" | "voices:write" | "whatsapp:read" | "whatsapp:write" | "webhooks:read" | "webhooks:write" | "api_keys:read" | "api_keys:write" | "usage:read" | "billing:read" | "billing:write")[];
             /**
              * @description Micro-USD. 1_000_000 = $1.00.
              * @example 194000
@@ -10342,6 +11723,399 @@ export type components = {
             /** @description Pass as starting_after to fetch the next page. */
             next_cursor: string | null;
         };
+        WhatsAppAccountSettings: {
+            /** @description Whether the agent answers messages. Off keeps the number connected for sending only. */
+            messaging_enabled: boolean;
+            /** @description Answer a voice note with a voice note in the agent’s voice, on engines that can (classic and sarvam). Otherwise replies are text. */
+            voice_note_replies: boolean;
+            /** @description Mark messages read and show “typing…” while the agent works. */
+            typing_indicator: boolean;
+            /**
+             * @description A conversation with no message for this long closes; the next message starts a new one.
+             * @example 15
+             */
+            inactivity_minutes: number;
+            /** @description Sent instead of an AI reply when your balance is too low to answer. Empty sends nothing. */
+            offline_reply: string;
+            /** @description On a number shared with the WhatsApp Business app: after a person replies from the app, the agent waits this long. */
+            human_pause_minutes: number;
+        };
+        WhatsAppAccount: {
+            /** @example 6a96a3ead6e886d42462dd3e */
+            id: string;
+            /** @enum {string} */
+            object: "whatsapp_account";
+            name: string;
+            /** @example +91 98765 43210 */
+            display_phone_number: string;
+            /** @description The business name WhatsApp shows. */
+            verified_name: string;
+            /** @description Meta’s id for the number. */
+            phone_number_id: string;
+            /** @description Meta’s id for the WhatsApp Business Account the number belongs to. */
+            waba_id: string;
+            /**
+             * @description GREEN, YELLOW, RED or UNKNOWN, as Meta rates the number.
+             * @example GREEN
+             */
+            quality_rating: string;
+            /**
+             * @description How many people the number may start conversations with per day.
+             * @example TIER_1K
+             */
+            messaging_limit_tier: string | null;
+            /**
+             * @description `embedded_signup` when connected in the console with Meta’s sign-up; `manual` when connected with your own Meta app’s token.
+             * @enum {string}
+             */
+            connection: "embedded_signup" | "manual";
+            /** @description The number also stays on the WhatsApp Business app. */
+            coexistence: boolean;
+            /** @enum {string} */
+            status: "connected" | "error" | "disconnected";
+            last_error: string | null;
+            webhook: {
+                /**
+                 * @description `ok` once a webhook from Meta has arrived for this number.
+                 * @enum {string}
+                 */
+                status: "pending" | "ok" | "error";
+                /**
+                 * Format: date-time
+                 * @description ISO 8601, always UTC.
+                 * @example 2026-09-01T12:00:00.000Z
+                 */
+                last_received_at: string | null;
+                /**
+                 * Format: uri
+                 * @description Where Meta sends this number’s webhooks. For a manual account, set it in your Meta app.
+                 */
+                url: string;
+            };
+            /**
+             * @description The agent that answers this number’s chats. With none, messages are stored and not answered.
+             * @example 6a96a3ead6e886d42462dd3e
+             */
+            inbound_agent_id: string | null;
+            settings: components["schemas"]["WhatsAppAccountSettings"];
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            created_at: string;
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            updated_at: string;
+        };
+        WhatsAppAccountList: {
+            /** @enum {string} */
+            object: "list";
+            data: components["schemas"]["WhatsAppAccount"][];
+            /** @description True when more records exist after this page. */
+            has_more: boolean;
+            /** @description Pass as starting_after to fetch the next page. */
+            next_cursor: string | null;
+        };
+        CreatedWhatsAppAccount: components["schemas"]["WhatsAppAccount"] & {
+            /** @description Shown once. Enter it with `webhook.url` in your Meta app’s WhatsApp webhook settings, and subscribe to the `messages` field. Empty when the number is in Wixzel Voice’s own Meta app, whose webhook is already set. */
+            verify_token: string;
+        };
+        CreateWhatsAppAccount: {
+            name?: string;
+            /** @description A permanent access token from your Meta app (a system user token) with whatsapp_business_messaging and whatsapp_business_management. */
+            access_token: string;
+            phone_number_id: string;
+            waba_id: string;
+            /** @description Your Meta app’s secret, from App settings > Basic. Used only to check that webhooks really come from Meta. */
+            app_secret: string;
+            /** @example 6a96a3ead6e886d42462dd3e */
+            inbound_agent_id?: string | null;
+        };
+        UpdateWhatsAppAccount: {
+            name?: string;
+            /** @example 6a96a3ead6e886d42462dd3e */
+            inbound_agent_id?: string | null;
+            settings?: components["schemas"]["WhatsAppAccountSettings"];
+        };
+        WhatsAppTemplate: {
+            /** @example 6a96a3ead6e886d42462dd3e */
+            id: string;
+            /** @enum {string} */
+            object: "whatsapp_template";
+            /** @example 6a96a3ead6e886d42462dd3e */
+            account_id: string;
+            name: string;
+            /** @example en_US */
+            language: string;
+            /**
+             * @description MARKETING, UTILITY or AUTHENTICATION.
+             * @example UTILITY
+             */
+            category: string | null;
+            /** @example APPROVED */
+            status: string | null;
+            /** @example Hi {{1}}, your appointment is on {{2}} at {{3}}. */
+            body: string;
+            /** @description How many values the body takes, in order. */
+            parameter_count: number;
+            /** @description The names of the values, for templates with named parameters. */
+            parameter_names: string[];
+            header_format: string | null;
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            synced_at: string;
+        };
+        WhatsAppTemplateList: {
+            /** @enum {string} */
+            object: "list";
+            data: components["schemas"]["WhatsAppTemplate"][];
+            /** @description True when more records exist after this page. */
+            has_more: boolean;
+            /** @description Pass as starting_after to fetch the next page. */
+            next_cursor: string | null;
+        };
+        SyncWhatsAppTemplates: {
+            /** @example 6a96a3ead6e886d42462dd3e */
+            account_id: string;
+        };
+        CreateWhatsAppTemplate: {
+            /** @example 6a96a3ead6e886d42462dd3e */
+            account_id: string;
+            /**
+             * @description Lowercase letters, digits and underscores.
+             * @example visit_reminder
+             */
+            name: string;
+            /**
+             * @description A WhatsApp language code, e.g. en_US, en, hi, ml.
+             * @default en_US
+             * @example en_US
+             */
+            language?: string;
+            /**
+             * @description UTILITY for confirmations, reminders and updates; MARKETING for offers. Meta may re-categorise it.
+             * @enum {string}
+             */
+            category: "UTILITY" | "MARKETING";
+            /** @description An optional bold first line, plain text, no placeholders. */
+            header?: string;
+            /**
+             * @description The message. Values go in as {{1}}, {{2}}, … in order.
+             * @example Hi {{1}}, a reminder of your visit on {{2}}.
+             */
+            body: string;
+            /**
+             * @description One sample value per placeholder, in order. Meta needs them to review the template.
+             * @default []
+             * @example [
+             *       "Asha",
+             *       "Thursday at 4 pm"
+             *     ]
+             */
+            examples?: string[];
+            /** @description An optional small grey last line. */
+            footer?: string;
+        };
+        WhatsAppMessage: {
+            /** @example 6a96a3ead6e886d42462dd3e */
+            id: string;
+            /** @enum {string} */
+            object: "whatsapp_message";
+            /** @example 6a96a3ead6e886d42462dd3e */
+            account_id: string;
+            /** @example 6a96a3ead6e886d42462dd3e */
+            conversation_id: string | null;
+            /** @description Meta’s message id. */
+            wamid: string | null;
+            /** @enum {string} */
+            direction: "in" | "out";
+            /** @example text */
+            type: string;
+            text: string;
+            /** @description A voice note’s transcript, or the option a person tapped. */
+            transcript: string | null;
+            /**
+             * @description Who sent it: the person, the agent in a chat, an agent’s tool, the API, the scheduler, Wixzel Voice, or a person on the WhatsApp Business app.
+             * @enum {string}
+             */
+            origin: "contact" | "chat" | "agent_tool" | "api" | "scheduled" | "system" | "business_app";
+            /** @enum {string} */
+            status: "received" | "accepted" | "sent" | "delivered" | "read" | "failed";
+            error: {
+                code: number | null;
+                message: string | null;
+            } | null;
+            template: {
+                name: string;
+                language: string | null;
+                category: string | null;
+            } | null;
+            /** @description What Meta reported charging for this message, once delivered. */
+            pricing: {
+                category: string | null;
+                billable: boolean | null;
+                type: string | null;
+            } | null;
+            /**
+             * @description Meta’s list rate for this message, as an estimate. Meta bills it to the payment method in WhatsApp Manager.
+             * @example 194000
+             */
+            meta_cost_micros: number;
+            /**
+             * @description What was taken from your Wixzel Voice balance for this message.
+             * @example 194000
+             */
+            charged_micros: number;
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            created_at: string;
+        } | null;
+        ScheduledWhatsAppMessage: {
+            /** @example 6a96a3ead6e886d42462dd3e */
+            id: string;
+            /** @enum {string} */
+            object: "whatsapp_scheduled_message";
+            /** @example 6a96a3ead6e886d42462dd3e */
+            account_id: string;
+            to: string;
+            /** @enum {string} */
+            purpose: "reminder" | "follow_up" | "booking_confirmation" | "api";
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            send_at: string;
+            /** @enum {string} */
+            status: "pending" | "sending" | "sent" | "failed" | "canceled";
+            attempts: number;
+            last_error: string | null;
+            text: string | null;
+            template: {
+                name: string;
+                language: string | null;
+                parameters: string[];
+            } | null;
+            /** @example 6a96a3ead6e886d42462dd3e */
+            knowledge_file_id: string | null;
+            /** @example 6a96a3ead6e886d42462dd3e */
+            message_id: string | null;
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            created_at: string;
+        } | null;
+        WhatsAppSendResult: {
+            /** @enum {string} */
+            object: "whatsapp_send";
+            /** @enum {string} */
+            status: "sent" | "scheduled";
+            message: components["schemas"]["WhatsAppMessage"];
+            scheduled_message: components["schemas"]["ScheduledWhatsAppMessage"];
+        };
+        WhatsAppTemplateSend: {
+            name: string;
+            /** @description The template’s language code exactly as in WhatsApp Manager. Optional when the template exists in one language. */
+            language?: string;
+            /** @description Values for the body placeholders, in order. */
+            parameters?: string[];
+        };
+        SendWhatsAppMessage: {
+            /** @example 6a96a3ead6e886d42462dd3e */
+            account_id: string;
+            /** @example +14155550100 */
+            to: string;
+            /** @description Free text. Only inside the 24-hour window. */
+            text?: string;
+            template?: components["schemas"]["WhatsAppTemplateSend"];
+            /**
+             * @description A knowledge-base file to send, uploaded with its original kept. Only inside the 24-hour window.
+             * @example 6a96a3ead6e886d42462dd3e
+             */
+            knowledge_file_id?: string;
+            caption?: string;
+            /**
+             * Format: date-time
+             * @description Send later instead of now, up to 30 days ahead.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            send_at?: string;
+        };
+        WhatsAppConversation: {
+            /** @example 6a96a3ead6e886d42462dd3e */
+            id: string;
+            /** @enum {string} */
+            object: "whatsapp_conversation";
+            /** @example 6a96a3ead6e886d42462dd3e */
+            account_id: string;
+            /** @example 6a96a3ead6e886d42462dd3e */
+            agent_id: string | null;
+            contact: {
+                wa_id: string;
+                name: string;
+                /** @example 6a96a3ead6e886d42462dd3e */
+                lead_id: string | null;
+                opted_out: boolean;
+            };
+            /** @enum {string} */
+            status: "open" | "closed";
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            started_at: string;
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            last_message_at: string;
+            closed_reason: string | null;
+            message_count: number;
+            /**
+             * @description Micro-USD. 1_000_000 = $1.00.
+             * @example 194000
+             */
+            charged_micros: number;
+            /**
+             * @description Micro-USD. 1_000_000 = $1.00.
+             * @example 194000
+             */
+            meta_cost_micros: number;
+            /** @description Returned when you get one conversation: up to its last 200 messages, oldest first. */
+            messages?: (components["schemas"]["WhatsAppMessage"] & Record<string, never>)[];
+        };
+        WhatsAppConversationList: {
+            /** @enum {string} */
+            object: "list";
+            data: components["schemas"]["WhatsAppConversation"][];
+            /** @description True when more records exist after this page. */
+            has_more: boolean;
+            /** @description Pass as starting_after to fetch the next page. */
+            next_cursor: string | null;
+        };
+        ScheduledWhatsAppMessageList: {
+            /** @enum {string} */
+            object: "list";
+            data: (components["schemas"]["ScheduledWhatsAppMessage"] & Record<string, never>)[];
+            /** @description True when more records exist after this page. */
+            has_more: boolean;
+            /** @description Pass as starting_after to fetch the next page. */
+            next_cursor: string | null;
+        };
     };
     responses: never;
     parameters: never;
@@ -10357,13 +12131,34 @@ export type TurnTaking = components['schemas']['TurnTaking'];
 export type VoiceConfig = components['schemas']['VoiceConfig'];
 export type HumanTransferDestination = components['schemas']['HumanTransferDestination'];
 export type HumanTransfer = components['schemas']['HumanTransfer'];
+export type MascotShape = components['schemas']['MascotShape'];
+export type MascotEyes = components['schemas']['MascotEyes'];
+export type MascotMouth = components['schemas']['MascotMouth'];
+export type MascotSpec = components['schemas']['MascotSpec'];
+export type MascotError = components['schemas']['MascotError'];
+export type MascotSource = components['schemas']['MascotSource'];
+export type MascotSharing = components['schemas']['MascotSharing'];
+export type AgentMascot = components['schemas']['AgentMascot'];
+export type AgentWhatsApp = components['schemas']['AgentWhatsApp'];
 export type Agent = components['schemas']['Agent'];
 export type AgentList = components['schemas']['AgentList'];
 export type Error = components['schemas']['Error'];
+export type MascotEyesInput = components['schemas']['MascotEyesInput'];
+export type MascotPersonality = components['schemas']['MascotPersonality'];
+export type MascotSpecInput = components['schemas']['MascotSpecInput'];
+export type AgentMascotInput = components['schemas']['AgentMascotInput'];
+export type UpdateAgentWhatsApp = components['schemas']['UpdateAgentWhatsApp'];
 export type CreateAgent = components['schemas']['CreateAgent'];
 export type UpdateAgent = components['schemas']['UpdateAgent'];
+export type CallerLocation = components['schemas']['CallerLocation'];
+export type CallerPlatform = components['schemas']['CallerPlatform'];
+export type CallCaller = components['schemas']['CallCaller'];
 export type Call = components['schemas']['Call'];
 export type TestCall = components['schemas']['TestCall'];
+export type GenerateAgent = components['schemas']['GenerateAgent'];
+export type UpdateMascotSharing = components['schemas']['UpdateMascotSharing'];
+export type UpdateAgentMascot = components['schemas']['UpdateAgentMascot'];
+export type GenerateAgentMascot = components['schemas']['GenerateAgentMascot'];
 export type RealtimeSession = components['schemas']['RealtimeSession'];
 export type CreateRealtimeSession = components['schemas']['CreateRealtimeSession'];
 export type Lead = components['schemas']['Lead'];
@@ -10425,30 +12220,15 @@ export type VoiceList = components['schemas']['VoiceList'];
 export type CreateVoiceMultipart = components['schemas']['CreateVoiceMultipart'];
 export type CreateVoice = components['schemas']['CreateVoice'];
 export type UpdateVoice = components['schemas']['UpdateVoice'];
-export type MascotError = components['schemas']['MascotError'];
-export type MascotShape = components['schemas']['MascotShape'];
-export type MascotEyes = components['schemas']['MascotEyes'];
-export type MascotMouth = components['schemas']['MascotMouth'];
-export type MascotSpec = components['schemas']['MascotSpec'];
-export type MascotSource = components['schemas']['MascotSource'];
-export type MascotSharing = components['schemas']['MascotSharing'];
-export type Mascot = components['schemas']['Mascot'];
-export type MascotList = components['schemas']['MascotList'];
-export type MascotEyesInput = components['schemas']['MascotEyesInput'];
-export type MascotPersonality = components['schemas']['MascotPersonality'];
-export type MascotSpecInput = components['schemas']['MascotSpecInput'];
-export type MascotAgentInput = components['schemas']['MascotAgentInput'];
-export type MascotKnowledgeInput = components['schemas']['MascotKnowledgeInput'];
-export type CreateMascot = components['schemas']['CreateMascot'];
-export type GenerateMascot = components['schemas']['GenerateMascot'];
-export type UpdateMascotSharing = components['schemas']['UpdateMascotSharing'];
-export type UpdateMascot = components['schemas']['UpdateMascot'];
 export type CampaignList = components['schemas']['CampaignList'];
 export type CreateCampaign = components['schemas']['CreateCampaign'];
 export type Appointment = components['schemas']['Appointment'];
 export type AppointmentList = components['schemas']['AppointmentList'];
 export type CreateAppointment = components['schemas']['CreateAppointment'];
 export type UpdateAppointment = components['schemas']['UpdateAppointment'];
+export type Caller = components['schemas']['Caller'];
+export type CallerList = components['schemas']['CallerList'];
+export type UpdateCaller = components['schemas']['UpdateCaller'];
 export type CreateCall = components['schemas']['CreateCall'];
 export type CallList = components['schemas']['CallList'];
 export type CallError = components['schemas']['CallError'];
@@ -10477,5 +12257,23 @@ export type WebhookSecret = components['schemas']['WebhookSecret'];
 export type WebhookDelivery = components['schemas']['WebhookDelivery'];
 export type TestWebhook = components['schemas']['TestWebhook'];
 export type WebhookDeliveryList = components['schemas']['WebhookDeliveryList'];
+export type WhatsAppAccountSettings = components['schemas']['WhatsAppAccountSettings'];
+export type WhatsAppAccount = components['schemas']['WhatsAppAccount'];
+export type WhatsAppAccountList = components['schemas']['WhatsAppAccountList'];
+export type CreatedWhatsAppAccount = components['schemas']['CreatedWhatsAppAccount'];
+export type CreateWhatsAppAccount = components['schemas']['CreateWhatsAppAccount'];
+export type UpdateWhatsAppAccount = components['schemas']['UpdateWhatsAppAccount'];
+export type WhatsAppTemplate = components['schemas']['WhatsAppTemplate'];
+export type WhatsAppTemplateList = components['schemas']['WhatsAppTemplateList'];
+export type SyncWhatsAppTemplates = components['schemas']['SyncWhatsAppTemplates'];
+export type CreateWhatsAppTemplate = components['schemas']['CreateWhatsAppTemplate'];
+export type WhatsAppMessage = components['schemas']['WhatsAppMessage'];
+export type ScheduledWhatsAppMessage = components['schemas']['ScheduledWhatsAppMessage'];
+export type WhatsAppSendResult = components['schemas']['WhatsAppSendResult'];
+export type WhatsAppTemplateSend = components['schemas']['WhatsAppTemplateSend'];
+export type SendWhatsAppMessage = components['schemas']['SendWhatsAppMessage'];
+export type WhatsAppConversation = components['schemas']['WhatsAppConversation'];
+export type WhatsAppConversationList = components['schemas']['WhatsAppConversationList'];
+export type ScheduledWhatsAppMessageList = components['schemas']['ScheduledWhatsAppMessageList'];
 export type $defs = Record<string, never>;
 export type operations = Record<string, never>;

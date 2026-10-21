@@ -1,3 +1,76 @@
+## 0.9.0 (2026-10-21)
+
+WhatsApp.
+
+- `whatsapp`: `listAccounts`, `createAccount`, `retrieveAccount`,
+  `updateAccount`, `deleteAccount`, `refreshAccount`, `listTemplates`,
+  `syncTemplates`, `createTemplate`, `deleteTemplate`, `send`, `listConversations`, `retrieveConversation`,
+  `listScheduled` and `cancelScheduled`, with the `WhatsAppAccount`,
+  `WhatsAppTemplate`, `WhatsAppMessage`, `WhatsAppConversation` and
+  `ScheduledWhatsAppMessage` models.
+- `UsageComponent.whatsapp`, and the `ApiScope.whatsappRead` and
+  `ApiScope.whatsappWrite` scopes.
+
+## 0.8.0 (2026-10-21)
+
+Callers: who called your agents, and the blocklist.
+
+- `callers`: `list`, `retrieve` and `update`. A `Caller` is one person
+  who called one agent, by Google sign-in, app account, phone number or
+  browser. `list` filters by `agentId`, and `blocked: true` gives the
+  blocklist. `update(id, UpdateCaller(blocked: true))` blocks a caller:
+  they cannot call that agent again from its share link, its website
+  widget, the app, or by phone. `UpdateCaller(blocked: false)` unblocks
+  them. These use the `callsRead` and `callsWrite` scopes.
+- `Call.caller` (a `CallCaller`, or null): name, email, phone,
+  `verifiedBy`, `location`, `platform`, `pageUrl`, and whether they are
+  blocked now. It is null for outbound calls and API sessions, and
+  `CallDetail` carries it too. The `Call` and `CallDetail` constructors
+  only gain an optional `caller`, so existing code still compiles.
+- `calls.list` takes `callerId`.
+- The new `CallerKind`, `CallerVerification` and `CallerSource` enums,
+  and the `CallerLocation` and `CallerPlatform` models.
+- An agent mascot's `sharing` map can carry `caller_info`: `none`,
+  `contact` or `google`. This is what a caller must give before a call
+  through the share link or website widget.
+
+## 0.7.0 (2026-10-21)
+
+Mascots are part of agents. This is a breaking change.
+
+Every agent now has exactly one mascot, as `Agent.mascot`. The separate
+mascot resource is gone from the API, so it is gone from the SDK too.
+
+Removed:
+
+- `client.mascots` and the `Mascots` class, with `list`, `create`,
+  `retrieve`, `update`, `delete`, `generate`, `createAgent` and
+  `rotatePublicId`.
+- The `Mascot`, `CreateMascot`, `UpdateMascot` and `GenerateMascot` types.
+- The `mascotsRead` and `mascotsWrite` scopes. Mascot calls now need
+  `agentsRead` and `agentsWrite`.
+
+Added:
+
+- `Agent.mascot` (an `AgentMascot`): `spec` and `sharing` as JSON, plus
+  `welcomeMessage`, `status`, `statusDetail`, `errorCode`, `errorMessage`,
+  `sourceType`, `sourceDescription`, `sourceUrl`, `brandColor`, `siteName`,
+  `publicId` and `updatedAt`, with `building` and `shared` getters. An
+  answer without a `mascot` still parses.
+- `CreateAgent.mascot` (an `AgentMascotInput` with `spec` and
+  `welcomeMessage`). Without it the agent gets the default green Wixzel
+  mascot.
+- `agents.generate(GenerateAgent)` makes an agent from a website, a
+  description, or both, and comes back with the mascot `building`.
+- `agents.updateMascot(id, UpdateAgentMascot)` changes the spec, the
+  welcome message (`clearWelcomeMessage` goes back to the opening line) or
+  the sharing settings.
+- `agents.generateMascot(id, GenerateAgentMascot)` gives the mascot a new
+  look and comes back with it `building`.
+- `agents.rotateMascotPublicId(id)` gives the mascot a new share id.
+- `MascotSourceType` is kept, now in the agent models.
+- `agents.delete` deletes the agent's mascot too.
+
 ## 0.6.0 (2026-10-20)
 
 Mascots, tools, and documents in knowledge bases.

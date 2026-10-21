@@ -4,6 +4,7 @@ import { ApiKeys } from './resources/api-keys.js';
 import { Appointments } from './resources/appointments.js';
 import { Billing } from './resources/billing.js';
 import { Calls } from './resources/calls.js';
+import { Callers } from './resources/callers.js';
 import { Campaigns } from './resources/campaigns.js';
 import { Engines } from './resources/engines.js';
 import { Webhooks } from './resources/webhooks.js';
@@ -16,7 +17,7 @@ import { PhoneNumbers } from './resources/phone-numbers.js';
 import { SipTrunks } from './resources/sip-trunks.js';
 import { Usage } from './resources/usage.js';
 import { Voices } from './resources/voices.js';
-import { Mascots } from './resources/mascots.js';
+import { WhatsApp } from './resources/whatsapp.js';
 
 export interface WixzelVoiceOptions {
     /** Your API key, `wv_live_…` or `wv_test_…`. */
@@ -46,6 +47,8 @@ export interface WixzelVoiceOptions {
 export class WixzelVoice {
     readonly agents: Agents;
     readonly calls: Calls;
+    /** Who called your agents, and the blocklist. */
+    readonly callers: Callers;
     readonly leads: Leads;
     readonly campaigns: Campaigns;
     readonly knowledgeBases: KnowledgeBases;
@@ -61,8 +64,8 @@ export class WixzelVoice {
     readonly tools: Tools;
     /** Cloned voices, for an agent's `voice.tts.voice`. */
     readonly voices: Voices;
-    /** Animated characters for agents; generated on the server, drawn by the mascot runtime. */
-    readonly mascots: Mascots;
+    /** WhatsApp numbers, their templates and chats, and sending messages. */
+    readonly whatsapp: WhatsApp;
     /** Server-side half of realtime; the browser half is `wixzel-voice/realtime`. */
     readonly realtime: Realtime;
 
@@ -81,6 +84,7 @@ export class WixzelVoice {
 
         this.agents = new Agents(this.http);
         this.calls = new Calls(this.http);
+        this.callers = new Callers(this.http);
         this.leads = new Leads(this.http);
         this.campaigns = new Campaigns(this.http);
         this.knowledgeBases = new KnowledgeBases(this.http);
@@ -95,7 +99,7 @@ export class WixzelVoice {
         this.mcpServers = new McpServers(this.http);
         this.tools = new Tools(this.http);
         this.voices = new Voices(this.http);
-        this.mascots = new Mascots(this.http);
+        this.whatsapp = new WhatsApp(this.http);
         this.realtime = new Realtime(this.http);
     }
 

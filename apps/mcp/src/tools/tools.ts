@@ -52,7 +52,7 @@ export const toolTools = [
         title: 'Create a tool',
         description:
             'Create an action an agent can take during a call. type webhook: the agent\'s arguments go to your endpoint and its answer comes back to the agent; works on phone and web calls. ' +
-            'type client: the caller\'s app or website runs it (registered in the realtime SDK\'s tools option or on the website mascot); never offered on phone calls. ' +
+            'type client: the caller\'s app or website runs it (registered in the realtime SDK\'s tools option, or on the agent\'s mascot in the website widget); never offered on phone calls. ' +
             'Then attach it with tool_ids on update_agent. Test a webhook tool with test_tool.',
         input: {
             name: z.string().describe('What the agent calls it: letters, digits and underscores, starting with a letter, e.g. check_order_status. Unique in the account.'),

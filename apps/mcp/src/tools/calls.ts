@@ -36,7 +36,8 @@ export const callTools = [
         endpoint: 'GET /v1/calls',
         title: 'List calls',
         description:
-            'List calls in summary form (no transcript). Filter by status, direction, agent, campaign, engine, phone number or time window. ' +
+            'List calls in summary form (no transcript). Filter by status, direction, agent, campaign, caller, engine, phone number or time window. ' +
+            'Inbound calls and calls through an agent\'s mascot carry caller: who called, how they were verified, and where from. ' +
             'Use get_call for the full record of one call.',
         input: {
             ...pagination,
@@ -44,11 +45,18 @@ export const callTools = [
             direction: z.enum(['inbound', 'outbound']).optional(),
             agent_id: z.string().optional(),
             campaign_id: z.string().optional(),
+            caller_id: z.string().optional().describe('Only this caller\'s calls. See list_callers.'),
             engine: z.string().optional().describe('Engine id as returned by list_engines.'),
             phone_number: z.string().optional().describe('Match either party\'s number.'),
             started_after: isoDate.optional(),
             started_before: isoDate.optional(),
             failed_only: z.boolean().optional().describe('Only calls that did not connect.'),
+            search: z.string().optional().describe('Text matched against the caller\'s name, email, phone, city, region, country, browser, OS and device, and the numbers on the call.'),
+            source: z.string().optional().describe('Where calls came from, comma-separated: share_link, website, app, phone.'),
+            location: z.string().optional().describe('Matched against the caller\'s city, region and country.'),
+            device: z.enum(['mobile', 'tablet', 'desktop']).optional(),
+            platform: z.string().optional().describe('Matched against the caller\'s browser and operating system.'),
+            email: z.string().optional().describe('Matched against the email the caller gave.'),
         },
         annotations: annotate.read,
         scope: 'calls:read',

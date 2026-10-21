@@ -87,15 +87,17 @@ export const knowledgeBaseTools = [
         endpoint: 'POST /v1/knowledge-bases/{id}/files',
         title: 'Add a document to a knowledge base',
         description:
-            'Fetch a document from a public link and add it to a knowledge base: price lists, menus, manuals, policies. ' +
-            'PDF, DOCX, TXT, MD, CSV or HTML, up to 10 MB; at most 20 files per knowledge base. It comes back processing and ' +
+            'Fetch a file from a public link and add it to a knowledge base: price lists, menus, manuals, policies. ' +
+            'PDF, DOCX, TXT, MD, CSV or HTML, up to 10 MB; at most 20 documents per knowledge base. Images (JPEG, PNG, up to 5 MB) ' +
+            'and videos (MP4, up to 16 MB) can be added too, for agents to send on WhatsApp; they need a description. It comes back processing and ' +
             'is usually ready within seconds (check with get_knowledge_file). Agents using this knowledge base then search it ' +
-            'during calls with their built-in search_knowledge tool. The original file is not kept. This tool cannot upload ' +
-            'files; for a file on disk, use the dashboard or the SDKs.',
+            'during calls with their built-in search_knowledge tool, and can send it on WhatsApp when their WhatsApp tools are on. ' +
+            'This tool cannot upload files; for a file on disk, use the dashboard or the SDKs.',
         input: {
             id,
             url: z.string().url().max(2048).describe('A public link to the document, e.g. https://example.com/menu.pdf'),
             name: z.string().min(1).max(200).optional().describe('What to call it. Defaults to the file name in the link.'),
+            description: z.string().max(1000).optional().describe('What it is or shows. Required for an image or video.'),
         },
         annotations: { ...annotate.write, openWorldHint: true },
         scope: 'knowledge_bases:write',
@@ -141,7 +143,7 @@ export const knowledgeBaseTools = [
         name: 'delete_knowledge_base',
         endpoint: 'DELETE /v1/knowledge-bases/{id}',
         title: 'Delete a knowledge base',
-        description: 'Permanently delete a knowledge base. Agents and mascots using it are left with none and answer without it. Not reversible.',
+        description: 'Permanently delete a knowledge base. Agents using it are left with none and answer without it. Not reversible.',
         input: { id },
         annotations: annotate.destructive,
         scope: 'knowledge_bases:write',
