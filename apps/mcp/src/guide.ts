@@ -59,6 +59,9 @@ ${intro}
 - A VOICE is a clone of one person's voice, made with create_voice_clone from
   recordings the user has permission to use. Put its provider_voice_id in an
   agent's voice.tts.voice, on one of the engines the voice lists.
+- A MEETING is an agent in a Zoom, Google Meet or Teams meeting, through the
+  user's own Attendee account (connect_meeting_integration, then join_meeting).
+  It speaks only when someone says its name unless respond_when is "always".
 - A WHATSAPP ACCOUNT is a business number connected through Meta, best done in the
   console (WhatsApp > Connect WhatsApp). Give it an inbound_agent_id and that agent
   answers its chats and voice notes. An agent's whatsapp settings turn on tools to

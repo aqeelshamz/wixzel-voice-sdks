@@ -1,3 +1,12 @@
+## 0.10.0 (2026-10-22)
+
+Meetings.
+
+- `meetings`: `retrieveIntegration`, `connectIntegration`, `deleteIntegration`,
+  `create`, `list`, `retrieve` and `leave`, with the `Meeting`,
+  `MeetingIntegration`, `CreateMeeting` and `ConnectMeetingIntegration` models.
+- `Call.channel` can be `meeting`.
+
 ## 0.9.0 (2026-10-21)
 
 WhatsApp.

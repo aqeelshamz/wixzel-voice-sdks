@@ -7,6 +7,7 @@ import { billingTools } from './billing.js';
 import { callTools } from './calls.js';
 import { callerTools } from './callers.js';
 import { realtimeTools } from './realtime.js';
+import { meetingTools } from './meetings.js';
 import { campaignTools } from './campaigns.js';
 import { engineTools } from './engines.js';
 import { knowledgeBaseTools } from './knowledge-bases.js';
@@ -26,6 +27,7 @@ export const allTools: ToolDef<any>[] = [
     ...callTools,
     ...callerTools,
     ...realtimeTools,
+    ...meetingTools,
     ...sipTrunkTools,
     ...phoneNumberTools,
     ...leadTools,

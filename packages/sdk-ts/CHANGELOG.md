@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.12.0 (2026-10-22)
+
+Meetings.
+
+- `meetings`: `retrieveIntegration`, `connectIntegration`, `deleteIntegration`,
+  `create`, `list`, `retrieve` and `leave`. An agent joins a Zoom, Google Meet
+  or Teams meeting through your own Attendee account.
+- `Call.channel` can be `meeting`.
+
 ## 0.11.0 (2026-10-21)
 
 WhatsApp.

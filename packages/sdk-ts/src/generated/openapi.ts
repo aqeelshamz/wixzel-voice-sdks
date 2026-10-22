@@ -6175,7 +6175,7 @@ export type paths = {
                     ending_before?: string;
                     status?: "queued" | "ringing" | "in-progress" | "completed" | "failed" | "busy" | "no-answer" | "canceled";
                     direction?: "inbound" | "outbound";
-                    channel?: "phone" | "web";
+                    channel?: "phone" | "web" | "meeting";
                     agent_id?: string;
                     campaign_id?: string;
                     engine?: string;
@@ -9284,6 +9284,566 @@ export type paths = {
         patch?: never;
         trace?: never;
     };
+    "/v1/meetings/integration": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve the meeting integration
+         * @description Your Attendee connection: its URL, the last four characters of the key, and whether a webhook secret is stored. 404 until one is connected. Requires `calls:read`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The meeting integration */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MeetingIntegration"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Connect Attendee
+         * @description Store the Attendee account your agents join meetings through: `https://app.attendee.dev` with a key from your project there, or your own Attendee install. The key is checked against Attendee first and stored encrypted; it is never returned. Calling this again replaces what is stored.
+         *
+         *     Attendee bills you directly for bot hours. Wixzel never runs Attendee for you and adds nothing to that bill. For Zoom meetings your Attendee project also needs Zoom credentials (a Zoom Meeting SDK app). Requires `calls:write`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["ConnectMeetingIntegration"];
+                };
+            };
+            responses: {
+                /** @description The connected integration */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MeetingIntegration"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        /**
+         * Disconnect Attendee
+         * @description Forget the stored Attendee URL and key. Meetings already running carry on. Requires `calls:write`.
+         */
+        delete: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Disconnected */
+                204: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content?: never;
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/meetings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * List meetings
+         * @description Meetings your agents were sent to, newest first. Cursor-paginated. Requires `calls:read`.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    limit?: number;
+                    starting_after?: string;
+                    ending_before?: string;
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description A page of meetings */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["MeetingList"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        /**
+         * Send an agent to a meeting
+         * @description Your agent joins a Zoom, Google Meet or Microsoft Teams meeting as a named participant, through your Attendee account (connect it first with POST /v1/meetings/integration). It hears everyone and speaks into the meeting, with the same voice, tools and knowledge as on a call.
+         *
+         *     By default (`respond_when: "addressed"`) the agent speaks only after someone says its name, and for a short follow-up window after it last spoke.
+         *
+         *     Nothing is charged here, nor while the bot waits to be let in. Once it is in the meeting it is admitted like a realtime session (credit, your concurrent-call limit, the key's spend limit) and billed like one, from that moment to the end. The meeting appears in GET /v1/calls with `channel: "meeting"`, followed by a `callCompleted` webhook. Requires `calls:write`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: {
+                content: {
+                    "application/json": components["schemas"]["CreateMeeting"];
+                };
+            };
+            responses: {
+                /** @description The meeting, with its bot joining */
+                201: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Meeting"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Not enough credit */
+                402: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Your Attendee could not be reached */
+                502: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/meetings/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Retrieve a meeting
+         * @description Where the bot is (joining, waiting room, in the meeting) or how it ended. The transcript is on GET /v1/calls/{id}. Requires `calls:read`.
+         */
+        get: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The meeting */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Meeting"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/v1/meetings/{id}/leave": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Leave a meeting
+         * @description The agent leaves now. A bot still joining or waiting is called off. A meeting that already ended is returned as it is. Requires `calls:write`.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path: {
+                    id: string;
+                };
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description The meeting */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Meeting"];
+                    };
+                };
+                /** @description Invalid request */
+                400: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Missing or invalid API key */
+                401: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Key lacks the required scope */
+                403: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description No such record */
+                404: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+                /** @description Rate limited. Retry after the interval in `Retry-After`. */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 };
 export type webhooks = Record<string, never>;
 export type components = {
@@ -9894,10 +10454,10 @@ export type components = {
             /** @enum {string} */
             direction: "inbound" | "outbound";
             /**
-             * @description `phone` for a call over your SIP trunk; `web` for a realtime session from a browser or app (POST /v1/realtime/sessions). Web sessions are inbound; their `from` is the caller's name or contact when known.
+             * @description `phone` for a call over your SIP trunk; `web` for a realtime session from a browser or app (POST /v1/realtime/sessions); `meeting` for an agent in a Zoom, Google Meet or Teams meeting (POST /v1/meetings). Web sessions are inbound; their `from` is the caller's name or contact when known.
              * @enum {string}
              */
-            channel: "phone" | "web";
+            channel: "phone" | "web" | "meeting";
             /** @example 6a96a3ead6e886d42462dd3e */
             agent_id: string | null;
             /** @example 6a96a3ead6e886d42462dd3e */
@@ -12116,6 +12676,166 @@ export type components = {
             /** @description Pass as starting_after to fetch the next page. */
             next_cursor: string | null;
         };
+        MeetingIntegration: {
+            /** @enum {string} */
+            object: "meeting_integration";
+            /** @enum {string} */
+            provider: "attendee";
+            base_url: string;
+            /** @description The end of the stored key, to tell keys apart. */
+            api_key_last4: string;
+            webhook_secret_set: boolean;
+            /** @enum {string} */
+            status: "connected" | "error";
+            last_error: string | null;
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            verified_at: string | null;
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            created_at: string;
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            updated_at: string;
+        };
+        ConnectMeetingIntegration: {
+            /**
+             * @description The meeting-bot service. Only Attendee today.
+             * @default attendee
+             * @enum {string}
+             */
+            provider?: "attendee";
+            /**
+             * Format: uri
+             * @description Your Attendee: `https://app.attendee.dev` for the hosted app, or the address of your own install.
+             * @default https://app.attendee.dev
+             * @example https://app.attendee.dev
+             */
+            base_url?: string;
+            /** @description An API key from your Attendee project. Checked against Attendee before it is saved; never returned. */
+            api_key: string;
+            /** @description Optional: your Attendee project's webhook secret (Settings → Webhooks there). When set, every bot state webhook is checked against its X-Webhook-Signature as well as the per-meeting token in its URL. Pass null to remove it; omit it to keep what is stored. */
+            webhook_secret?: string | null;
+        };
+        /**
+         * @description `joining` until the bot is in or waiting, `waiting_room` while it waits to be admitted, `in_meeting` while it is in, then `ended`, or `failed` when it never got in or nothing was said.
+         * @enum {string}
+         */
+        MeetingStatus: "joining" | "waiting_room" | "in_meeting" | "ended" | "failed";
+        /**
+         * @description Worked out from the meeting link.
+         * @enum {string}
+         */
+        MeetingPlatform: "zoom" | "google_meet" | "teams";
+        Meeting: {
+            /**
+             * @description The meeting's call id: GET /v1/calls/{id} returns the same call, with its transcript.
+             * @example 6a96a3ead6e886d42462dd3e
+             */
+            id: string;
+            /** @enum {string} */
+            object: "meeting";
+            /** @example mt-5b0c7c0e-9d1f-4c52-8a9e-2f0d3a4b6c7d */
+            session_id: string;
+            status: components["schemas"]["MeetingStatus"];
+            /** @example 6a96a3ead6e886d42462dd3e */
+            agent_id: string;
+            /** @example 6a96a3ead6e886d42462dd3e */
+            lead_id: string | null;
+            meeting_url: string;
+            platform: components["schemas"]["MeetingPlatform"];
+            bot_name: string;
+            /** @description The bot's id at your Attendee. */
+            bot_id: string | null;
+            /** @description Attendee's own last state for the bot, e.g. `waiting_room`, `joined_recording`, `ended`. */
+            bot_state: string | null;
+            /** @enum {string} */
+            respond_when: "addressed" | "always";
+            /** @description Why it ended, e.g. `meeting_ended`, `client`, `max_duration`, `could_not_join_meeting`. */
+            end_reason: string | null;
+            error: string | null;
+            /** @description Billed seconds: from when the bot was in the meeting to the end. */
+            duration_seconds: number | null;
+            /**
+             * @description Micro-USD. 1_000_000 = $1.00.
+             * @example 194000
+             */
+            cost_micros: number | null;
+            metadata: {
+                [key: string]: string;
+            } | null;
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            created_at: string;
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            joined_at: string | null;
+            /**
+             * Format: date-time
+             * @description ISO 8601, always UTC.
+             * @example 2026-09-01T12:00:00.000Z
+             */
+            ended_at: string | null;
+        };
+        CreateMeeting: {
+            /** @example 6a96a3ead6e886d42462dd3e */
+            agent_id: string;
+            /**
+             * Format: uri
+             * @description The join link: a Zoom, Google Meet or Teams meeting URL, passcode included where the link carries one.
+             * @example https://meet.google.com/abc-defg-hij
+             */
+            meeting_url: string;
+            /** @description The name shown in the meeting. Defaults to the agent's name. */
+            bot_name?: string;
+            /**
+             * @description Existing lead to attribute the meeting to; merge fields resolve from it.
+             * @example 6a96a3ead6e886d42462dd3e
+             */
+            lead_id?: string;
+            /** @description Your own identifiers, kept verbatim on the call and echoed in its `callCompleted` webhook. Never sent to the model. */
+            metadata?: {
+                [key: string]: string;
+            };
+            /**
+             * @description Hard cap on the agent's time in the meeting, from when it is let in. Defaults to 3600; at most 14400 (4 hours).
+             * @example 3600
+             */
+            max_duration_seconds?: number;
+            /** @description How long the bot waits to be admitted before giving up. Defaults to 600. */
+            waiting_room_timeout_seconds?: number;
+            /**
+             * @description `addressed` (the default): the agent speaks only after someone says its name, and for a short follow-up window after it last spoke; anything else it would have said is not played. `always`: it answers whatever it hears, for a one-to-one meeting.
+             * @enum {string}
+             */
+            respond_when?: "addressed" | "always";
+            /** @description Extra names that address the agent besides `bot_name` and the agent's name, e.g. how people shorten it. */
+            wake_names?: string[];
+        };
+        MeetingList: {
+            /** @enum {string} */
+            object: "list";
+            data: components["schemas"]["Meeting"][];
+            /** @description True when more records exist after this page. */
+            has_more: boolean;
+            /** @description Pass as starting_after to fetch the next page. */
+            next_cursor: string | null;
+        };
     };
     responses: never;
     parameters: never;
@@ -12275,5 +12995,12 @@ export type SendWhatsAppMessage = components['schemas']['SendWhatsAppMessage'];
 export type WhatsAppConversation = components['schemas']['WhatsAppConversation'];
 export type WhatsAppConversationList = components['schemas']['WhatsAppConversationList'];
 export type ScheduledWhatsAppMessageList = components['schemas']['ScheduledWhatsAppMessageList'];
+export type MeetingIntegration = components['schemas']['MeetingIntegration'];
+export type ConnectMeetingIntegration = components['schemas']['ConnectMeetingIntegration'];
+export type MeetingStatus = components['schemas']['MeetingStatus'];
+export type MeetingPlatform = components['schemas']['MeetingPlatform'];
+export type Meeting = components['schemas']['Meeting'];
+export type CreateMeeting = components['schemas']['CreateMeeting'];
+export type MeetingList = components['schemas']['MeetingList'];
 export type $defs = Record<string, never>;
 export type operations = Record<string, never>;

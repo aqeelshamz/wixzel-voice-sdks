@@ -489,7 +489,8 @@ class Call {
   final CallDirection direction;
 
   /// `phone` for a call over your SIP trunk, `web` for a realtime session
-  /// from a browser or app.
+  /// from a browser or app, `meeting` for an agent in a Zoom, Meet or Teams
+  /// meeting.
   final String channel;
 
   /// The agent that held the conversation.

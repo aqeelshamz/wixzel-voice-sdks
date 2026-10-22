@@ -22,6 +22,7 @@ export type {
     Call, CallDetail, CallList, CreateCall, CallError, TranscriptEntry, CallCaller,
     Caller, CallerList, UpdateCaller, CallerLocation, CallerPlatform,
     CreateRealtimeSession, RealtimeSession,
+    Meeting, MeetingList, CreateMeeting, MeetingStatus, MeetingPlatform, MeetingIntegration, ConnectMeetingIntegration,
     UsageEvent, UsageEventList, UsageSummary,
     Balance, LedgerEntry, LedgerEntryList, Topup, CreateTopup,
     ApiKey, ApiKeyList, CreateApiKey, CreatedApiKey,

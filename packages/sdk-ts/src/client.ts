@@ -9,6 +9,7 @@ import { Campaigns } from './resources/campaigns.js';
 import { Engines } from './resources/engines.js';
 import { Webhooks } from './resources/webhooks.js';
 import { Realtime } from './resources/realtime.js';
+import { Meetings } from './resources/meetings.js';
 import { KnowledgeBases } from './resources/knowledge-bases.js';
 import { McpServers } from './resources/mcp-servers.js';
 import { Tools } from './resources/tools.js';
@@ -68,6 +69,8 @@ export class WixzelVoice {
     readonly whatsapp: WhatsApp;
     /** Server-side half of realtime; the browser half is `wixzel-voice/realtime`. */
     readonly realtime: Realtime;
+    /** Agents in Zoom, Google Meet and Teams meetings, through your Attendee account. */
+    readonly meetings: Meetings;
 
     private readonly http: Http;
 
@@ -101,6 +104,7 @@ export class WixzelVoice {
         this.voices = new Voices(this.http);
         this.whatsapp = new WhatsApp(this.http);
         this.realtime = new Realtime(this.http);
+        this.meetings = new Meetings(this.http);
     }
 
     /** `live`, `test`, or `unknown` for a key that is neither. */

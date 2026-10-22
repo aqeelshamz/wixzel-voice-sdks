@@ -91,6 +91,10 @@
     {
       "name": "WhatsApp",
       "description": "WhatsApp business numbers, the agents that answer their chats, and messages agents send."
+    },
+    {
+      "name": "Meetings",
+      "description": "Agents in Zoom, Google Meet and Teams meetings, through your own Attendee account."
     }
   ],
   "components": {
@@ -1742,9 +1746,10 @@
             "type": "string",
             "enum": [
               "phone",
-              "web"
+              "web",
+              "meeting"
             ],
-            "description": "`phone` for a call over your SIP trunk; `web` for a realtime session from a browser or app (POST /v1/realtime/sessions). Web sessions are inbound; their `from` is the caller's name or contact when known."
+            "description": "`phone` for a call over your SIP trunk; `web` for a realtime session from a browser or app (POST /v1/realtime/sessions); `meeting` for an agent in a Zoom, Google Meet or Teams meeting (POST /v1/meetings). Web sessions are inbound; their `from` is the caller's name or contact when known."
           },
           "agent_id": {
             "type": [
@@ -7995,6 +8000,393 @@
                   "type": "object"
                 }
               ]
+            }
+          },
+          "has_more": {
+            "type": "boolean",
+            "description": "True when more records exist after this page."
+          },
+          "next_cursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Pass as starting_after to fetch the next page."
+          }
+        },
+        "required": [
+          "object",
+          "data",
+          "has_more",
+          "next_cursor"
+        ]
+      },
+      "MeetingIntegration": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "enum": [
+              "meeting_integration"
+            ]
+          },
+          "provider": {
+            "type": "string",
+            "enum": [
+              "attendee"
+            ]
+          },
+          "base_url": {
+            "type": "string"
+          },
+          "api_key_last4": {
+            "type": "string",
+            "description": "The end of the stored key, to tell keys apart."
+          },
+          "webhook_secret_set": {
+            "type": "boolean"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "connected",
+              "error"
+            ]
+          },
+          "last_error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "verified_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "object",
+          "provider",
+          "base_url",
+          "api_key_last4",
+          "webhook_secret_set",
+          "status",
+          "last_error",
+          "verified_at",
+          "created_at",
+          "updated_at"
+        ]
+      },
+      "ConnectMeetingIntegration": {
+        "type": "object",
+        "properties": {
+          "provider": {
+            "type": "string",
+            "enum": [
+              "attendee"
+            ],
+            "default": "attendee",
+            "description": "The meeting-bot service. Only Attendee today."
+          },
+          "base_url": {
+            "type": "string",
+            "maxLength": 500,
+            "format": "uri",
+            "default": "https://app.attendee.dev",
+            "description": "Your Attendee: `https://app.attendee.dev` for the hosted app, or the address of your own install.",
+            "example": "https://app.attendee.dev"
+          },
+          "api_key": {
+            "type": "string",
+            "minLength": 8,
+            "maxLength": 500,
+            "description": "An API key from your Attendee project. Checked against Attendee before it is saved; never returned."
+          },
+          "webhook_secret": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 8,
+            "maxLength": 500,
+            "description": "Optional: your Attendee project's webhook secret (Settings → Webhooks there). When set, every bot state webhook is checked against its X-Webhook-Signature as well as the per-meeting token in its URL. Pass null to remove it; omit it to keep what is stored."
+          }
+        },
+        "required": [
+          "api_key"
+        ]
+      },
+      "MeetingStatus": {
+        "type": "string",
+        "enum": [
+          "joining",
+          "waiting_room",
+          "in_meeting",
+          "ended",
+          "failed"
+        ],
+        "description": "`joining` until the bot is in or waiting, `waiting_room` while it waits to be admitted, `in_meeting` while it is in, then `ended`, or `failed` when it never got in or nothing was said."
+      },
+      "MeetingPlatform": {
+        "type": "string",
+        "enum": [
+          "zoom",
+          "google_meet",
+          "teams"
+        ],
+        "description": "Worked out from the meeting link."
+      },
+      "Meeting": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "The meeting's call id: GET /v1/calls/{id} returns the same call, with its transcript.",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "object": {
+            "type": "string",
+            "enum": [
+              "meeting"
+            ]
+          },
+          "session_id": {
+            "type": "string",
+            "example": "mt-5b0c7c0e-9d1f-4c52-8a9e-2f0d3a4b6c7d"
+          },
+          "status": {
+            "$ref": "#/components/schemas/MeetingStatus"
+          },
+          "agent_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "lead_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "meeting_url": {
+            "type": "string"
+          },
+          "platform": {
+            "$ref": "#/components/schemas/MeetingPlatform"
+          },
+          "bot_name": {
+            "type": "string"
+          },
+          "bot_id": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "The bot's id at your Attendee."
+          },
+          "bot_state": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Attendee's own last state for the bot, e.g. `waiting_room`, `joined_recording`, `ended`."
+          },
+          "respond_when": {
+            "type": "string",
+            "enum": [
+              "addressed",
+              "always"
+            ]
+          },
+          "end_reason": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Why it ended, e.g. `meeting_ended`, `client`, `max_duration`, `could_not_join_meeting`."
+          },
+          "error": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "duration_seconds": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Billed seconds: from when the bot was in the meeting to the end."
+          },
+          "cost_micros": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "description": "Micro-USD. 1_000_000 = $1.00.",
+            "example": 194000
+          },
+          "metadata": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": {
+              "type": "string"
+            }
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          },
+          "joined_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          },
+          "ended_at": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "ISO 8601, always UTC.",
+            "example": "2026-09-01T12:00:00.000Z"
+          }
+        },
+        "required": [
+          "id",
+          "object",
+          "session_id",
+          "status",
+          "agent_id",
+          "lead_id",
+          "meeting_url",
+          "platform",
+          "bot_name",
+          "bot_id",
+          "bot_state",
+          "respond_when",
+          "end_reason",
+          "error",
+          "duration_seconds",
+          "cost_micros",
+          "metadata",
+          "created_at",
+          "joined_at",
+          "ended_at"
+        ]
+      },
+      "CreateMeeting": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "meeting_url": {
+            "type": "string",
+            "maxLength": 2000,
+            "format": "uri",
+            "description": "The join link: a Zoom, Google Meet or Teams meeting URL, passcode included where the link carries one.",
+            "example": "https://meet.google.com/abc-defg-hij"
+          },
+          "bot_name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100,
+            "description": "The name shown in the meeting. Defaults to the agent's name."
+          },
+          "lead_id": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{24}$",
+            "description": "Existing lead to attribute the meeting to; merge fields resolve from it.",
+            "example": "6a96a3ead6e886d42462dd3e"
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Your own identifiers, kept verbatim on the call and echoed in its `callCompleted` webhook. Never sent to the model."
+          },
+          "max_duration_seconds": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 14400,
+            "description": "Hard cap on the agent's time in the meeting, from when it is let in. Defaults to 3600; at most 14400 (4 hours).",
+            "example": 3600
+          },
+          "waiting_room_timeout_seconds": {
+            "type": "integer",
+            "minimum": 30,
+            "maximum": 3600,
+            "description": "How long the bot waits to be admitted before giving up. Defaults to 600."
+          },
+          "respond_when": {
+            "type": "string",
+            "enum": [
+              "addressed",
+              "always"
+            ],
+            "description": "`addressed` (the default): the agent speaks only after someone says its name, and for a short follow-up window after it last spoke; anything else it would have said is not played. `always`: it answers whatever it hears, for a one-to-one meeting."
+          },
+          "wake_names": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 60
+            },
+            "maxItems": 5,
+            "description": "Extra names that address the agent besides `bot_name` and the agent's name, e.g. how people shorten it."
+          }
+        },
+        "required": [
+          "agent_id",
+          "meeting_url"
+        ]
+      },
+      "MeetingList": {
+        "type": "object",
+        "properties": {
+          "object": {
+            "type": "string",
+            "enum": [
+              "list"
+            ]
+          },
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Meeting"
             }
           },
           "has_more": {
@@ -15335,9 +15727,10 @@
               "type": "string",
               "enum": [
                 "phone",
-                "web"
+                "web",
+                "meeting"
               ],
-              "description": "`web` for realtime sessions from a browser or app, `phone` for SIP calls."
+              "description": "`web` for realtime sessions from a browser or app, `phone` for SIP calls, `meeting` for meeting bots."
             },
             "required": false,
             "name": "channel",
@@ -18936,6 +19329,603 @@
           },
           "409": {
             "description": "Already sent, sending, or canceled",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/meetings/integration": {
+      "get": {
+        "tags": [
+          "Meetings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Retrieve the meeting integration",
+        "description": "Your Attendee connection: its URL, the last four characters of the key, and whether a webhook secret is stored. 404 until one is connected. Requires `calls:read`.",
+        "responses": {
+          "200": {
+            "description": "The meeting integration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeetingIntegration"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "tags": [
+          "Meetings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Connect Attendee",
+        "description": "Store the Attendee account your agents join meetings through: `https://app.attendee.dev` with a key from your project there, or your own Attendee install. The key is checked against Attendee first and stored encrypted; it is never returned. Calling this again replaces what is stored.\n\nAttendee bills you directly for bot hours. Wixzel never runs Attendee for you and adds nothing to that bill. For Zoom meetings your Attendee project also needs Zoom credentials (a Zoom Meeting SDK app). Requires `calls:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ConnectMeetingIntegration"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The connected integration",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeetingIntegration"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "Meetings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Disconnect Attendee",
+        "description": "Forget the stored Attendee URL and key. Meetings already running carry on. Requires `calls:write`.",
+        "responses": {
+          "204": {
+            "description": "Disconnected"
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/meetings": {
+      "post": {
+        "tags": [
+          "Meetings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Send an agent to a meeting",
+        "description": "Your agent joins a Zoom, Google Meet or Microsoft Teams meeting as a named participant, through your Attendee account (connect it first with POST /v1/meetings/integration). It hears everyone and speaks into the meeting, with the same voice, tools and knowledge as on a call.\n\nBy default (`respond_when: \"addressed\"`) the agent speaks only after someone says its name, and for a short follow-up window after it last spoke.\n\nNothing is charged here, nor while the bot waits to be let in. Once it is in the meeting it is admitted like a realtime session (credit, your concurrent-call limit, the key's spend limit) and billed like one, from that moment to the end. The meeting appears in GET /v1/calls with `channel: \"meeting\"`, followed by a `callCompleted` webhook. Requires `calls:write`.",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMeeting"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": "The meeting, with its bot joining",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Meeting"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "402": {
+            "description": "Not enough credit",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "502": {
+            "description": "Your Attendee could not be reached",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "Meetings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "List meetings",
+        "description": "Meetings your agents were sent to, newest first. Cursor-paginated. Requires `calls:read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20,
+              "description": "How many records to return."
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "description": "Return records after this cursor."
+            },
+            "required": false,
+            "name": "starting_after",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512,
+              "description": "Return records before this cursor."
+            },
+            "required": false,
+            "name": "ending_before",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "A page of meetings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeetingList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/meetings/{id}": {
+      "get": {
+        "tags": [
+          "Meetings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Retrieve a meeting",
+        "description": "Where the bot is (joining, waiting room, in the meeting) or how it ended. The transcript is on GET /v1/calls/{id}. Requires `calls:read`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The meeting",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Meeting"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Rate limited. Retry after the interval in `Retry-After`.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/meetings/{id}/leave": {
+      "post": {
+        "tags": [
+          "Meetings"
+        ],
+        "security": [
+          {
+            "bearerAuth": []
+          }
+        ],
+        "summary": "Leave a meeting",
+        "description": "The agent leaves now. A bot still joining or waiting is called off. A meeting that already ended is returned as it is. Requires `calls:write`.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^[0-9a-f]{24}$",
+              "example": "6a96a3ead6e886d42462dd3e"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The meeting",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Meeting"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid request",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Missing or invalid API key",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Key lacks the required scope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No such record",
             "content": {
               "application/json": {
                 "schema": {

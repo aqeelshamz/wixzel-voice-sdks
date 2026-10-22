@@ -1,5 +1,19 @@
 # Changelog
 
+## 0.10.0 (2026-10-22)
+
+Meetings.
+
+- `connect_meeting_integration`, `get_meeting_integration` and
+  `delete_meeting_integration` store the user's own Attendee account.
+- `join_meeting` sends an agent into a Zoom, Google Meet or Teams meeting;
+  `list_meetings`, `get_meeting` and `leave_meeting` follow and end it.
+
+## 0.9.1 (2026-10-22)
+
+The 0.9.0 release, published again: 0.9.0 was staged on npm and never went
+live, and npm does not reuse a version number. No code changes.
+
 ## 0.9.0 (2026-10-21)
 
 WhatsApp: business numbers, their chats, and sending messages.

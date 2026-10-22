@@ -13,6 +13,7 @@ import 'resources/campaigns.dart';
 import 'resources/engines.dart';
 import 'resources/webhooks.dart';
 import 'resources/realtime.dart';
+import 'resources/meetings.dart';
 import 'resources/knowledge_bases.dart';
 import 'resources/leads.dart';
 import 'resources/mcp_servers.dart';
@@ -82,7 +83,8 @@ class WixzelVoice {
         tools = Tools(_transport),
         voices = Voices(_transport),
         whatsapp = WhatsApp(_transport),
-        realtime = Realtime(_transport);
+        realtime = Realtime(_transport),
+        meetings = Meetings(_transport);
 
   final Transport _transport;
 
@@ -142,6 +144,9 @@ class WixzelVoice {
 
   /// The server-side half of realtime: minting sessions for your apps.
   final Realtime realtime;
+
+  /// Agents in Zoom, Google Meet and Teams meetings, through your Attendee account.
+  final Meetings meetings;
 
   /// Whether the key is live, test, or neither.
   KeyMode get keyMode => _transport.keyMode;

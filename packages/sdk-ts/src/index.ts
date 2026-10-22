@@ -26,3 +26,4 @@ export { ApiKeys } from './resources/api-keys.js';
 export { Engines } from './resources/engines.js';
 export { Webhooks } from './resources/webhooks.js';
 export { Realtime } from './resources/realtime.js';
+export { Meetings } from './resources/meetings.js';

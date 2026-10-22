@@ -42,6 +42,14 @@ export const OPERATIONS = {
 
     'POST /v1/realtime/sessions': 'realtime.createSession',
 
+    'GET /v1/meetings/integration': 'meetings.retrieveIntegration',
+    'POST /v1/meetings/integration': 'meetings.connectIntegration',
+    'DELETE /v1/meetings/integration': 'meetings.deleteIntegration',
+    'POST /v1/meetings': 'meetings.create',
+    'GET /v1/meetings': 'meetings.list',
+    'GET /v1/meetings/{id}': 'meetings.retrieve',
+    'POST /v1/meetings/{id}/leave': 'meetings.leave',
+
     'GET /v1/leads': 'leads.list',
     'POST /v1/leads': 'leads.create',
     'POST /v1/leads/bulk': 'leads.bulkCreate',

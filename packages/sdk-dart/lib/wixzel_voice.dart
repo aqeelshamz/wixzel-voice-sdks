@@ -41,6 +41,7 @@ export 'src/models/voice.dart';
 export 'src/models/webhook.dart';
 export 'src/models/whatsapp.dart';
 export 'src/models/realtime.dart';
+export 'src/models/meeting.dart';
 export 'src/operations.dart';
 export 'src/page.dart';
 export 'src/resources/agents.dart';
@@ -62,6 +63,7 @@ export 'src/resources/voices.dart';
 export 'src/resources/whatsapp.dart';
 export 'src/resources/webhooks.dart';
 export 'src/resources/realtime.dart';
+export 'src/resources/meetings.dart';
 export 'src/realtime_connection.dart';
 export 'src/response.dart';
 export 'src/transport.dart'

@@ -65,6 +65,7 @@ Same shape as `.mcp.json` above: command `npx`, args `["-y", "wixzel-voice-mcp"]
 | Agents | `list_agents` `get_agent` `create_agent` `update_agent` `delete_agent` |
 | Calls | `place_call` `list_calls` `get_call` `get_call_transcript` `hangup_call` `delete_call` |
 | Callers | `list_callers` `get_caller` `update_caller` |
+| Meetings | `connect_meeting_integration` `get_meeting_integration` `delete_meeting_integration` `join_meeting` `list_meetings` `get_meeting` `leave_meeting` |
 | SIP trunks | `list_sip_trunks` `get_sip_trunk` `create_sip_trunk` `update_sip_trunk` `delete_sip_trunk` `check_sip_trunk_status` `test_sip_trunk` `get_sip_trunk_logs` |
 | Phone numbers | `list_phone_numbers` `get_phone_number` `create_phone_number` `update_phone_number` `delete_phone_number` |
 | Leads | `list_leads` `get_lead` `create_lead` `update_lead` `delete_lead` `import_leads` |

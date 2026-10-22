@@ -95,9 +95,12 @@ describe('wixzel-voice-mcp', () => {
         // add_knowledge_file fetches the document at the link it is given.
         // send_whatsapp_message messages a real person and charges the
         // WhatsApp message fee.
+        // join_meeting puts a bot into a real meeting, through the user's
+        // Attendee (which bills them bot hours), and spends credit once it is
+        // let in. connect_meeting_integration checks the key with Attendee.
         assert.deepEqual(spend.sort(), [
-            'add_knowledge_file', 'connect_mcp_server_oauth', 'create_topup', 'create_voice_clone', 'generate_agent', 'generate_agent_mascot',
-            'place_call', 'purchase_phone_number',
+            'add_knowledge_file', 'connect_mcp_server_oauth', 'connect_meeting_integration', 'create_topup', 'create_voice_clone', 'generate_agent', 'generate_agent_mascot',
+            'join_meeting', 'place_call', 'purchase_phone_number',
             'refresh_mcp_server', 'send_whatsapp_message', 'start_campaign', 'test_call_agent', 'test_sip_trunk', 'test_tool', 'test_webhook',
         ]);
     });
