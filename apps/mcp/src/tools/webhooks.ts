@@ -46,7 +46,7 @@ export const webhookTools = [
             enabled: z.boolean().optional().describe('Master switch. False sends nothing regardless of the event list.'),
             events: z.array(event).min(1).optional().describe('The complete set of events to receive.'),
         },
-        annotations: annotate.write,
+        annotations: annotate.overwrite,
         scope: 'webhooks:write',
         handler: (client, args) => client.patch('/v1/webhook', compact(args)),
     }),
@@ -59,7 +59,7 @@ export const webhookTools = [
             'that checks signatures will reject every event until it has been redeployed with the new one. ' +
             'Do this when a secret has leaked, not as routine maintenance, and hand the value to the user right away.',
         input: {},
-        annotations: annotate.write,
+        annotations: annotate.overwrite,
         scope: 'webhooks:write',
         handler: (client) => client.post('/v1/webhook/rotate-secret'),
     }),

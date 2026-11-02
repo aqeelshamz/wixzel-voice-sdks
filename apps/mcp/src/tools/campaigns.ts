@@ -58,7 +58,7 @@ export const campaignTools = [
         title: 'Pause a campaign',
         description: 'Stop placing new calls and hang up any the campaign still has in flight.',
         input: { id },
-        annotations: annotate.writeIdempotent,
+        annotations: annotate.overwriteIdempotent,
         scope: 'campaigns:write',
         handler: (client, { id }) => client.post(`/v1/campaigns/${encodeURIComponent(id)}/pause`),
     }),

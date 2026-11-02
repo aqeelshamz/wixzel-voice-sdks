@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.0 (2026-10-24)
+
+- Signed-in meeting bots: `signed_in_bots` on `meetings.connectIntegration`, `signed_in` on `meetings.create` and `Meeting`. `api_key` may be left out to keep the stored key.
+
 ## 0.12.0 (2026-10-22)
 
 Meetings.

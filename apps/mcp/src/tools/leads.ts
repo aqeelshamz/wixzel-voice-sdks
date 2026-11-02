@@ -56,7 +56,7 @@ export const leadTools = [
             fields: leadFields.fields,
             tags: leadFields.tags,
         },
-        annotations: annotate.write,
+        annotations: annotate.overwrite,
         scope: 'leads:write',
         handler: (client, { id, ...rest }) => client.patch(`/v1/leads/${encodeURIComponent(id)}`, compact(rest)),
     }),

@@ -79,7 +79,7 @@ export const toolTools = [
             webhook: webhookConfig.partial().optional(),
             client: clientConfig.optional(),
         },
-        annotations: annotate.write,
+        annotations: annotate.overwrite,
         scope: 'tools:write',
         handler: (client, { id, ...rest }) => client.patch(`/v1/tools/${encodeURIComponent(id)}`, compact(rest)),
     }),

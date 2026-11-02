@@ -103,6 +103,15 @@ describe('wixzel-voice-mcp', () => {
             'join_meeting', 'place_call', 'purchase_phone_number',
             'refresh_mcp_server', 'send_whatsapp_message', 'start_campaign', 'test_call_agent', 'test_sip_trunk', 'test_tool', 'test_webhook',
         ]);
+        // Directory reviewers want destructiveHint on anything that changes,
+        // cancels or spends, so a write tool without it must only add records.
+        const additive = tools.filter((t) => !t.annotations?.readOnlyHint && !t.annotations?.destructiveHint).map((t) => t.name);
+        for (const name of ['place_call', 'start_campaign', 'purchase_phone_number', 'create_topup', 'hangup_call', 'rotate_api_key']) {
+            assert.ok(!additive.includes(name), `${name} needs destructiveHint`);
+        }
+        for (const name of additive) {
+            assert.doesNotMatch(name, /^(update|rotate|delete|cancel|revoke)_/, `${name} changes data, so it needs destructiveHint`);
+        }
     });
 
     test('introduces itself as Wixzel Voice', () => {

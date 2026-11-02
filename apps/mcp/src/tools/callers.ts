@@ -45,7 +45,7 @@ export const callerTools = [
             id: id.describe('The caller id, from list_callers or a call\'s caller.id.'),
             blocked: z.boolean().describe('true to block this caller, false to unblock them.'),
         },
-        annotations: annotate.writeIdempotent,
+        annotations: annotate.overwriteIdempotent,
         scope: 'calls:write',
         handler: (client, { id, blocked }) => client.patch(`/v1/callers/${encodeURIComponent(id)}`, { blocked }),
     }),

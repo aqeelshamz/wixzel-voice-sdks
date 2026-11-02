@@ -1,5 +1,15 @@
 # Changelog
 
+## 0.12.0 (2026-11-02)
+
+- Tools that change, cancel or spend now set `destructiveHint: true`: every `update_*` and `rotate_*` tool, `hangup_call`, `pause_campaign`, `leave_meeting`, `update_caller`, `create_phone_number`, and the eight that place calls, send messages or charge. Claude and other clients ask before each of these. Read-only and add-only tools are unchanged.
+- The hosted server also answers at `/claude/mcp`, the address for Claude's connector directory. It serves every tool except voice cloning (`list_voices`, `get_voice`, `preview_voice`, `create_voice_clone`, `update_voice`, `delete_voice`) and `create_topup`, and its guide and error hints point to the console for credit. `/mcp` keeps the full set.
+- The out-of-credit hint no longer suggests `create_topup` where that tool is not registered (self-host, and `/claude/mcp`).
+
+## 0.11.0 (2026-10-24)
+
+- `connect_meeting_integration` takes `signed_in_bots`, and `api_key` may be left out to keep the stored key; `join_meeting` takes `signed_in`.
+
 ## 0.10.0 (2026-10-22)
 
 Meetings.

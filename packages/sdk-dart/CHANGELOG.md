@@ -1,3 +1,7 @@
+## 0.11.0 (2026-10-24)
+
+- Signed-in meeting bots: `SignedInBots`, `ConnectMeetingIntegration.signedInBots`, `CreateMeeting.signedIn` and `Meeting.signedIn`. `ConnectMeetingIntegration.apiKey` may be null to keep the stored key.
+
 ## 0.10.0 (2026-10-22)
 
 Meetings.

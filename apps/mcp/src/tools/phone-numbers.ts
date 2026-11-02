@@ -39,7 +39,7 @@ export const phoneNumberTools = [
             name: z.string().optional().describe('A label, e.g. "Main line".'),
             inbound_agent_id: z.string().optional().describe('Agent that answers inbound calls to this number.'),
         },
-        annotations: annotate.write,
+        annotations: annotate.overwrite,
         scope: 'phone_numbers:write',
         handler: (client, args) => client.post('/v1/phone-numbers', compact(args)),
     }),
@@ -78,7 +78,7 @@ export const phoneNumberTools = [
             name: z.string().optional(),
             inbound_agent_id: z.string().optional(),
         },
-        annotations: annotate.write,
+        annotations: annotate.overwrite,
         scope: 'phone_numbers:write',
         handler: (client, { id, ...rest }) =>
             client.patch(`/v1/phone-numbers/${encodeURIComponent(id)}`, compact(rest)),

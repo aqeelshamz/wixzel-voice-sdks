@@ -75,8 +75,8 @@ export const ttsConfig = z.object({
 });
 
 export const realtimeConfig = z.object({
-    model: providerModel.describe('A realtime model, e.g. "google/gemini-live".'),
-    voice: z.string().optional().describe('Provider voice name, e.g. "Charon".'),
+    model: providerModel.describe('A realtime model, e.g. "google/gemini-live" or "openai/gpt-live-1".'),
+    voice: z.string().optional().describe('Provider voice name, e.g. "Charon" (Gemini) or "marin" (GPT-Live).'),
     language: z.string().optional().describe('Default "auto".'),
 });
 
@@ -97,7 +97,7 @@ export const voiceConfig = z
         turn_taking: turnTaking.optional(),
     })
     .describe(
-        'Either a COMPOSED pipeline {stt, llm, tts} (all three required together) or a single REALTIME model {realtime}. Never both. Use list_engines to pick models that are available right now.',
+        'Either a COMPOSED pipeline {stt, llm, tts} (all three required together) or a single REALTIME model {realtime}. Never both, with one exception: an openai/ realtime model (GPT-Live) may carry {llm} too, naming the OpenRouter model that answers behind its voice. Use list_engines to pick models that are available right now.',
     );
 
 export const scopes = [

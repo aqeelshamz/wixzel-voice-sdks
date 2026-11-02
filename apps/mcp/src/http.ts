@@ -22,6 +22,7 @@ import { scopes } from './schemas.js';
 import { createServer, SERVER_VERSION } from './server.js';
 import { SERVER_CARD_PATH, serverCard } from './server-card.js';
 import { consoleUrl, DEFAULT_CONSOLE_URL } from './site.js';
+import { isListing, LISTINGS, type Listing } from './tools/index.js';
 
 export interface HttpOptions {
     /** TCP port. 0 picks a free one (tests). */
@@ -197,6 +198,15 @@ export function resourceMetadataUrl(publicUrl: string): string {
     return `${url.origin}/.well-known/oauth-protected-resource${suffix}`;
 }
 
+/**
+ * A directory listing's resource: the same origin with the listing's name in
+ * front of the MCP path, e.g. https://mcp.voice.wixzel.com/claude/mcp. Its
+ * tokens are the same API keys; only the tool set differs.
+ */
+export function listingResource(resource: string, listing: Listing, mcpPath: string): string {
+    return `${new URL(resource).origin}/${listing}${mcpPath}`;
+}
+
 export function createHttpHandler(opts: HttpOptions): (req: IncomingMessage, res: ServerResponse) => Promise<void> {
     const fetchImpl = opts.fetch ?? globalThis.fetch;
     const probe = new TokenProbe(opts.apiBaseUrl, fetchImpl);
@@ -205,6 +215,9 @@ export function createHttpHandler(opts: HttpOptions): (req: IncomingMessage, res
     const mcpPath = new URL(opts.publicUrl).pathname === '/' ? '/mcp' : new URL(opts.publicUrl).pathname;
     const aliases = (opts.hostAliases ?? hostAliases(opts.publicUrl)).map((h) => h.toLowerCase());
     const consoleBase = (opts.consoleUrl ?? consoleUrl()).replace(/\/+$/, '');
+    const listings = Object.keys(LISTINGS).filter(isListing);
+    const listingPaths = new Map(listings.map((name) => [`/${name}${mcpPath}`, name]));
+    const listingMetadataPaths = new Map(listings.map((name) => [`/.well-known/oauth-protected-resource/${name}${mcpPath}`, name]));
 
     const challenge = (resource: string, error?: string) =>
         `Bearer realm="wixzel-voice-mcp", resource_metadata="${resourceMetadataUrl(resource)}"` +
@@ -237,13 +250,17 @@ export function createHttpHandler(opts: HttpOptions): (req: IncomingMessage, res
                 'cache-control': 'public, max-age=3600',
             });
         }
-        if (metadataPaths.has(url.pathname)) {
+        const metadataListing = listingMetadataPaths.get(url.pathname);
+        if (metadataPaths.has(url.pathname) || metadataListing) {
             // Varies by Host now that one process answers for two names.
-            return json(res, 200, protectedResourceMetadata(opts, resource), { 'cache-control': 'public, max-age=300', vary: 'Host' });
+            const described = metadataListing ? listingResource(resource, metadataListing, mcpPath) : resource;
+            return json(res, 200, protectedResourceMetadata(opts, described), { 'cache-control': 'public, max-age=300', vary: 'Host' });
         }
-        if (url.pathname !== mcpPath) {
+        const listing = listingPaths.get(url.pathname);
+        if (url.pathname !== mcpPath && !listing) {
             return json(res, 404, { error: 'not_found', message: `MCP is served at ${mcpPath}` });
         }
+        const target = listing ? listingResource(resource, listing, mcpPath) : resource;
 
         const presented = bearerFrom(req);
         const apiKey = presented ?? opts.fallbackKey;
@@ -251,13 +268,13 @@ export function createHttpHandler(opts: HttpOptions): (req: IncomingMessage, res
             return json(res, 401, {
                 error: 'unauthorized',
                 message: 'Send a Wixzel Voice API key as "Authorization: Bearer wv_live_…", or connect through OAuth.',
-            }, { 'www-authenticate': challenge(resource) });
+            }, { 'www-authenticate': challenge(target) });
         }
         if (presented && (await probe.check(presented)) === 'rejected') {
             return json(res, 401, {
                 error: 'invalid_token',
                 message: 'That API key is invalid, revoked or expired. Reconnect to obtain a new one.',
-            }, { 'www-authenticate': challenge(resource, 'invalid_token') });
+            }, { 'www-authenticate': challenge(target, 'invalid_token') });
         }
 
         const clientOptions: WixzelClientOptions = {
@@ -266,7 +283,7 @@ export function createHttpHandler(opts: HttpOptions): (req: IncomingMessage, res
             apiVersion: opts.apiVersion,
             fetch: fetchImpl,
         };
-        const server = createServer({ client: clientOptions });
+        const server = createServer({ client: clientOptions, listing });
         const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
         // The transport decides most 4xx answers itself and says why only
         // through this hook; without it a client's "couldn't load tools" is

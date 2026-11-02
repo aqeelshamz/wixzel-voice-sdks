@@ -9,10 +9,17 @@
  */
 
 import { consoleUrl, isSelfHosted } from './site.js';
+import { toolsFor, type Listing } from './tools/index.js';
 
-export function buildGuide(env: NodeJS.ProcessEnv = process.env): string {
+export function buildGuide(env: NodeJS.ProcessEnv = process.env, listing?: Listing): string {
     const selfHosted = isSelfHosted(env);
     const site = consoleUrl(env);
+    // A directory listing leaves some tools out; never send an agent after one.
+    const names = new Set(toolsFor(env, listing).map((tool) => tool.name));
+    const topups = names.has('create_topup');
+    const clones = names.has('create_voice_clone');
+    const spenders = ['place_call', 'start_campaign', ...(topups ? ['create_topup'] : []), ...(clones ? ['create_voice_clone'] : [])];
+    const spenderList = `${spenders.slice(0, -1).join(', ')} and ${spenders[spenders.length - 1]}`;
     const intro = selfHosted
         ? `One API key, every voice engine, on your own server. ${site}`
         : `One API key, one prepaid credit balance, every voice engine. ${site}`;
@@ -28,13 +35,22 @@ export function buildGuide(env: NodeJS.ProcessEnv = process.env): string {
 for every minute. Confirm with the user before calling them, say what it will do, and
 never retry one with a different idempotency_key: the same key returns the original
 result, a new key is a second call.`
-        : `place_call, start_campaign, create_topup and create_voice_clone spend money or make
+        : `${spenderList} spend money or make
 real phones ring.
 Confirm with the user before calling them, say what it will do, and never retry one
 with a different idempotency_key: the same key returns the original result, a new
-key is a second call. create_topup returns a checkout URL that a human must open;
-never try to pay. create_voice_clone charges a one-off fee and takes no idempotency
-key, so check list_voices before trying it again.`;
+key is a second call.` +
+          (topups ? ` create_topup returns a checkout URL that a human must open;
+never try to pay.` : ` Credit is added by the user in the console at ${site}.`) +
+          (clones ? ` create_voice_clone charges a one-off fee and takes no idempotency
+key, so check list_voices before trying it again.` : '');
+    const voice = clones
+        ? `- A VOICE is a clone of one person's voice, made with create_voice_clone from
+  recordings the user has permission to use. Put its provider_voice_id in an
+  agent's voice.tts.voice, on one of the engines the voice lists.`
+        : `- A VOICE is a clone of one person's voice, made by the user in the console.
+  list_engine_voices lists the account's cloned voices first; put one's id in an
+  agent's voice.tts.voice.`;
 
     return `# Wixzel Voice, for AI agents
 
@@ -56,9 +72,7 @@ ${intro}
   buy a new one on that account, billed by the carrier.
 - A CALL connects an agent to a real phone over the trunk. Outbound calls are placed
   with place_call; campaigns place one call per lead.
-- A VOICE is a clone of one person's voice, made with create_voice_clone from
-  recordings the user has permission to use. Put its provider_voice_id in an
-  agent's voice.tts.voice, on one of the engines the voice lists.
+${voice}
 - A MEETING is an agent in a Zoom, Google Meet or Teams meeting, through the
   user's own Attendee account (connect_meeting_integration, then join_meeting).
   It speaks only when someone says its name unless respond_when is "always".

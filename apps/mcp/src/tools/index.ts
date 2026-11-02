@@ -46,7 +46,24 @@ export const allTools: ToolDef<any>[] = [
 /** Tools with nothing to do on a self-hosted install, where no one buys credit. */
 const HOSTED_ONLY = new Set(['create_topup']);
 
-/** The tools this server registers, for the edition it runs as. */
-export function toolsFor(env: NodeJS.ProcessEnv = process.env): ToolDef<any>[] {
-    return isSelfHosted(env) ? allTools.filter((tool) => !HOSTED_ONLY.has(tool.name)) : allTools;
+/**
+ * Directory listings, each served on its own path (/<listing>/mcp) with the
+ * tools its directory does not accept left out. Claude's connector directory
+ * takes no connector that generates audio through AI models or moves money,
+ * so voice cloning and top-ups stay on the full /mcp path only.
+ */
+export const LISTINGS = {
+    claude: new Set(['list_voices', 'get_voice', 'preview_voice', 'create_voice_clone', 'update_voice', 'delete_voice', 'create_topup']),
+} as const;
+
+export type Listing = keyof typeof LISTINGS;
+
+export function isListing(name: string): name is Listing {
+    return Object.hasOwn(LISTINGS, name);
+}
+
+/** The tools this server registers, for the edition it runs as and the listing it serves, if any. */
+export function toolsFor(env: NodeJS.ProcessEnv = process.env, listing?: Listing): ToolDef<any>[] {
+    const leftOut: ReadonlySet<string> = listing ? LISTINGS[listing] : new Set();
+    return allTools.filter((tool) => !(isSelfHosted(env) && HOSTED_ONLY.has(tool.name)) && !leftOut.has(tool.name));
 }

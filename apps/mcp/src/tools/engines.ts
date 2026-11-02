@@ -2,7 +2,7 @@ import { z } from 'zod/v4';
 import { annotate, defineTool } from '../tooling.js';
 
 const engineName = {
-    engine: z.string().describe('An engine id from list_engines, e.g. "classic", "sarvam", "gemini_live", "deepgram_agent".'),
+    engine: z.string().describe('An engine id from list_engines, e.g. "classic", "sarvam", "gemini_live", "deepgram_agent", "openai_live", "openai_realtime", "grok_voice".'),
 };
 
 export const engineTools = [

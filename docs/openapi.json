@@ -136,7 +136,7 @@
           "model": {
             "type": "string",
             "pattern": "^[a-z0-9_-]+\\/[a-zA-Z0-9._-]+(?:\\/[a-zA-Z0-9._-]+)*$",
-            "example": "openrouter/gpt-4o-mini"
+            "example": "openrouter/openai/gpt-6-luna"
           },
           "temperature": {
             "type": "number",
@@ -916,7 +916,7 @@
             ],
             "maxLength": 200,
             "description": "The text model for WhatsApp chats. Null uses the agent’s own model on the classic engine, or the default.",
-            "example": "openrouter/openai/gpt-4o-mini"
+            "example": "openrouter/openai/gpt-6-luna"
           },
           "max_sends_per_call": {
             "type": "integer",
@@ -6576,7 +6576,9 @@
             "enum": [
               "elevenlabs",
               "sarvam",
-              "google"
+              "google",
+              "openai",
+              "xai"
             ]
           },
           "description": {
@@ -8021,6 +8023,31 @@
           "next_cursor"
         ]
       },
+      "SignedInBots": {
+        "type": "object",
+        "properties": {
+          "google_meet": {
+            "type": "boolean",
+            "default": false,
+            "description": "Sign in before joining Google Meet. Needs a Google Workspace bot login in your Attendee."
+          },
+          "teams": {
+            "type": "boolean",
+            "default": false,
+            "description": "Sign in before joining Teams. Needs a Microsoft 365 bot login in your Attendee."
+          },
+          "login_group": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "minLength": 1,
+            "maxLength": 100,
+            "default": null,
+            "description": "The Attendee bot login group to use. Null uses the oldest group for the platform."
+          }
+        }
+      },
       "MeetingIntegration": {
         "type": "object",
         "properties": {
@@ -8045,6 +8072,9 @@
           },
           "webhook_secret_set": {
             "type": "boolean"
+          },
+          "signed_in_bots": {
+            "$ref": "#/components/schemas/SignedInBots"
           },
           "status": {
             "type": "string",
@@ -8087,6 +8117,7 @@
           "base_url",
           "api_key_last4",
           "webhook_secret_set",
+          "signed_in_bots",
           "status",
           "last_error",
           "verified_at",
@@ -8117,7 +8148,7 @@
             "type": "string",
             "minLength": 8,
             "maxLength": 500,
-            "description": "An API key from your Attendee project. Checked against Attendee before it is saved; never returned."
+            "description": "An API key from your Attendee project. Checked against Attendee before it is saved; never returned. Required the first time and whenever `base_url` changes; omit it to keep the stored key."
           },
           "webhook_secret": {
             "type": [
@@ -8127,11 +8158,18 @@
             "minLength": 8,
             "maxLength": 500,
             "description": "Optional: your Attendee project's webhook secret (Settings → Webhooks there). When set, every bot state webhook is checked against its X-Webhook-Signature as well as the per-meeting token in its URL. Pass null to remove it; omit it to keep what is stored."
+          },
+          "signed_in_bots": {
+            "allOf": [
+              {
+                "$ref": "#/components/schemas/SignedInBots"
+              },
+              {
+                "description": "Sign bots into an account before they join, so Google Meet and Teams show a named participant instead of an anonymous guest (which Meet labels \"appears to be a bot\"). Set up bot logins in your Attendee first (Settings → Bot Logins). Omit to keep what is stored. Not available for Zoom."
+              }
+            ]
           }
-        },
-        "required": [
-          "api_key"
-        ]
+        }
       },
       "MeetingStatus": {
         "type": "string",
@@ -8218,6 +8256,10 @@
               "always"
             ]
           },
+          "signed_in": {
+            "type": "boolean",
+            "description": "Whether the bot was sent signed in."
+          },
           "end_reason": {
             "type": [
               "string",
@@ -8293,6 +8335,7 @@
           "bot_id",
           "bot_state",
           "respond_when",
+          "signed_in",
           "end_reason",
           "error",
           "duration_seconds",
@@ -8357,6 +8400,10 @@
               "always"
             ],
             "description": "`addressed` (the default): the agent speaks only after someone says its name, and for a short follow-up window after it last spoke; anything else it would have said is not played. `always`: it answers whatever it hears, for a one-to-one meeting."
+          },
+          "signed_in": {
+            "type": "boolean",
+            "description": "Sign the bot in before it joins (Google Meet and Teams). Defaults to the integration's `signed_in_bots` setting for the meeting's platform. true on a Zoom link is refused."
           },
           "wake_names": {
             "type": "array",

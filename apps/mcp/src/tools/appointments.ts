@@ -57,7 +57,7 @@ export const appointmentTools = [
             notes: z.string().optional(),
             status: z.enum(['scheduled', 'completed', 'canceled']).optional(),
         },
-        annotations: annotate.write,
+        annotations: annotate.overwrite,
         scope: 'appointments:write',
         handler: (client, { id, ...rest }) =>
             client.patch(`/v1/appointments/${encodeURIComponent(id)}`, compact(rest)),

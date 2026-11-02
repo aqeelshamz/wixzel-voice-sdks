@@ -43,7 +43,7 @@ export const apiKeyTools = [
             'Issue a replacement secret. The old key keeps working for 24 hours so a deploy can roll over without a gap. ' +
             'The new secret is returned once; hand it to the user immediately.',
         input: { id },
-        annotations: annotate.write,
+        annotations: annotate.overwrite,
         scope: 'api_keys:write',
         handler: (client, { id }) => client.post(`/v1/api-keys/${encodeURIComponent(id)}/rotate`),
     }),

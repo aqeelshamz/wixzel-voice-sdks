@@ -1,6 +1,6 @@
 {
   "name": "wixzel-voice",
-  "version": "0.12.0",
+  "version": "0.13.0",
   "description": "Official TypeScript and JavaScript SDK for the Wixzel Voice API: build AI agents that place and answer real phone calls over your own SIP trunk.",
   "license": "MIT",
   "type": "module",

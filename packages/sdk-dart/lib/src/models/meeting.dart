@@ -1,17 +1,55 @@
 import '../json.dart';
 
+/// Signed-in bots: the bot logs into an account (set up in your Attendee's
+/// Bot Logins) before joining, so Google Meet and Teams show a named
+/// participant instead of an anonymous guest. Not available for Zoom.
+class SignedInBots {
+  /// Describes which platforms sign in.
+  const SignedInBots({
+    this.googleMeet = false,
+    this.teams = false,
+    this.loginGroup,
+  });
+
+  /// Maps the API's JSON.
+  factory SignedInBots.fromJson(Json json) => SignedInBots(
+        googleMeet: readBool(json, 'google_meet'),
+        teams: readBool(json, 'teams'),
+        loginGroup: readStringOrNull(json, 'login_group'),
+      );
+
+  /// Sign in before joining Google Meet.
+  final bool googleMeet;
+
+  /// Sign in before joining Teams.
+  final bool teams;
+
+  /// The Attendee bot login group. Null uses the oldest for the platform.
+  final String? loginGroup;
+
+  /// The request body.
+  Json toJson() => {
+        'google_meet': googleMeet,
+        'teams': teams,
+        'login_group': loginGroup,
+      };
+}
+
 /// What to store with `meetings.connectIntegration`: your own Attendee account.
 class ConnectMeetingIntegration {
   /// Describes the Attendee account to connect.
   const ConnectMeetingIntegration({
-    required this.apiKey,
+    this.apiKey,
     this.baseUrl,
     this.webhookSecret,
     this.removeWebhookSecret = false,
+    this.signedInBots,
   });
 
-  /// An API key from your Attendee project. Checked with Attendee, never returned.
-  final String apiKey;
+  /// An API key from your Attendee project. Checked with Attendee, never
+  /// returned. Needed the first time and when [baseUrl] changes; null keeps
+  /// the stored key.
+  final String? apiKey;
 
   /// `https://app.attendee.dev` (the default) or your own Attendee install.
   final String? baseUrl;
@@ -22,15 +60,19 @@ class ConnectMeetingIntegration {
   /// Removes a stored webhook secret.
   final bool removeWebhookSecret;
 
+  /// Which platforms sign the bot in. Null keeps what is stored.
+  final SignedInBots? signedInBots;
+
   /// The request body.
   Json toJson() => {
         'provider': 'attendee',
-        'api_key': apiKey,
+        if (apiKey != null) 'api_key': apiKey,
         if (baseUrl != null) 'base_url': baseUrl,
         if (removeWebhookSecret)
           'webhook_secret': null
         else if (webhookSecret != null)
           'webhook_secret': webhookSecret,
+        if (signedInBots != null) 'signed_in_bots': signedInBots!.toJson(),
       };
 }
 
@@ -42,6 +84,7 @@ class MeetingIntegration {
     required this.baseUrl,
     required this.apiKeyLast4,
     required this.webhookSecretSet,
+    this.signedInBots = const SignedInBots(),
     required this.status,
     this.lastError,
     this.verifiedAt,
@@ -55,6 +98,9 @@ class MeetingIntegration {
         baseUrl: readString(json, 'base_url'),
         apiKeyLast4: readString(json, 'api_key_last4'),
         webhookSecretSet: readBool(json, 'webhook_secret_set'),
+        signedInBots:
+            readObject(json, 'signed_in_bots', SignedInBots.fromJson) ??
+                const SignedInBots(),
         status: readString(json, 'status'),
         lastError: readStringOrNull(json, 'last_error'),
         verifiedAt: readDateTime(json, 'verified_at'),
@@ -73,6 +119,9 @@ class MeetingIntegration {
 
   /// Whether a webhook secret is stored.
   final bool webhookSecretSet;
+
+  /// Which platforms sign the bot in.
+  final SignedInBots signedInBots;
 
   /// `connected` or `error`.
   final String status;
@@ -98,6 +147,7 @@ class CreateMeeting {
     required this.meetingUrl,
     this.botName,
     this.respondWhen,
+    this.signedIn,
     this.wakeNames,
     this.leadId,
     this.metadata,
@@ -117,6 +167,10 @@ class CreateMeeting {
   /// `addressed` (the default): speak only after its name is said.
   /// `always`: answer whatever it hears.
   final String? respondWhen;
+
+  /// Sign the bot in before it joins (Meet and Teams). Defaults to the
+  /// integration's setting for the platform; true on Zoom is refused.
+  final bool? signedIn;
 
   /// Extra names that address the agent.
   final List<String>? wakeNames;
@@ -139,6 +193,7 @@ class CreateMeeting {
         'meeting_url': meetingUrl,
         'bot_name': botName,
         'respond_when': respondWhen,
+        'signed_in': signedIn,
         'wake_names': wakeNames,
         'lead_id': leadId,
         'metadata': metadata,
@@ -159,6 +214,7 @@ class Meeting {
     required this.platform,
     required this.botName,
     required this.respondWhen,
+    this.signedIn = false,
     this.leadId,
     this.botId,
     this.botState,
@@ -182,6 +238,7 @@ class Meeting {
         platform: readString(json, 'platform'),
         botName: readString(json, 'bot_name'),
         respondWhen: readString(json, 'respond_when'),
+        signedIn: readBool(json, 'signed_in'),
         leadId: readStringOrNull(json, 'lead_id'),
         botId: readStringOrNull(json, 'bot_id'),
         botState: readStringOrNull(json, 'bot_state'),
@@ -218,6 +275,9 @@ class Meeting {
 
   /// `addressed` or `always`.
   final String respondWhen;
+
+  /// Whether the bot was sent signed in.
+  final bool signedIn;
 
   /// The lead it is attributed to.
   final String? leadId;

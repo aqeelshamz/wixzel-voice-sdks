@@ -1,8 +1,8 @@
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { WixzelClient, type WixzelClientOptions } from './client.js';
-import { GUIDE } from './guide.js';
+import { buildGuide, GUIDE } from './guide.js';
 import { registerPrompts } from './prompts.js';
-import { toolsFor } from './tools/index.js';
+import { toolsFor, type Listing } from './tools/index.js';
 import { consoleUrl } from './site.js';
 import { registerTools } from './tooling.js';
 import { VERSION } from './version.js';
@@ -13,6 +13,8 @@ export const SERVER_VERSION = VERSION;
 export interface CreateServerOptions {
     /** An already-constructed client, or the options to build one. */
     client: WixzelClient | WixzelClientOptions;
+    /** A directory listing's tool set (served at /<listing>/mcp); the full set when absent. */
+    listing?: Listing | undefined;
 }
 
 /**
@@ -21,6 +23,8 @@ export interface CreateServerOptions {
  */
 export function createServer(opts: CreateServerOptions): McpServer {
     const client = opts.client instanceof WixzelClient ? opts.client : new WixzelClient(opts.client);
+    const tools = toolsFor(process.env, opts.listing);
+    const guide = opts.listing ? buildGuide(process.env, opts.listing) : GUIDE;
 
     const server = new McpServer(
         {
@@ -35,13 +39,13 @@ export function createServer(opts: CreateServerOptions): McpServer {
             ],
         },
         {
-            instructions: GUIDE,
+            instructions: guide,
             capabilities: { tools: {}, prompts: {}, resources: {} },
         },
     );
 
-    registerTools(server, client, toolsFor());
-    registerPrompts(server);
+    registerTools(server, client, tools);
+    registerPrompts(server, guide);
 
     server.registerResource(
         'guide',
@@ -52,7 +56,7 @@ export function createServer(opts: CreateServerOptions): McpServer {
             mimeType: 'text/markdown',
         },
         async (uri) => ({
-            contents: [{ uri: uri.href, mimeType: 'text/markdown', text: GUIDE }],
+            contents: [{ uri: uri.href, mimeType: 'text/markdown', text: guide }],
         }),
     );
 
@@ -70,7 +74,7 @@ export function createServer(opts: CreateServerOptions): McpServer {
                     uri: uri.href,
                     mimeType: 'application/json',
                     text: JSON.stringify(
-                        { base_url: client.baseUrl, key_mode: client.keyMode, tools: toolsFor().length },
+                        { base_url: client.baseUrl, key_mode: client.keyMode, tools: tools.length },
                         null,
                         2,
                     ),

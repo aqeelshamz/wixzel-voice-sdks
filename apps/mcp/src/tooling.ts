@@ -38,14 +38,22 @@ type ShapeArgs<Shape extends ZodRawShape> = {
 export const annotate = {
     /** Reads a record or a list. Safe to call freely. */
     read: { readOnlyHint: true, destructiveHint: false, idempotentHint: true, openWorldHint: false } as ToolAnnotations,
-    /** Creates or updates a record on the account. Reversible. */
+    /** Adds a record to the account. Nothing that exists changes. */
     write: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false } as ToolAnnotations,
     /** Same as write, and calling it twice is the same as once. */
     writeIdempotent: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false } as ToolAnnotations,
+    /**
+     * Changes, replaces, rotates or cancels something that exists. Claude's
+     * directory and OpenAI's both want destructiveHint on any tool that
+     * modifies data, not only on deletes, so these always ask first.
+     */
+    overwrite: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: false } as ToolAnnotations,
+    /** Same as overwrite, and calling it twice is the same as once. */
+    overwriteIdempotent: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false } as ToolAnnotations,
     /** Deletes or revokes. Not reversible. */
     destructive: { readOnlyHint: false, destructiveHint: true, idempotentHint: true, openWorldHint: false } as ToolAnnotations,
-    /** Spends credit or makes a phone ring in the real world. */
-    spend: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: true } as ToolAnnotations,
+    /** Spends credit or makes a phone ring in the real world. A call or a charge cannot be undone. */
+    spend: { readOnlyHint: false, destructiveHint: true, idempotentHint: false, openWorldHint: true } as ToolAnnotations,
     /** Sends traffic to a third party (a carrier) without spending. */
     probe: { readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: true } as ToolAnnotations,
 };
@@ -55,6 +63,8 @@ export function defineTool<Shape extends ZodRawShape>(def: ToolDef<Shape>): Tool
 }
 
 export function registerTools(server: McpServer, client: WixzelClient, tools: ToolDef<any>[]): void {
+    // Error hints may only point at tools this server actually registered.
+    const topups = tools.some((tool) => tool.name === 'create_topup');
     for (const tool of tools) {
         server.registerTool(
             tool.name,
@@ -69,7 +79,7 @@ export function registerTools(server: McpServer, client: WixzelClient, tools: To
                     const result = await tool.handler(client, args as never);
                     return ok(result);
                 } catch (error) {
-                    return fail(error, tool);
+                    return fail(error, tool, topups);
                 }
             },
         );
@@ -103,8 +113,8 @@ export function ok(data: unknown): CallToolResult {
     return { content: [{ type: 'text', text }] };
 }
 
-export function fail(error: unknown, tool?: ToolDef<any>): CallToolResult {
-    return { isError: true, content: [{ type: 'text', text: describeError(error, tool) }] };
+export function fail(error: unknown, tool?: ToolDef<any>, topups = true): CallToolResult {
+    return { isError: true, content: [{ type: 'text', text: describeError(error, tool, topups) }] };
 }
 
 /**
@@ -112,14 +122,14 @@ export function fail(error: unknown, tool?: ToolDef<any>): CallToolResult {
  * first (the docs say to match on it, not the message), then the human
  * message, then what to do about it.
  */
-export function describeError(error: unknown, tool?: ToolDef<any>): string {
+export function describeError(error: unknown, tool?: ToolDef<any>, topups = true): string {
     if (error instanceof WixzelApiError) {
         const lines = [
             `Wixzel Voice API error ${error.status} (${error.type} / ${error.code}): ${error.message}`,
         ];
         if (error.param) lines.push(`Parameter: ${error.param}`);
         if (error.requestId) lines.push(`request_id: ${error.requestId}`);
-        const hint = hintFor(error, tool);
+        const hint = hintFor(error, tool, topups);
         if (hint) lines.push(`Hint: ${hint}`);
         return lines.join('\n');
     }
@@ -132,10 +142,10 @@ export function describeError(error: unknown, tool?: ToolDef<any>): string {
     return `Request failed: ${String(error)}`;
 }
 
-function hintFor(error: WixzelApiError, tool?: ToolDef<any>): string | null {
+function hintFor(error: WixzelApiError, tool: ToolDef<any> | undefined, topups: boolean): string | null {
     switch (error.code) {
         case 'insufficient_credits':
-            return `The account balance cannot cover this. ${error.balanceHeader ? `Current balance: ${error.balanceHeader}. ` : ''}Add credit with create_topup (returns a checkout URL for a human to pay) or in the dashboard at ${consoleUrl()}.`;
+            return `The account balance cannot cover this. ${error.balanceHeader ? `Current balance: ${error.balanceHeader}. ` : ''}${topups ? 'Add credit with create_topup (returns a checkout URL for a human to pay) or in the dashboard' : 'The user adds credit in the dashboard'} at ${consoleUrl()}.`;
         case 'insufficient_scope':
         case 'permission_denied':
             return `The API key does not hold ${tool?.scope ? `the \`${tool.scope}\` scope` : 'the scope this endpoint needs'}. Keys are scoped with no wildcard; create one with that scope in Dashboard → API keys, then restart this MCP server with it.`;

@@ -3,7 +3,7 @@
   "name": "com.wixzel/voice",
   "title": "Wixzel Voice",
   "description": "Lets Claude, Cursor or any MCP client build voice agents and place real phone calls.",
-  "version": "0.10.0",
+  "version": "0.12.0",
   "websiteUrl": "https://voice.wixzel.com/solutions/ai-agents-mcp",
   "repository": {
     "url": "https://github.com/aqeelshamz/wixzel-voice-sdks",
@@ -27,7 +27,7 @@
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "wixzel-voice-mcp",
-      "version": "0.10.0",
+      "version": "0.12.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"

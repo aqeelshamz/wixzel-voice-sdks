@@ -25,10 +25,15 @@ export const meetingTools = [
             'The key is checked with Attendee before it is saved and is never returned. Calling this again replaces what is stored. ' +
             'For Zoom meetings the user\'s Attendee project also needs Zoom Meeting SDK credentials, set up in Attendee.',
         input: {
-            api_key: z.string().describe('An API key from the user\'s Attendee project.'),
+            api_key: z.string().optional().describe('An API key from the user\'s Attendee project. Needed the first time and when base_url changes; omit to keep the stored key.'),
             base_url: z.string().optional().describe('Their Attendee: https://app.attendee.dev (the default) or the address of their own install.'),
             webhook_secret: z.string().nullable().optional()
                 .describe('Optional: the Attendee project\'s webhook secret (Settings > Webhooks there), so bot state webhooks are signature-checked. null removes it.'),
+            signed_in_bots: z.object({
+                google_meet: z.boolean().describe('Sign in before joining Google Meet. Needs a Google Workspace bot login set up in Attendee.'),
+                teams: z.boolean().describe('Sign in before joining Teams. Needs a Microsoft 365 bot login set up in Attendee.'),
+                login_group: z.string().nullable().optional().describe('Attendee bot login group; null uses the oldest.'),
+            }).optional().describe('Signed-in bots show as a named account instead of an anonymous guest that Meet labels "appears to be a bot". Omit to keep what is stored. Not for Zoom.'),
         },
         // Reaches the user's Attendee to check the key, spending nothing.
         annotations: annotate.probe,
@@ -64,6 +69,7 @@ export const meetingTools = [
             bot_name: z.string().optional().describe('The name shown in the meeting. Defaults to the agent\'s name.'),
             respond_when: z.enum(['addressed', 'always']).optional().describe('"addressed" (default): speak only after its name is said, and briefly after it last spoke. "always": answer whatever it hears.'),
             wake_names: z.array(z.string()).max(5).optional().describe('Extra names that address the agent, e.g. how people shorten it.'),
+            signed_in: z.boolean().optional().describe('Sign the bot in before it joins (Meet and Teams). Defaults to the integration\'s signed_in_bots setting; true on Zoom is refused.'),
             lead_id: z.string().optional().describe('Existing lead to attribute the meeting to.'),
             metadata: arbitraryFields.describe('Echoed on the call and its callCompleted webhook. Not shown to the model.'),
             max_duration_seconds: z.number().int().min(60).max(14400).optional().describe('Cap on time in the meeting once admitted. Default 3600.'),
@@ -101,7 +107,7 @@ export const meetingTools = [
         title: 'Leave a meeting',
         description: 'The agent leaves the meeting now. A bot still joining or waiting is called off. Billing stops when it leaves.',
         input: { id: id.describe('The meeting id.') },
-        annotations: annotate.writeIdempotent,
+        annotations: annotate.overwriteIdempotent,
         scope: 'calls:write',
         handler: (client, { id }) => client.post(`/v1/meetings/${encodeURIComponent(id)}/leave`, {}),
     }),

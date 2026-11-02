@@ -6,7 +6,7 @@ import { request } from 'node:http';
 import { checkResourceAllowed } from '@modelcontextprotocol/sdk/shared/auth-utils.js';
 import { hostAliases, resolveHttpOptions, resourceFor, resourceMetadataUrl, startHttp, type RunningHttpServer } from '../src/http.js';
 import { DEFAULT_CONSOLE_URL } from '../src/site.js';
-import { allTools } from '../src/tools/index.js';
+import { allTools, LISTINGS } from '../src/tools/index.js';
 
 /**
  * A fake Wixzel Voice API behind the MCP host. Keys starting with "good" are
@@ -112,6 +112,30 @@ describe('HTTP mode', () => {
         // The probe is cached: one /v1/engines probe per key, not one per request.
         const probes = api.seen.filter((s) => s === 'GET /v1/engines Bearer good_key_1').length;
         assert.ok(probes >= 1 && probes <= 2, `expected the probe to be cached, saw ${probes}`);
+    });
+
+    test('/claude/mcp is its own resource and serves the Claude directory tool set', async () => {
+        const meta = await fetch(`${base}/.well-known/oauth-protected-resource/claude/mcp`);
+        assert.equal(meta.status, 200);
+        assert.equal((await meta.json()).resource, 'https://mcp.example.test/claude/mcp');
+
+        const anonymous = await fetch(`${base}/claude/mcp`, { method: 'POST', body: '{}', headers: { 'content-type': 'application/json' } });
+        assert.equal(anonymous.status, 401);
+        assert.match(anonymous.headers.get('www-authenticate') ?? '', /resource_metadata="https:\/\/mcp\.example\.test\/\.well-known\/oauth-protected-resource\/claude\/mcp"/);
+
+        const transport = new StreamableHTTPClientTransport(new URL(`${base}/claude/mcp`), {
+            requestInit: { headers: { Authorization: 'Bearer good_key_2' } },
+        });
+        const client = new Client({ name: 'http-test', version: '0' });
+        await client.connect(transport);
+        const names = (await client.listTools()).tools.map((t) => t.name);
+        assert.equal(names.length, allTools.length - LISTINGS.claude.size);
+        for (const left of LISTINGS.claude) assert.ok(!names.includes(left), `${left} is left out`);
+        assert.ok(names.includes('place_call') && names.includes('list_engine_voices'));
+        // Nothing the agent reads may send it after a tool this path does not have.
+        const instructions = client.getInstructions() ?? '';
+        assert.doesNotMatch(instructions, /create_topup|create_voice_clone|list_voices/);
+        await client.close();
     });
 
     test('the bare host serves a landing page that declares the icon', async () => {

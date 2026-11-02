@@ -46,6 +46,14 @@ describe('the operating guide', () => {
         assert.match(hosted, /Docs: https:\/\/docs\.voice\.wixzel\.com/);
     });
 
+    test('the Claude listing guide names no tool it leaves out', () => {
+        const claude = buildGuide({}, 'claude');
+        assert.doesNotMatch(claude, /create_topup|create_voice_clone|list_voices/);
+        assert.match(claude, /place_call and start_campaign spend money/);
+        assert.match(claude, /Credit is added by the user in the console at https:\/\/voice\.wixzel\.com/);
+        assert.match(claude, /list_engine_voices lists the account's cloned voices first/);
+    });
+
     test('a self-hosted guide mentions no credit and links to the buyer console', () => {
         const own = buildGuide({ WIXZEL_EDITION: 'selfhost', WIXZEL_CONSOLE_URL: 'https://voice.acme.test' });
         assert.doesNotMatch(own, /create_topup/);

@@ -62,7 +62,7 @@ export const sipTrunkTools = [
         title: 'Search for numbers to buy',
         description:
             'Numbers the trunk\'s carrier will sell, with the carrier\'s own monthly_cost and upfront_cost in its currency. Free, and changes nothing. ' +
-            'Only on a trunk with can_buy_numbers (Twilio, Telnyx, Plivo, Vobiz, Vonage). Buy one with purchase_phone_number.',
+            'Only on a trunk with can_buy_numbers (Twilio, Telnyx, Plivo, Vobiz, Vonage, Exotel). Buy one with purchase_phone_number.',
         input: {
             id,
             country: z.string().describe('Two-letter country code, e.g. "IN" or "US".'),
@@ -94,7 +94,7 @@ export const sipTrunkTools = [
         title: 'Update a SIP trunk',
         description: 'Change a SIP trunk. Only the fields you send are changed.',
         input: { id, ...trunkFields, name: trunkFields.name.optional(), host: trunkFields.host.optional() },
-        annotations: annotate.write,
+        annotations: annotate.overwrite,
         scope: 'sip_trunks:write',
         handler: (client, { id, ...rest }) => client.patch(`/v1/sip-trunks/${encodeURIComponent(id)}`, compact(rest)),
     }),

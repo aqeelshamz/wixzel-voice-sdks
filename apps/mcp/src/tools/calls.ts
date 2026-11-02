@@ -90,7 +90,7 @@ export const callTools = [
         title: 'End a call in progress',
         description: 'Hang up a live call. Billing stops when the call ends. Returns the updated call record.',
         input: { id },
-        annotations: annotate.writeIdempotent,
+        annotations: annotate.overwriteIdempotent,
         scope: 'calls:write',
         handler: (client, { id }) => client.post(`/v1/calls/${encodeURIComponent(id)}/hangup`),
     }),

@@ -134,7 +134,7 @@ export const knowledgeBaseTools = [
         title: 'Update a knowledge base',
         description: 'Change a knowledge base. Only the fields you send are changed. Sending faqs replaces the whole list.',
         input: { id, ...kbFields, name: kbFields.name.optional() },
-        annotations: annotate.write,
+        annotations: annotate.overwrite,
         scope: 'knowledge_bases:write',
         handler: (client, { id, ...rest }) =>
             client.patch(`/v1/knowledge-bases/${encodeURIComponent(id)}`, compact(rest)),

@@ -64,7 +64,7 @@ export const whatsappTools = [
             inbound_agent_id: z.string().nullable().optional().describe('The agent that answers, or null to stop answering.'),
             settings: settings.optional(),
         },
-        annotations: annotate.write,
+        annotations: annotate.overwrite,
         scope: 'whatsapp:write',
         handler: (client, { id, ...rest }) => client.patch(`/v1/whatsapp/accounts/${encodeURIComponent(id)}`, compact(rest)),
     }),

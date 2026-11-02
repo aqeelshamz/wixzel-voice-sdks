@@ -67,7 +67,7 @@ export const mcpServerTools = [
         title: 'Update an MCP server',
         description: 'Change an MCP server, or which of its tools agents may call. Only the fields you send are changed.',
         input: { id, ...serverFields, name: serverFields.name.optional(), url: serverFields.url.optional() },
-        annotations: annotate.write,
+        annotations: annotate.overwrite,
         scope: 'mcp_servers:write',
         handler: (client, { id, ...rest }) => client.patch(`/v1/mcp-servers/${encodeURIComponent(id)}`, compact(rest)),
     }),

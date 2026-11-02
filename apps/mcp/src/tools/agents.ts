@@ -52,7 +52,7 @@ const agentFields = {
             allowed_templates: z.array(z.string()).max(20).optional().describe('Other template names the agent may send by its own choice.'),
             auto_booking_confirmation: z.boolean().optional().describe('Send booking_confirmation as soon as the agent books an appointment.'),
             auto_reminder_minutes: z.number().int().min(0).max(10080).optional().describe('Send reminder this many minutes before each appointment the agent books. 0 is off.'),
-            chat_model: z.string().nullable().optional().describe('OpenRouter text model for WhatsApp chats, e.g. "openrouter/openai/gpt-4o-mini".'),
+            chat_model: z.string().nullable().optional().describe('OpenRouter text model for WhatsApp chats, e.g. "openrouter/openai/gpt-6-luna".'),
             max_sends_per_call: z.number().int().min(1).max(10).optional(),
             allow_marketing: z.boolean().optional().describe('Allow marketing-category templates.'),
         })
@@ -117,7 +117,7 @@ export const agentTools = [
         title: 'Create an agent',
         description:
             'Create a voice agent. Pick models with list_engines first: an unavailable or mistyped model is rejected with unsupported_model. ' +
-            'voice is either a composed pipeline {stt, llm, tts} or a single {realtime} model, never both. ' +
+            'voice is either a composed pipeline {stt, llm, tts} or a single {realtime} model, never both; an openai/ realtime model (GPT-Live) may also carry {llm} for the model that answers behind it. ' +
             'Every agent gets the default green Wixzel mascot unless mascot is given. To build an agent from a website instead, use generate_agent.',
         input: {
             ...agentFields,
@@ -138,7 +138,7 @@ export const agentTools = [
             'Build an agent on the server from the business\'s website_url (its pages become the agent\'s knowledge base, its colour and ' +
             'tone the mascot), a description, or both, and the role it plays, e.g. "receptionist". Takes up to a minute; this tool waits ' +
             'for it and returns the finished agent (mascot.status ready, or failed with mascot.error; a failed build leaves the agent with ' +
-            'the default mascot). Not charged. One build at a time per account, and builds from a website or description are rate ' +
+            'the default mascot). Charged for the model tokens it spends. One build at a time per account, and builds from a website or description are rate ' +
             'limited. Also needs knowledge_bases:write when a website is given.',
         input: {
             website_url: z.string().url().max(2048).optional().describe('The business\'s website. Read once, not stored.'),
@@ -181,7 +181,7 @@ export const agentTools = [
             id,
             ...Object.fromEntries(Object.entries(agentFields).map(([k, v]) => [k, v.optional()])),
         } as { id: typeof id } & { [K in keyof typeof agentFields]: z.ZodOptional<(typeof agentFields)[K]> },
-        annotations: annotate.write,
+        annotations: annotate.overwrite,
         scope: 'agents:write',
         handler: (client, { id, ...rest }) => client.patch(`/v1/agents/${encodeURIComponent(id)}`, compact(rest)),
     }),
@@ -198,7 +198,7 @@ export const agentTools = [
             spec: mascotSpec.optional(),
             welcome_message: welcomeMessage.optional(),
         },
-        annotations: annotate.write,
+        annotations: annotate.overwrite,
         scope: 'agents:write',
         handler: (client, { id, ...rest }) => client.patch(`/v1/agents/${encodeURIComponent(id)}/mascot`, compact(rest)),
     }),
@@ -209,7 +209,7 @@ export const agentTools = [
         description:
             'Give an agent\'s mascot a new look made on the server, from a website_url, a description, or both; neither for a random one. ' +
             'The agent\'s prompt is not changed. Takes up to a minute; this tool waits for it and returns the agent (mascot.status ready, ' +
-            'or failed with mascot.error and the old look). Not charged. Same limits as generate_agent. Also needs knowledge_bases:write ' +
+            'or failed with mascot.error and the old look). Charged for the model tokens it spends. Same limits as generate_agent. Also needs knowledge_bases:write ' +
             'when a knowledge base is made or rewritten.',
         input: {
             id,
@@ -231,7 +231,7 @@ export const agentTools = [
         description:
             'Give the agent\'s mascot a new public_id. Its old share link and website embed code stop working at once. Also needs calls:write.',
         input: { id },
-        annotations: annotate.write,
+        annotations: annotate.overwrite,
         scope: 'agents:write',
         handler: (client, { id }) => client.post(`/v1/agents/${encodeURIComponent(id)}/mascot/rotate-public-id`),
     }),

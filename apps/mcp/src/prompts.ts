@@ -7,7 +7,7 @@ import { GUIDE } from './guide.js';
  * /mcp__wixzel-voice__<name>. Each one is a worked procedure, phrased as a
  * request the user would make.
  */
-export function registerPrompts(server: McpServer): void {
+export function registerPrompts(server: McpServer, guide: string = GUIDE): void {
     server.registerPrompt(
         'quickstart',
         {
@@ -28,7 +28,7 @@ export function registerPrompts(server: McpServer): void {
                     content: {
                         type: 'text',
                         text:
-                            `${GUIDE}\n\n---\n\n` +
+                            `${guide}\n\n---\n\n` +
                             `Set up my Wixzel Voice account so an agent can make calls${goal ? ` to ${goal}` : ''}. ` +
                             'Start by checking what already exists (list_sip_trunks, list_phone_numbers, list_agents, get_balance) so nothing is duplicated. ' +
                             'Then follow the setup order in the guide. Ask me for carrier credentials rather than inventing them, ' +

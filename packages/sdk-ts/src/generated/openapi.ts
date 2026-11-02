@@ -9860,7 +9860,7 @@ export type components = {
             endpointing_ms?: number;
         };
         LlmConfig: {
-            /** @example openrouter/gpt-4o-mini */
+            /** @example openrouter/openai/gpt-6-luna */
             model: string;
             temperature?: number;
             /** @description Caps reply length. Long replies cost the caller waiting time as well as money. */
@@ -10187,7 +10187,7 @@ export type components = {
             auto_reminder_minutes: number;
             /**
              * @description The text model for WhatsApp chats. Null uses the agent’s own model on the classic engine, or the default.
-             * @example openrouter/openai/gpt-4o-mini
+             * @example openrouter/openai/gpt-6-luna
              */
             chat_model: string | null;
             /** @description The most WhatsApp messages one call or chat turn may send through tools. */
@@ -12180,7 +12180,7 @@ export type components = {
             /** @example Rachel */
             name: string;
             /** @enum {string} */
-            provider: "elevenlabs" | "sarvam" | "google";
+            provider: "elevenlabs" | "sarvam" | "google" | "openai" | "xai";
             /**
              * @description The provider's own description, where it publishes one. Null rather than inferred: Sarvam publishes speaker ids and nothing else, and guessing a voice's character from its name would read as provider data without being it.
              * @example Informative
@@ -12676,6 +12676,23 @@ export type components = {
             /** @description Pass as starting_after to fetch the next page. */
             next_cursor: string | null;
         };
+        SignedInBots: {
+            /**
+             * @description Sign in before joining Google Meet. Needs a Google Workspace bot login in your Attendee.
+             * @default false
+             */
+            google_meet?: boolean;
+            /**
+             * @description Sign in before joining Teams. Needs a Microsoft 365 bot login in your Attendee.
+             * @default false
+             */
+            teams?: boolean;
+            /**
+             * @description The Attendee bot login group to use. Null uses the oldest group for the platform.
+             * @default null
+             */
+            login_group?: string | null;
+        };
         MeetingIntegration: {
             /** @enum {string} */
             object: "meeting_integration";
@@ -12685,6 +12702,7 @@ export type components = {
             /** @description The end of the stored key, to tell keys apart. */
             api_key_last4: string;
             webhook_secret_set: boolean;
+            signed_in_bots: components["schemas"]["SignedInBots"];
             /** @enum {string} */
             status: "connected" | "error";
             last_error: string | null;
@@ -12721,10 +12739,11 @@ export type components = {
              * @example https://app.attendee.dev
              */
             base_url?: string;
-            /** @description An API key from your Attendee project. Checked against Attendee before it is saved; never returned. */
-            api_key: string;
+            /** @description An API key from your Attendee project. Checked against Attendee before it is saved; never returned. Required the first time and whenever `base_url` changes; omit it to keep the stored key. */
+            api_key?: string;
             /** @description Optional: your Attendee project's webhook secret (Settings → Webhooks there). When set, every bot state webhook is checked against its X-Webhook-Signature as well as the per-meeting token in its URL. Pass null to remove it; omit it to keep what is stored. */
             webhook_secret?: string | null;
+            signed_in_bots?: components["schemas"]["SignedInBots"] & unknown;
         };
         /**
          * @description `joining` until the bot is in or waiting, `waiting_room` while it waits to be admitted, `in_meeting` while it is in, then `ended`, or `failed` when it never got in or nothing was said.
@@ -12760,6 +12779,8 @@ export type components = {
             bot_state: string | null;
             /** @enum {string} */
             respond_when: "addressed" | "always";
+            /** @description Whether the bot was sent signed in. */
+            signed_in: boolean;
             /** @description Why it ended, e.g. `meeting_ended`, `client`, `max_duration`, `could_not_join_meeting`. */
             end_reason: string | null;
             error: string | null;
@@ -12824,6 +12845,8 @@ export type components = {
              * @enum {string}
              */
             respond_when?: "addressed" | "always";
+            /** @description Sign the bot in before it joins (Google Meet and Teams). Defaults to the integration's `signed_in_bots` setting for the meeting's platform. true on a Zoom link is refused. */
+            signed_in?: boolean;
             /** @description Extra names that address the agent besides `bot_name` and the agent's name, e.g. how people shorten it. */
             wake_names?: string[];
         };
@@ -12995,6 +13018,7 @@ export type SendWhatsAppMessage = components['schemas']['SendWhatsAppMessage'];
 export type WhatsAppConversation = components['schemas']['WhatsAppConversation'];
 export type WhatsAppConversationList = components['schemas']['WhatsAppConversationList'];
 export type ScheduledWhatsAppMessageList = components['schemas']['ScheduledWhatsAppMessageList'];
+export type SignedInBots = components['schemas']['SignedInBots'];
 export type MeetingIntegration = components['schemas']['MeetingIntegration'];
 export type ConnectMeetingIntegration = components['schemas']['ConnectMeetingIntegration'];
 export type MeetingStatus = components['schemas']['MeetingStatus'];

@@ -7,7 +7,7 @@ const provider = z
     .enum(['elevenlabs', 'sarvam'])
     .describe(
         'Where the clone is made, which decides the engines it speaks on: elevenlabs for the classic and deepgram_agent engines, ' +
-            'sarvam for the sarvam engine (the one for Indian languages). Default elevenlabs. Gemini Live cannot use a cloned voice.',
+            'sarvam for the sarvam engine (the one for Indian languages). Default elevenlabs. Gemini Live and OpenAI GPT-Live cannot use a cloned voice.',
     );
 
 const language = z
@@ -43,7 +43,7 @@ export const voiceTools = [
         endpoint: 'GET /v1/voices/{id}/preview',
         title: 'Hear a cloned voice',
         description:
-            'The cloned voice saying a short line, returned as mp3 audio for the user to play. Not charged. ' +
+            'The cloned voice saying a short line, returned as mp3 audio for the user to play. ' +
             'Clients that cannot play audio only see a line of text saying a clip came back.',
         input: {
             id,
@@ -108,7 +108,7 @@ export const voiceTools = [
             name: z.string().min(1).max(100).optional(),
             description: z.string().max(500).nullable().optional().describe('null clears it.'),
         },
-        annotations: annotate.write,
+        annotations: annotate.overwrite,
         scope: 'voices:write',
         handler: (client, { id, ...rest }) => client.patch(`/v1/voices/${encodeURIComponent(id)}`, compact(rest)),
     }),
