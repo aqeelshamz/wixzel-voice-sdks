@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "wixzel-voice": {
+      "type": "http",
+      "url": "https://mcp.voice.wixzel.com/claude/mcp"
+    }
+  }
+}
