@@ -1,7 +1,7 @@
 {
   "name": "wixzel-voice",
-  "version": "0.13.0",
-  "description": "Official TypeScript and JavaScript SDK for the Wixzel Voice API: build AI agents that place and answer real phone calls over your own SIP trunk.",
+  "version": "1.0.0",
+  "description": "TypeScript and JavaScript client for the API of your own Wixzel Voice server: AI agents that make and answer phone calls.",
   "license": "MIT",
   "type": "module",
   "main": "./dist/cjs/index.js",
@@ -9,93 +9,24 @@
   "types": "./dist/cjs/index.d.ts",
   "exports": {
     ".": {
-      "import": {
-        "types": "./dist/esm/index.d.ts",
-        "default": "./dist/esm/index.js"
-      },
-      "require": {
-        "types": "./dist/cjs/index.d.ts",
-        "default": "./dist/cjs/index.js"
-      }
-    },
-    "./realtime": {
-      "import": {
-        "types": "./dist/esm/realtime.d.ts",
-        "default": "./dist/esm/realtime.js"
-      },
-      "require": {
-        "types": "./dist/cjs/realtime.d.ts",
-        "default": "./dist/cjs/realtime.js"
-      }
-    },
-    "./mascot": {
-      "import": {
-        "types": "./dist/esm/mascot/element.d.ts",
-        "default": "./dist/esm/mascot/element.js"
-      },
-      "require": {
-        "types": "./dist/cjs/mascot/element.d.ts",
-        "default": "./dist/cjs/mascot/element.js"
-      }
+      "import": { "types": "./dist/esm/index.d.ts", "default": "./dist/esm/index.js" },
+      "require": { "types": "./dist/cjs/index.d.ts", "default": "./dist/cjs/index.js" }
     },
     "./package.json": "./package.json"
   },
   "sideEffects": false,
-  "files": [
-    "dist",
-    "README.md",
-    "CHANGELOG.md",
-    "LICENSE"
-  ],
-  "publishConfig": {
-    "access": "public"
-  },
-  "engines": {
-    "node": ">=20"
-  },
+  "files": ["dist", "README.md", "CHANGELOG.md", "LICENSE"],
+  "publishConfig": { "access": "public" },
+  "engines": { "node": ">=20.3" },
   "scripts": {
-    "generate": "openapi-typescript ../../docs/openapi.json -o src/generated/openapi.ts --export-type --root-types --root-types-no-schema-prefix --default-non-nullable=false",
-    "build": "rm -rf dist && tsc -p tsconfig.mascot.json && tsc -p tsconfig.esm.json && node scripts/esm-extensions.mjs dist/esm/mascot && tsc -p tsconfig.cjs.json && node -e \"require('fs').writeFileSync('dist/cjs/package.json', '{\\\"type\\\":\\\"commonjs\\\"}\\n')\"",
-    "test": "tsx --test test/*.test.ts",
-    "typecheck": "tsc -p tsconfig.esm.json --noEmit && tsc -p tsconfig.mascot.json --noEmit",
-    "prepublishOnly": "npm run build && npm test"
+    "generate": "node scripts/generate.mjs",
+    "build": "rm -rf dist && tsc -p . --outDir dist/esm && tsc -p . --outDir dist/cjs --module commonjs --moduleResolution node10 --ignoreDeprecations 5.0 && echo '{\"type\":\"commonjs\"}' > dist/cjs/package.json",
+    "test": "node --test test/*.test.mjs",
+    "prepublishOnly": "node scripts/generate.mjs --check && npm run build && npm test"
   },
-  "keywords": [
-    "wixzel",
-    "wixzel-voice",
-    "wixzel-phone",
-    "voice-agents",
-    "voice-ai",
-    "ai-voice-agent",
-    "voice-agent-api",
-    "ai-calling",
-    "phone-calls",
-    "telephony",
-    "sip",
-    "sip-trunk",
-    "realtime",
-    "twilio",
-    "telnyx",
-    "ai",
-    "sdk",
-    "api-client",
-    "mascot",
-    "avatar",
-    "lip-sync"
-  ],
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/aqeelshamz/wixzel-voice-sdks.git",
-    "directory": "packages/sdk-ts"
-  },
-  "homepage": "https://docs.voice.wixzel.com/sdks",
-  "bugs": {
-    "url": "https://github.com/aqeelshamz/wixzel-voice-sdks/issues"
-  },
-  "devDependencies": {
-    "@types/node": "^22.19.0",
-    "openapi-typescript": "^7.13.0",
-    "tsx": "^4.19.0",
-    "typescript": "^5.7.0"
-  }
+  "keywords": ["wixzel", "wixzel-voice", "voice-agents", "voice-ai", "ai-calling", "phone-calls", "telephony", "twilio", "sip", "api-client", "sdk"],
+  "repository": { "type": "git", "url": "git+https://github.com/aqeelshamz/wixzel-voice-sdks.git", "directory": "packages/sdk-ts" },
+  "homepage": "https://docs.voice.wixzel.com/sdk",
+  "bugs": { "url": "https://github.com/aqeelshamz/wixzel-voice-sdks/issues" },
+  "devDependencies": { "@types/node": "^22.19.0", "typescript": "^5.9.0" }
 }

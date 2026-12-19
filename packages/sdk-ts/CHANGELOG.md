@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0
+
+For the new Wixzel Voice, which runs on your own server (version 17 or later). The hosted service the 0.x versions used has closed.
+
+- A new client for the new API. Every endpoint has a typed method, made from the API itself.
+- `baseUrl` is required, and keys start with `vk_`.
+- Await a list for one page, or loop over it with `for await` for everything.
+- `verifyWebhook` checks an event's signature and reads it.
+- Removed: `wixzel-voice/realtime`, `wixzel-voice/mascot`, and everything about the hosted service, such as balances, engines and cloned voices.
+
 ## 0.13.0 (2026-10-24)
 
 - Signed-in meeting bots: `signed_in_bots` on `meetings.connectIntegration`, `signed_in` on `meetings.create` and `Meeting`. `api_key` may be left out to keep the stored key.

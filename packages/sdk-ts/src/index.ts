@@ -1,29 +1,20 @@
-export { WixzelVoice, type WixzelVoiceOptions, WixzelPhone, type WixzelPhoneOptions } from './client.js';
-export { WixzelError, WixzelConnectionError } from './core/error.js';
-export { Page } from './core/page.js';
-export { lastResponse, type ResponseMeta } from './core/response.js';
-export { DEFAULT_BASE_URL, type HttpMethod, type Query, type RequestOptions } from './core/http.js';
-export { OPERATIONS, SCOPES, type Operation } from './operations.js';
-export { VERSION } from './version.js';
-export type * from './types.js';
+import { Api } from './api.js';
+import { Http, type ClientOptions } from './http.js';
 
-export { Agents, waitForAgent } from './resources/agents.js';
-export { Calls } from './resources/calls.js';
-export { Callers } from './resources/callers.js';
-export { Leads } from './resources/leads.js';
-export { Campaigns } from './resources/campaigns.js';
-export { KnowledgeBases, type KnowledgeDocument } from './resources/knowledge-bases.js';
-export { McpServers } from './resources/mcp-servers.js';
-export { Tools } from './resources/tools.js';
-export { Voices } from './resources/voices.js';
-export { WhatsApp } from './resources/whatsapp.js';
-export { PhoneNumbers } from './resources/phone-numbers.js';
-export { SipTrunks } from './resources/sip-trunks.js';
-export { Appointments } from './resources/appointments.js';
-export { Usage } from './resources/usage.js';
-export { Billing } from './resources/billing.js';
-export { ApiKeys } from './resources/api-keys.js';
-export { Engines } from './resources/engines.js';
-export { Webhooks } from './resources/webhooks.js';
-export { Realtime } from './resources/realtime.js';
-export { Meetings } from './resources/meetings.js';
+/**
+ * A client for the API of your own Wixzel Voice server.
+ *
+ *     const voice = new WixzelVoice({ baseUrl: 'https://your-domain.com', apiKey: process.env.WIXZEL_API_KEY! });
+ *     const call = await voice.calls.create({ agentId, to: '+14155550123' });
+ */
+export class WixzelVoice extends Api {
+    constructor(options: ClientOptions) {
+        super(new Http(options));
+    }
+}
+
+export default WixzelVoice;
+export * from './api.js';
+export { WixzelConnectionError, WixzelError, type ErrorDetail } from './errors.js';
+export { List, type ClientOptions, type Page, type RequestOptions } from './http.js';
+export { verifyWebhook, type WebhookEvent } from './webhooks.js';

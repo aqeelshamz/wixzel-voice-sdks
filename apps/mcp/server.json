@@ -2,51 +2,40 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "com.wixzel/voice",
   "title": "Wixzel Voice",
-  "description": "Lets Claude, Cursor or any MCP client build voice agents and place real phone calls.",
-  "version": "0.12.0",
-  "websiteUrl": "https://voice.wixzel.com/solutions/ai-agents-mcp",
+  "description": "Connects Claude, Cursor and other AI apps to your own Wixzel Voice server to place phone calls.",
+  "version": "1.0.0",
+  "websiteUrl": "https://docs.voice.wixzel.com/mcp-server",
   "repository": {
     "url": "https://github.com/aqeelshamz/wixzel-voice-sdks",
     "source": "github",
     "subfolder": "apps/mcp"
   },
-  "icons": [
-    {
-      "src": "https://voice.wixzel.com/icon-192.png",
-      "mimeType": "image/png",
-      "sizes": ["192x192"]
-    },
-    {
-      "src": "https://voice.wixzel.com/icon-512.png",
-      "mimeType": "image/png",
-      "sizes": ["512x512"]
-    }
-  ],
   "packages": [
     {
       "registryType": "npm",
       "registryBaseUrl": "https://registry.npmjs.org",
       "identifier": "wixzel-voice-mcp",
-      "version": "0.12.0",
+      "version": "1.0.0",
       "runtimeHint": "npx",
       "transport": {
         "type": "stdio"
       },
       "environmentVariables": [
         {
+          "name": "WIXZEL_API_BASE_URL",
+          "description": "Your Wixzel Voice server's address, such as https://your-domain.com",
+          "format": "string",
+          "isRequired": true,
+          "isSecret": false
+        },
+        {
           "name": "WIXZEL_API_KEY",
-          "description": "Your Wixzel Voice API key, wv_live_... or wv_test_..., from https://voice.wixzel.com/connect",
+          "description": "A key from Developers in your dashboard. It starts with vk_.",
           "format": "string",
           "isRequired": true,
           "isSecret": true
         }
       ]
-    }
-  ],
-  "remotes": [
-    {
-      "type": "streamable-http",
-      "url": "https://mcp.voice.wixzel.com/mcp"
     }
   ]
 }

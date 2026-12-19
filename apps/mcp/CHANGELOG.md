@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.0.0
+
+For the new Wixzel Voice, which runs on your own server (version 17 or later). The hosted service the 0.x versions used has closed.
+
+- A small bridge to the MCP server built into your own server. The tools come from there, so they always match its version.
+- `WIXZEL_API_BASE_URL` is required: your server's address. `WIXZEL_API_KEY` takes a key that starts with `vk_`.
+- `--toolsets` and `--readonly` offer an app fewer tools.
+- Removed: `--http`. Your server has that built in, at `/api/mcp`.
+- No dependencies, so it starts faster.
+
 ## 0.12.0 (2026-11-02)
 
 - Tools that change, cancel or spend now set `destructiveHint: true`: every `update_*` and `rotate_*` tool, `hangup_call`, `pause_campaign`, `leave_meeting`, `update_caller`, `create_phone_number`, and the eight that place calls, send messages or charge. Claude and other clients ask before each of these. Read-only and add-only tools are unchanged.

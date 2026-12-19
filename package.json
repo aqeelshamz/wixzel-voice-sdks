@@ -2,14 +2,14 @@
   "name": "wixzel-voice-sdks",
   "version": "0.0.0",
   "private": true,
-  "description": "Public source for the published Wixzel Voice packages. Mirrored from the monorepo that also holds the API.",
+  "description": "Public source for the published Wixzel Voice packages.",
   "license": "MIT",
   "workspaces": [
     "packages/sdk-ts",
     "apps/mcp"
   ],
   "engines": {
-    "node": ">=20"
+    "node": ">=20.3"
   },
   "scripts": {
     "build": "npm run build --workspaces --if-present",
@@ -19,5 +19,5 @@
     "type": "git",
     "url": "git+https://github.com/aqeelshamz/wixzel-voice-sdks.git"
   },
-  "homepage": "https://docs.voice.wixzel.com/sdks"
+  "homepage": "https://docs.voice.wixzel.com/sdk"
 }
